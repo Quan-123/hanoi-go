@@ -534,7 +534,7 @@
   <!-- ==================== MAIN SCRIPT ==================== -->
   <script>
     // =========================================================================
-    // 1. SECURITY & HELPERS
+    // 1. SECURITY & DIRECT APP LINK HELPERS (GOOGLE MAPS, TIKTOK, FB PAGES)
     // =========================================================================
     function escapeHTML(str) {
       return String(str ?? '')
@@ -553,15 +553,44 @@
       return '#';
     }
 
-    function gMapsUrl(name, addr) {
-      return safeExternalUrl(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ', ' + addr)}`);
+    function cleanSocialQuery(text) {
+      return String(text || '')
+        .replace(/\(.*?\)/g, ' ')
+        .replace(/[—–]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     }
-    function fbUrl(q) {
-      return safeExternalUrl(`https://www.facebook.com/search/top?q=${encodeURIComponent(q)}`);
+
+    // Mở thẳng ứng dụng Google Maps bằng Universal Link + Place ID chuẩn xác
+    function gMapsUrl(itemOrName, addr) {
+      if (itemOrName && typeof itemOrName === 'object') {
+        const q = itemOrName.mapsQuery || `${itemOrName.name}, ${itemOrName.address || itemOrName.area || 'Hà Nội'}`;
+        let url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+        if (itemOrName.placeId) url += `&query_place_id=${encodeURIComponent(itemOrName.placeId)}`;
+        return safeExternalUrl(url);
+      }
+      return safeExternalUrl(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(itemOrName + ', ' + (addr || 'Hà Nội'))}`);
     }
-    function ttUrl(q) {
-      return safeExternalUrl(`https://www.tiktok.com/search?q=${encodeURIComponent(q)}`);
+
+    // Mở thẳng Fanpage Facebook chính thức (nếu có) hoặc tìm đúng mục Pages trên app Facebook
+    function fbUrl(itemOrQuery) {
+      if (itemOrQuery && typeof itemOrQuery === 'object') {
+        if (itemOrQuery.fbPage) return safeExternalUrl(itemOrQuery.fbPage);
+        const q = itemOrQuery.fbQuery || itemOrQuery.searchKey || `${cleanSocialQuery(itemOrQuery.name)} Hà Nội`;
+        return safeExternalUrl(`https://www.facebook.com/search/pages/?q=${encodeURIComponent(q)}`);
+      }
+      return safeExternalUrl(`https://www.facebook.com/search/pages/?q=${encodeURIComponent(cleanSocialQuery(itemOrQuery))}`);
     }
+
+    // Mở thẳng tìm kiếm trên app TikTok với từ khóa sạch dễ ra đúng quán
+    function ttUrl(itemOrQuery) {
+      if (itemOrQuery && typeof itemOrQuery === 'object') {
+        const q = itemOrQuery.ttQuery || itemOrQuery.searchKey || `${cleanSocialQuery(itemOrQuery.name)} Hà Nội`;
+        return safeExternalUrl(`https://www.tiktok.com/search?q=${encodeURIComponent(q)}`);
+      }
+      return safeExternalUrl(`https://www.tiktok.com/search?q=${encodeURIComponent(cleanSocialQuery(itemOrQuery))}`);
+    }
+
     function fmtVND(n) {
       return Number(n || 0).toLocaleString('vi-VN') + 'đ';
     }
@@ -571,210 +600,268 @@
     // =========================================================================
     const HANOI_WARDS = [
       'P. Hoàn Kiếm', 'P. Cửa Nam', 'P. Ba Đình', 'P. Ngọc Hà', 'P. Giảng Võ',
-      'P. Đống Đa', 'P. Văn Miếu - Quốc Tử Giám', 'P. Ô Chợ Dừa', 'P. Hai Bà Trưng',
-      'P. Bạch Mai', 'P. Tây Hồ', 'P. Cầu Giấy', 'P. Nghĩa Đô', 'P. Yên Hòa',
-      'P. Thanh Xuân', 'P. Nhân Chính', 'P. Mỹ Đình', 'P. Long Biên',
+      'P. Đống Đa', 'P. Kim Liên', 'P. Văn Miếu - Quốc Tử Giám', 'P. Ô Chợ Dừa',
+      'P. Hai Bà Trưng', 'P. Bạch Mai', 'P. Tây Hồ', 'P. Cầu Giấy', 'P. Nghĩa Đô',
+      'P. Yên Hòa', 'P. Thanh Xuân', 'P. Khương Đình', 'P. Long Biên',
       'Xã Bát Tràng', 'Xã Sóc Sơn', 'Xã Ba Vì', 'P. Sơn Tây'
     ];
-
-    const NAV_TABS = [
-      { id: 'explore', icon: '🏠', label: 'Khám phá' },
-      { id: 'smart',   icon: '✨', label: 'Gợi ý' },
-      { id: 'travel',  icon: '🧭', label: 'Du lịch' },
-      { id: 'plan',    icon: '🗓️', label: 'Lịch trình' },
-      { id: 'me',      icon: '👤', label: 'Của tôi' }
-    ];
-
-    const EXPLORE_CATS = [
-      { id: 'eat',       icon: '🍽️', label: 'Ăn uống' },
-      { id: 'drink',     icon: '☕', label: 'Đồ uống' },
-      { id: 'study',     icon: '📚', label: 'Học bài' },
-      { id: 'nightlife', icon: '🌙', label: 'Chill Đêm' },
-      { id: 'play',      icon: '🎯', label: 'Đi chơi' },
-      { id: 'events',    icon: '✨', label: 'Sự kiện' }
-    ];
-
-    const EXPLORE_SUBS = {
-      eat: [
-        { id: 'all',    label: 'Tất cả' },
-        { id: 'snack',  label: '🍢 Ăn vặt' },
-        { id: 'street', label: '🍜 Ăn chính Vỉa hè' },
-        { id: 'casual', label: '🍲 Ăn chính Quán ăn' },
-        { id: 'fine',   label: '🥂 Sang trọng' }
-      ],
-      drink: [
-        { id: 'all',  label: 'Tất cả' },
-        { id: 'cafe', label: '☕ Cafe' },
-        { id: 'tea',  label: '🧋 Trà & Nước ép' },
-        { id: 'beer', label: '🍺 Bia' },
-        { id: 'wine', label: '🍷 Rượu Chill' }
-      ],
-      study: [
-        { id: 'all',   label: 'Tất cả (Chuẩn Flow Haus)' },
-        { id: '24h',   label: '🌙 Mở 24/7' },
-        { id: 'quiet', label: '🔇 Booth yên tĩnh' },
-        { id: 'ergo',  label: '🪑 Bàn cao ghế êm' },
-        { id: 'light', label: '☀️ Nhiều ánh sáng' }
-      ],
-      nightlife: [
-        { id: 'all',     label: 'Tất cả' },
-        { id: 'beerbar', label: '🍻 Beer Bar' },
-        { id: 'lounge',  label: '🍸 Bar & Lounge' },
-        { id: 'club',    label: '🎧 Club & Đêm muộn' }
-      ],
-      play: [
-        { id: 'all',         label: 'Tất cả' },
-        { id: 'sightseeing', label: '🏛️ Tham quan' },
-        { id: 'games',       label: '🏹 Trò chơi & Giải trí' }
-      ],
-      events: [
-        { id: 'all', label: 'Tất cả sự kiện Hà Nội' }
-      ]
-    };
-
-    const TIME_FILTERS = [
-      { id: 'all',     label: 'Mọi giờ' },
-      { id: 'now',     label: '⚡ Ngay lúc này' },
-      { id: 'morning', label: '🌅 Sáng (5h30–11h)' },
-      { id: 'noon',    label: '☀️ Trưa (11h–17h)' },
-      { id: 'evening', label: '🌆 Tối (17h–22h30)' },
-      { id: 'night',   label: '🌙 Đêm / 24h' }
-    ];
-
-    const SMART_VIBES = [
-      { id: 'all',   label: '🎲 Tổng hợp' },
-      { id: 'study', label: '📚 Học bài / Deadline' },
-      { id: 'eat',   label: '🍜 Ăn uống' },
-      { id: 'date',  label: '💕 Hẹn hò' },
-      { id: 'group', label: '🎉 Tụ tập nhóm' },
-      { id: 'night', label: '🌙 Xuyên đêm' }
-    ];
-
-    const TRAVEL_SUBS = [
-      { id: 'all',      label: 'Tất cả (20)' },
-      { id: 'season',   label: '🌿 Hợp tháng này' },
-      { id: 'daytrip',  label: '🚗 Trong ngày (<80km)' },
-      { id: 'weekend',  label: '🏕️ Cuối tuần (80–150km)' },
-      { id: 'thanhhoa', label: '🏖️ Thanh Hóa' }
-    ];
-
     const TRAVEL_PROVINCES = [
       'TP. Hà Nội', 'Tỉnh Phú Thọ', 'Tỉnh Ninh Bình',
       'TP. Hải Phòng', 'Tỉnh Quảng Ninh', 'Tỉnh Thanh Hóa'
     ];
 
+    const NAV_TABS = [
+      { id: 'explore', icon: '🏠', label: 'Khám phá' },
+      { id: 'smart', icon: '✨', label: 'Gợi ý' },
+      { id: 'travel', icon: '🧭', label: 'Du lịch' },
+      { id: 'plan', icon: '🗓️', label: 'Lịch trình' },
+      { id: 'me', icon: '👤', label: 'Của tôi' }
+    ];
+
+    const EXPLORE_CATS = [
+      { id: 'eat', icon: '🍽️', label: 'Ăn uống' },
+      { id: 'drink', icon: '☕', label: 'Đồ uống' },
+      { id: 'study', icon: '📚', label: 'Học bài' },
+      { id: 'nightlife', icon: '🌙', label: 'Chill Đêm' },
+      { id: 'play', icon: '🎯', label: 'Đi chơi' },
+      { id: 'events', icon: '✨', label: 'Sự kiện' }
+    ];
+
+    const EXPLORE_SUBS = {
+      eat: [
+        { id: 'all', label: 'Tất cả' },
+        { id: 'snack', label: '🍢 Ăn vặt' },
+        { id: 'street', label: '🍜 Ăn chính Vỉa hè' },
+        { id: 'casual', label: '🥘 Quán ăn' },
+        { id: 'fine', label: '🍷 Sang trọng' }
+      ],
+      drink: [
+        { id: 'all', label: 'Tất cả' },
+        { id: 'cafe', label: '☕ Cafe' },
+        { id: 'tea', label: '🧋 Trà & Nước ép' },
+        { id: 'beer', label: '🍺 Bia' },
+        { id: 'wine', label: '🍸 Rượu Chill' }
+      ],
+      study: [
+        { id: 'all', label: 'Tất cả chuẩn Flow Haus' },
+        { id: '24h', label: '🌙 Mở 24/7' },
+        { id: 'quiet', label: '🔇 Booth yên tĩnh' },
+        { id: 'ergo', label: '🪑 Bàn cao ghế êm' },
+        { id: 'light', label: '☀️ Nhiều ánh sáng' }
+      ],
+      nightlife: [
+        { id: 'all', label: 'Tất cả' },
+        { id: 'beerbar', label: '🍻 Beer Bar' },
+        { id: 'lounge', label: '🍸 Bar & Lounge' },
+        { id: 'club', label: '🎧 Club & Đêm muộn' }
+      ],
+      play: [
+        { id: 'all', label: 'Tất cả' },
+        { id: 'sightseeing', label: '🏛️ Tham quan' },
+        { id: 'games', label: '🎯 Trò chơi & Giải trí' }
+      ],
+      events: [
+        { id: 'all', label: '✨ Toàn bộ sự kiện' }
+      ]
+    };
+
+    const TIME_FILTERS = [
+      { id: 'all', label: 'Tất cả khung giờ' },
+      { id: 'now', label: '⚡ Đang mở lúc này' },
+      { id: 'morning', label: '🌅 Sáng' },
+      { id: 'noon', label: '☀️ Trưa' },
+      { id: 'evening', label: '🌆 Tối' },
+      { id: 'night', label: '🌙 Đêm / 24h' }
+    ];
+
+    const TRAVEL_SUBS = [
+      { id: 'all', label: 'Tất cả' },
+      { id: 'fit', label: '✨ Hợp tháng này' },
+      { id: 'near', label: '🚗 Gần (<80km)' },
+      { id: 'mid', label: '🛣️ Trung (80–140km)' },
+      { id: 'far', label: '🌄 Xa (140–190km)' }
+    ];
+
+    const SMART_VIBES = [
+      { id: 'all', label: '🎯 Tổng hợp' },
+      { id: 'study', label: '📚 Học bài / Deadline' },
+      { id: 'date', label: '💕 Hẹn hò chill' },
+      { id: 'friends', label: '🍻 Tụ tập bạn bè' },
+      { id: 'night', label: '🌙 Đi chơi đêm' }
+    ];
+
     // =========================================================================
-    // 3. PLACES DATABASE (ĂN, UỐNG, HỌC BÀI FLOW HAUS, CHILL ĐÊM, ĐI CHƠI)
+    // 3. PLACES DATABASE (100% ĐÃ XÁC MINH ĐANG MỞ TRÊN GOOGLE MAPS)
     // =========================================================================
     const PLACES_DB = [
       // --- ĂN: ĂN VẶT (snack) ---
       {
         id: 'eat_banhmidanto', mainCat: 'eat', subCat: 'snack',
-        name: 'Bánh Mì Dân Tổ (Xuyên đêm)', ward: 'P. Hoàn Kiếm',
-        address: '32 Trần Nhật Duật, P. Hoàn Kiếm, Hà Nội',
-        open: '03:00', close: '08:00', is24h: false, rating: 4.6, avgCost: 30000, priceText: '25k – 35k',
-        shortReview: 'Nhân thập cẩm xào chung chảo mỡ hành, pate, trứng, lạp xưởng cực thơm nóng hổi cho team đi chơi đêm về.',
+        name: 'Bánh Mỳ Dân Tổ Chuẩn Gốc', ward: 'P. Hoàn Kiếm',
+        address: '32 Trần Nhật Duật, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJhQv-eFWrNTERmUVRUBYcL6s', mapsQuery: 'Bánh Mỳ Dân Tổ Chuẩn Gốc - 32 Trần Nhật Duật, Hà Nội',
+        searchKey: 'Bánh mì dân tổ 32 Trần Nhật Duật Hà Nội',
+        open: '18:00', close: '05:30', is24h: false, rating: 4.3, avgCost: 30000, priceText: '25k – 35k',
+        shortReview: 'Nhân thập cẩm xào chung chảo mỡ hành, pate, trứng, lạp xưởng cực thơm nóng hổi mở xuyên đêm tới 5h30 sáng.',
         menu: [{ n: 'Bánh mì nhân đầy đủ', p: '25.000đ' }, { n: 'Bánh mì thêm trứng/chả', p: '35.000đ' }, { n: 'Sữa đậu nành nóng', p: '10.000đ' }],
-        tip: 'Nên ghé tầm 3h30–4h sáng để đỡ phải xếp hàng dài.'
+        tip: 'Mở từ 18h tối đến 5h30 sáng hôm sau, rất hợp ăn khuya sau khi đi chơi đêm.'
       },
       {
         id: 'eat_chaosuo', mainCat: 'eat', subCat: 'snack',
         name: 'Cháo Sườn Sụn Huyền Anh Đồng Xuân', ward: 'P. Hoàn Kiếm',
-        address: '14 Đồng Xuân, P. Hoàn Kiếm, Hà Nội',
-        open: '18:00', close: '02:30', is24h: false, rating: 4.7, avgCost: 45000, priceText: '35k – 55k',
-        shortReview: 'Cháo xay nhuyễn mịn, sườn sụn ninh mềm sần sật ăn kèm quẩy giòn và ruốc nấm cực ấm bụng đêm khuya.',
+        address: '14 Đồng Xuân, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJC-v_F7mrNTERDD1BLvd5KyI', mapsQuery: 'Cháo Sườn Sụn Huyền Anh Đồng Xuân, 14 Đồng Xuân, Hà Nội',
+        searchKey: 'Cháo sườn sụn Huyền Anh Đồng Xuân', fbPage: 'https://www.facebook.com/chaosuonhuyenanh',
+        open: '12:00', close: '03:00', is24h: false, rating: 4.2, avgCost: 45000, priceText: '35k – 55k',
+        shortReview: 'Cháo xay nhuyễn mịn, sườn sụn ninh mềm sần sật ăn kèm quẩy giòn và ruốc nấm cực ấm bụng từ trưa tới 3h sáng.',
         menu: [{ n: 'Cháo sườn sụn quẩy ruốc', p: '40.000đ' }, { n: 'Cháo sườn thêm quẩy', p: '45.000đ' }, { n: 'Trà đá', p: '5.000đ' }],
         tip: 'Buổi tối đông từ 21h–23h, gửi xe ngay trước cửa chợ Đồng Xuân.'
       },
       {
         id: 'eat_ocnong', mainCat: 'eat', subCat: 'snack',
         name: 'Ốc Nóng Hà Trang Đinh Liệt', ward: 'P. Hoàn Kiếm',
-        address: '1A Đinh Liệt, P. Hoàn Kiếm, Hà Nội',
-        open: '15:00', close: '22:30', is24h: false, rating: 4.6, avgCost: 90000, priceText: '60k – 120k',
-        shortReview: 'Nước chấm ốc gừng sả ớt thần thánh phố cổ, ốc mít béo giòn kèm nem chua rán và cút lộn xào me.',
+        address: '1A Đinh Liệt, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJMbDxoi-rNTER7oxtMaYSJFw', mapsQuery: 'Ốc Nóng Hà Trang, 1A Đinh Liệt, Hà Nội',
+        searchKey: 'Ốc nóng Hà Trang Đinh Liệt Hà Nội',
+        open: '16:00', close: '22:00', is24h: false, rating: 4.2, avgCost: 90000, priceText: '60k – 120k',
+        shortReview: 'Nước chấm ốc gừng sả ớt trứ danh phố cổ, ốc mít béo giòn kèm nem chua rán và ngao hấp dứa cực cuốn.',
         menu: [{ n: 'Ốc lẫn luộc lá chanh', p: '60.000đ' }, { n: 'Ngao hấp dứa sả', p: '65.000đ' }, { n: 'Nem chua rán đĩa', p: '50.000đ' }],
         tip: 'Chiều muộn mát trời ngồi vỉa hè rất vui, nên đi nhóm 2–4 người.'
       },
       {
+        id: 'eat_nemchuaran', mainCat: 'eat', subCat: 'snack',
+        name: 'Nem Chua Rán Bà Già Hàng Bông', ward: 'P. Hoàn Kiếm',
+        address: '38 Hàng Bông, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJSx5ImlqrNTERBDVLAqZ5HBQ', mapsQuery: 'Nem Chua Rán Bà già, 38 Hàng Bông, Hoàn Kiếm, Hà Nội',
+        searchKey: 'Nem chua rán Bà Già 38 Hàng Bông Hà Nội',
+        open: '08:00', close: '22:00', is24h: false, rating: 4.5, avgCost: 60000, priceText: '40k – 80k',
+        shortReview: 'Quán ăn vặt phố cổ lâu đời sạch ngon: nem rán nóng hổi giòn vỏ dẻo thịt ăn cùng củ đậu mát và tương ớt cay nồng.',
+        menu: [{ n: 'Nem chua rán (10 cái)', p: '60.000đ' }, { n: 'Khoai tây chiên / Phô mai que', p: '35.000đ' }, { n: 'Trà chanh / Nước sấu', p: '15.000đ' }],
+        tip: 'Mở xuyên ngày từ sáng tới tối, rất tiện lót dạ chiều cùng bạn bè.'
+      },
+      {
         id: 'eat_banhgio', mainCat: 'eat', subCat: 'snack',
-        name: 'Bánh Giò Nóng Cô Béo Thụy Khuê', ward: 'P. Tây Hồ',
-        address: '3 Thụy Khuê, P. Tây Hồ, Hà Nội',
-        open: '06:00', close: '21:00', is24h: false, rating: 4.7, avgCost: 40000, priceText: '25k – 50k',
-        shortReview: 'Bánh giò to gấp đôi bình thường, vỏ mềm dẻo ăn cùng giò lụa, chả cốm, thịt xiên nướng và dưa góp.',
-        menu: [{ n: 'Bánh giò thập cẩm đầy đủ', p: '40.000đ' }, { n: 'Bánh giò chả cốm', p: '30.000đ' }, { n: 'Sữa đậu / Trà đá', p: '10.000đ' }],
-        tip: 'Hợp ăn xế chiều trước khi ra Hồ Tây ngắm hoàng hôn.'
+        name: 'Bánh Giò Cô Béo Thụy Khuê', ward: 'P. Tây Hồ',
+        address: '3 Thụy Khuê, Tây Hồ, Hà Nội',
+        placeId: 'ChIJKfD5CaarNTER2SJLTiKdejA', mapsQuery: 'Bánh Giò Cô Béo, 3 Thụy Khuê, Tây Hồ, Hà Nội',
+        searchKey: 'Bánh giò Cô Béo 3 Thụy Khuê Hà Nội',
+        open: '06:00', close: '21:00', is24h: false, rating: 3.9, avgCost: 40000, priceText: '25k – 50k',
+        shortReview: 'Bánh giò nóng hổi siêu to mềm mịn, nhân thịt mộc nhĩ đầy đặn ăn kèm giò bò, chả cốm, nem chua và dưa góp cực đã.',
+        menu: [{ n: 'Bánh giò đầy đủ (giò + chả cốm + nem)', p: '45.000đ' }, { n: 'Bánh giò chả cốm', p: '35.000đ' }, { n: 'Sữa đậu nành', p: '10.000đ' }],
+        tip: 'Quán cực đông (hơn 1.4K đánh giá), giờ chiều tan tầm nên mua mang về hoặc gửi xe gọn gàng.'
       },
 
       // --- ĂN: ĂN CHÍNH VỈA HÈ (street) ---
       {
         id: 'eat_phoganh', mainCat: 'eat', subCat: 'street',
-        name: 'Phở Gánh Hàng Chiếu (Ăn đêm)', ward: 'P. Hoàn Kiếm',
-        address: '7 Chợ Gạo, P. Hoàn Kiếm, Hà Nội',
-        open: '03:00', close: '09:30', is24h: false, rating: 4.7, avgCost: 60000, priceText: '55k – 70k',
-        shortReview: 'Huyền thoại phở đêm Hà Nội với nước dùng đậm vị gừng nướng, phở sốt vang thơm lừng ăn kèm quẩy giòn.',
+        name: 'Phở Gánh Hàng Chiếu Cô Thoa', ward: 'P. Hoàn Kiếm',
+        address: '7 Chợ Gạo, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJGS82YferNTERejuq_5G5H28', mapsQuery: 'Phở gánh Hàng Chiếu Cô Thoa, 7 Chợ Gạo, Hà Nội',
+        searchKey: 'Phở gánh Hàng Chiếu Cô Thoa Chợ Gạo', fbPage: 'https://www.facebook.com/Phoganhhangchieu',
+        open: '03:30', close: '10:00', is24h: false, rating: 4.8, avgCost: 60000, priceText: '55k – 70k',
+        shortReview: 'Huyền thoại phở đêm Hà Nội với nước dùng đậm vị gừng nướng, phở sốt vang thơm lừng mở từ 3h30 sáng.',
         menu: [{ n: 'Phở tái chín', p: '55.000đ' }, { n: 'Phở sốt vang đặc biệt', p: '65.000đ' }, { n: 'Quẩy giòn', p: '10.000đ' }],
-        tip: 'Quán đã chuyển vào số 7 Chợ Gạo ngồi sạch sẽ hơn, vẫn cực đông từ 4h sáng.'
+        tip: 'Quán ở số 7 Chợ Gạo ngồi sạch sẽ, rất đông từ 4h sáng.'
       },
       {
         id: 'eat_xoiyen', mainCat: 'eat', subCat: 'street',
         name: 'Xôi Yến Nguyễn Hữu Huân', ward: 'P. Hoàn Kiếm',
-        address: '35B Nguyễn Hữu Huân, P. Hoàn Kiếm, Hà Nội',
-        open: '06:00', close: '00:30', is24h: false, rating: 4.5, avgCost: 65000, priceText: '45k – 80k',
-        shortReview: 'Xôi xéo dẻo thơm hành phi rưới mỡ gà, topping gà nấm, thịt kho tàu và pate béo ngậy mở tới tận nửa đêm.',
+        address: '35B Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJr1GXTvWrNTERIJPx-PLlIJc', mapsQuery: 'Xôi Yến, 35b Nguyễn Hữu Huân, Hà Nội',
+        searchKey: 'Xôi Yến Nguyễn Hữu Huân Hà Nội',
+        open: '06:30', close: '00:00', is24h: false, rating: 4.0, avgCost: 65000, priceText: '45k – 80k',
+        shortReview: 'Xôi xéo dẻo thơm hành phi rưới mỡ gà, topping gà nấm, trứng ốp lòng đào và pate béo ngậy mở tới nửa đêm.',
         menu: [{ n: 'Xôi xéo gà nấm', p: '55.000đ' }, { n: 'Xôi thập cẩm pate thịt trứng', p: '65.000đ' }, { n: 'Sữa ngô nhà làm', p: '20.000đ' }],
-        tip: 'Rất chắc bụng cho cả sáng, trưa lẫn bữa đêm khuya.'
+        tip: 'Quán sạch sẽ, gọi gà nấm hoặc trứng ốp sẽ ngon hơn thịt kho; giờ cao điểm hơi đông.'
       },
       {
         id: 'eat_buncha', mainCat: 'eat', subCat: 'street',
+        name: 'Bún Chả Que Tre Huyền Anh', ward: 'P. Hoàn Kiếm',
+        address: '33 Hàng Giầy, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJU3LMMUOrNTERaL170xOiY3M', mapsQuery: 'Bún Chả Que Tre Huyền Anh, 33 Hàng Giầy, Hà Nội',
+        searchKey: 'Bún chả que tre Huyền Anh 33 Hàng Giầy Hà Nội',
+        open: '08:00', close: '22:00', is24h: false, rating: 4.5, avgCost: 60000, priceText: '50k – 75k',
+        shortReview: 'Chả nướng kẹp que tre thơm nức trên bếp than đỏ lửa, nước chấm pha chua ngọt hài hòa, phục vụ nhanh nhẹn và sạch sẽ.',
+        menu: [{ n: 'Bún chả que tre truyền thống', p: '55.000đ' }, { n: 'Nem rán giòn', p: '15.000đ/c' }, { n: 'Trà đá / Nước sấu', p: '10.000đ' }],
+        tip: 'Mở xuyên ngày từ 8h sáng đến 22h tối, không gian thoáng hơn nhiều hàng phố cổ khác.'
+      },
+      {
+        id: 'eat_buncha_dackim', mainCat: 'eat', subCat: 'street',
         name: 'Bún Chả Đắc Kim Hàng Mành', ward: 'P. Hoàn Kiếm',
-        address: '1 Hàng Mành, P. Hoàn Kiếm, Hà Nội',
-        open: '08:30', close: '21:00', is24h: false, rating: 4.6, avgCost: 85000, priceText: '70k – 100k',
-        shortReview: 'Suất bún chả siêu đầy đặn, chả nướng than hoa cháy cạnh thơm nức, nem cua bể vuông giòn rụm.',
-        menu: [{ n: 'Suất bún chả truyền thống', p: '70.000đ' }, { n: 'Nem cua bể (1 chiếc)', p: '25.000đ' }, { n: 'Combo bún chả + nem', p: '95.000đ' }],
-        tip: '1 suất khá nhiều thịt, sức ăn nhỏ có thể gọi 1 suất chung thêm bún.'
+        address: '1 Hàng Mành, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJF5qJQL6rNTER5PCg1SoKopo', mapsQuery: 'Bún Chả Đắc Kim, 1 Hàng Mành, Hoàn Kiếm, Hà Nội',
+        searchKey: 'Bún chả Đắc Kim số 1 Hàng Mành Hà Nội',
+        open: '09:00', close: '21:00', is24h: false, rating: 3.9, avgCost: 85000, priceText: '70k – 100k',
+        shortReview: 'Quán bún chả phố cổ nổi tiếng bậc nhất (8.8K đánh giá): suất thịt nướng ngập ú ụ thơm lừng ăn cùng nem cua bể to giòn rụm.',
+        menu: [{ n: 'Bún chả truyền thống suất đầy', p: '70.000đ' }, { n: 'Nem cua bể', p: '30.000đ/c' }, { n: 'Trà đá / Nước ngọt', p: '15.000đ' }],
+        tip: 'Nằm ngay ngã tư Hàng Mành siêu đông khách du lịch & dân phố, 1 suất rất nhiều thịt có thể gọi thêm bún.'
       },
       {
         id: 'eat_bundau', mainCat: 'eat', subCat: 'street',
-        name: 'Bún Đậu Ngõ Gạch', ward: 'P. Hoàn Kiếm',
-        address: '49 Ngõ Phất Lộc, P. Hoàn Kiếm, Hà Nội',
-        open: '10:00', close: '21:30', is24h: false, rating: 4.6, avgCost: 65000, priceText: '50k – 80k',
+        name: 'Bún Đậu Gốc Đa Ngõ Gạch', ward: 'P. Hoàn Kiếm',
+        address: '4 Ngõ Gạch, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJjeCbIACrNTERWN5sFFHiMYU', mapsQuery: 'Bún đậu Gốc Đa, 4 Ngõ Gạch, Hoàn Kiếm, Hà Nội',
+        searchKey: 'Bún đậu Gốc Đa Ngõ Gạch Hà Nội',
+        open: '08:30', close: '23:00', is24h: false, rating: 4.4, avgCost: 65000, priceText: '50k – 80k',
         shortReview: 'Đậu mơ rán giòn rụm bên ngoài béo mềm bên trong, chả cốm dẻo thơm, mắm tôm đánh sủi bọt tắc ớt siêu cuốn.',
         menu: [{ n: 'Mẹt bún đậu thập cẩm', p: '60.000đ' }, { n: 'Dồi sụn nướng thêm', p: '30.000đ' }, { n: 'Nước sấu đá', p: '15.000đ' }],
-        tip: 'Hợp ăn trưa cùng nhóm bạn, gửi xe đầu ngõ Phất Lộc.'
+        tip: 'Mở muộn tới 23h, cực tiện ăn trưa hoặc tối nhẹ cùng nhóm bạn.'
       },
 
       // --- ĂN: ĂN CHÍNH QUÁN ĂN (casual) ---
       {
         id: 'eat_chaca', mainCat: 'eat', subCat: 'casual',
-        name: 'Chả Cá Thăng Long (Michelin Bib)', ward: 'P. Hoàn Kiếm',
-        address: '6B Đường Thành, P. Hoàn Kiếm, Hà Nội',
-        open: '10:30', close: '21:30', is24h: false, rating: 4.7, avgCost: 190000, priceText: '170k – 220k',
-        shortReview: 'Cá lăng tươi chắc thịt xèo xèo cùng hành hoa, thì là trên chảo nóng, chấm mắm tôm chuẩn vị Hà Thành.',
-        menu: [{ n: 'Chả cá lăng (1 suất)', p: '175.000đ' }, { n: 'Lòng cá xào dọc mùng', p: '175.000đ' }, { n: 'Bia Hà Nội chai', p: '25.000đ' }],
-        tip: 'Đông khách tối cuối tuần, nên đi trước 19h hoặc gọi đặt bàn.'
+        name: 'Chả Cá Anh Vũ — Giảng Võ', ward: 'P. Ô Chợ Dừa',
+        address: '120K1 Giảng Võ, Ô Chợ Dừa, Hà Nội',
+        placeId: 'ChIJ4xFwBzyrNTERxoCCbgK4xxg', mapsQuery: 'Chả Cá Anh Vũ - Giảng Võ, 120K1 Giảng Võ, Hà Nội',
+        searchKey: 'Chả cá Anh Vũ 120K1 Giảng Võ Hà Nội',
+        open: '10:30', close: '21:30', shifts: [['10:30', '14:30'], ['17:00', '21:30']], hoursText: '10:30 – 14:30 & 17:00 – 21:30',
+        is24h: false, rating: 4.6, avgCost: 190000, priceText: '160k – 220k',
+        shortReview: 'Thương hiệu chả cá lăng lâu đời đạt 4.6★: miếng cá dày tươi ngọt không tanh, lòng cá giòn sần sật và nhân viên rất thân thiện.',
+        menu: [{ n: 'Chả cá lăng (1 suất)', p: '150.000đ' }, { n: 'Lòng cá xào hành thì là', p: '150.000đ' }, { n: 'Cháo cá / Canh cá', p: '75.000đ' }],
+        tip: 'Nghỉ trưa từ 14h30–17h; có thể gọi ghép cá + lòng cá và ăn thêm bún rau thoải mái.'
+      },
+      {
+        id: 'eat_chaca_thanglong', mainCat: 'eat', subCat: 'casual',
+        name: 'Chả Cá Thăng Long — 6B Đường Thành', ward: 'P. Hoàn Kiếm',
+        address: '6B Đường Thành, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJvxBc3TSrNTERmc5NPItxzgY', mapsQuery: 'Chả Cá Thăng Long, 6B Đường Thành, Hoàn Kiếm, Hà Nội',
+        searchKey: 'Chả cá Thăng Long 6B Đường Thành Hà Nội',
+        open: '10:00', close: '21:00', shifts: [['10:00', '14:30'], ['17:00', '21:00']], hoursText: '10:00 – 14:30 & 17:00 – 21:00',
+        is24h: false, rating: 4.0, avgCost: 210000, priceText: '175k – 250k',
+        shortReview: 'Quán chả cá phố cổ siêu đông khách trong không gian biệt thự cổ rộng đẹp, cá lăng đảo xèo xèo ngập hành thì là thơm nức.',
+        menu: [{ n: 'Chả cá lăng (1 suất)', p: '175.000đ' }, { n: 'Bao tử cá xào giòn', p: '175.000đ' }, { n: 'Canh đầu cá nấu chua', p: '120.000đ' }],
+        tip: 'Nghỉ trưa 14h30–17h; giờ tối phố Đường Thành khá đông, đi nhóm nên đặt trước.'
       },
       {
         id: 'eat_pizza4ps', mainCat: 'eat', subCat: 'casual',
         name: 'Pizza 4P’s Tràng Tiền', ward: 'P. Cửa Nam',
-        address: '43 Tràng Tiền, P. Cửa Nam, Hà Nội',
-        open: '10:30', close: '22:30', is24h: false, rating: 4.9, avgCost: 350000, priceText: '280k – 450k',
+        address: '43 Tràng Tiền, Cửa Nam, Hà Nội',
+        placeId: 'ChIJ4ZQ4-HKrNTER1KlRPXTcN0c', mapsQuery: 'Pizza 4Ps, 43 Tràng Tiền, Hà Nội',
+        searchKey: 'Pizza 4Ps Tràng Tiền Hà Nội',
+        open: '11:00', close: '23:00', is24h: false, rating: 4.9, avgCost: 350000, priceText: '280k – 450k',
         shortReview: 'Pizza nướng lò củi phô mai Burrata nhà làm tan chảy, mì cua béo ngậy và dịch vụ chu đáo top đầu Hà Nội.',
         menu: [{ n: 'Pizza 4 Cheese mật ong', p: '248.000đ' }, { n: 'Mì Ý sốt kem cua', p: '248.000đ' }, { n: 'Pizza Burrata Parma Ham', p: '310.000đ' }],
         tip: 'Nên đặt bàn trước trên web 4P’s ít nhất 1 ngày nếu đi tối thứ 6–CN.'
       },
       {
         id: 'eat_comvian', mainCat: 'eat', subCat: 'casual',
-        name: 'Vị An — Cơm Nhà Chuẩn Bắc', ward: 'P. Văn Miếu - Quốc Tử Giám',
-        address: '145 Hoàng Cầu, P. Ô Chợ Dừa, Hà Nội',
-        open: '10:30', close: '21:30', is24h: false, rating: 4.7, avgCost: 160000, priceText: '130k – 200k',
+        name: 'Vị An — Cơm Nhà 145 Hoàng Cầu', ward: 'P. Ô Chợ Dừa',
+        address: '145 Hoàng Cầu, Đống Đa, Hà Nội',
+        placeId: 'ChIJCZSFszGrNTERvOuFJif2UDQ', mapsQuery: 'Vị An 145 Hoàng Cầu, Hà Nội',
+        searchKey: 'Nhà hàng Vị An 145 Hoàng Cầu Hà Nội',
+        open: '10:00', close: '22:00', shifts: [['10:00', '14:30'], ['16:30', '22:00']], hoursText: '10:00 – 14:30 & 16:30 – 22:00',
+        is24h: false, rating: 4.4, avgCost: 160000, priceText: '130k – 200k',
         shortReview: 'Không gian mộc mạc ấm cúng, các món cơm nhà Bắc Bộ như thịt rang cháy cạnh, canh cua cà pháo, cá kho tộ đưa cơm.',
         menu: [{ n: 'Canh cua mồng tơi cà pháo', p: '85.000đ' }, { n: 'Ba chỉ rang cháy cạnh', p: '125.000đ' }, { n: 'Cơm niêu trắng', p: '25.000đ' }],
-        tip: 'Rất hợp ăn trưa văn phòng hoặc ăn tối nhẹ nhàng cùng gia đình/người yêu.'
+        tip: 'Nghỉ giữa ca 14h30–16h30; rất hợp ăn trưa hoặc tối nhẹ nhàng.'
       },
       {
         id: 'eat_haidilao', mainCat: 'eat', subCat: 'casual',
-        name: 'Haidilao Hot Pot (Mở khuya)', ward: 'P. Đống Đa',
-        address: 'Vincom Phạm Ngọc Thạch, P. Đống Đa, Hà Nội',
+        name: 'Haidilao Vincom Phạm Ngọc Thạch', ward: 'P. Kim Liên',
+        address: 'Tầng 6 Vincom, 02 Phạm Ngọc Thạch, Kim Liên, Hà Nội',
+        placeId: 'ChIJtexo3_mtNTERhLDNnL4X9a0', mapsQuery: 'Haidilao Vincom Phạm Ngọc Thạch, Hà Nội',
+        searchKey: 'Haidilao Phạm Ngọc Thạch Hà Nội',
         open: '10:00', close: '03:00', is24h: false, rating: 4.8, avgCost: 420000, priceText: '350k – 500k',
         shortReview: 'Lẩu 4 ngăn trứ danh với nước lẩu cà chua & dầu cay Tứ Xuyên, múa mì tại bàn, phục vụ cực đỉnh tới 3h sáng.',
         menu: [{ n: 'Nồi lẩu 4 ngăn', p: '240.000đ' }, { n: 'Thịt bò bông tuyết', p: '210.000đ' }, { n: 'Quầy gia vị & hoa quả', p: '45.000đ/ng' }],
@@ -784,27 +871,36 @@
       // --- ĂN: SANG TRỌNG (fine) ---
       {
         id: 'eat_gia', mainCat: 'eat', subCat: 'fine',
-        name: 'Gia Restaurant (1 Sao Michelin)', ward: 'P. Văn Miếu - Quốc Tử Giám',
-        address: '61 Văn Miếu, P. Văn Miếu - Quốc Tử Giám, Hà Nội',
-        open: '11:30', close: '22:00', is24h: false, rating: 4.9, avgCost: 2200000, priceText: '1.8tr – 2.8tr',
+        name: 'Nhà hàng Gia (1 Sao Michelin)', ward: 'P. Văn Miếu - Quốc Tử Giám',
+        address: '61 Văn Miếu, Văn Miếu - Quốc Tử Giám, Hà Nội',
+        placeId: 'ChIJd-kmys-rNTER_J9m_DM-oAY', mapsQuery: 'Nhà hàng Gia, 61 Văn Miếu, Hà Nội',
+        searchKey: 'Nhà hàng Gia Michelin Văn Miếu Hà Nội',
+        open: '18:00', close: '21:00', closedDays: [0, 1], dayShifts: { 5: [['11:30', '13:30'], ['18:00', '21:00']], 6: [['11:30', '13:30'], ['18:00', '21:00']] },
+        hoursText: 'T3–T5: 18:00–21:00 · T6–T7: 11:30–13:30, 18:00–21:00 (Nghỉ CN, T2)',
+        is24h: false, rating: 4.4, avgCost: 2200000, priceText: '1.8tr – 2.8tr',
         shortReview: 'Ẩm thực Việt Nam đương đại chuẩn 1 sao Michelin ngay cạnh Văn Miếu, thực đơn Tasting Menu đổi theo mùa tinh tế.',
         menu: [{ n: 'Tasting Menu 12 món', p: '2.200.000đ' }, { n: 'Wine Pairing', p: '1.500.000đ' }],
-        tip: 'Bắt buộc đặt bàn trước 1–2 tuần, phù hợp dịp kỷ niệm đặc biệt.'
+        tip: 'Nghỉ T2 & CN; bắt buộc đặt bàn trước 1–2 tuần cho dịp kỷ niệm.'
       },
       {
         id: 'eat_tamvi', mainCat: 'eat', subCat: 'fine',
-        name: 'Tầm Vị (1 Sao Michelin)', ward: 'P. Văn Miếu - Quốc Tử Giám',
-        address: '4B Yên Thế, P. Văn Miếu - Quốc Tử Giám, Hà Nội',
-        open: '11:00', close: '21:30', is24h: false, rating: 4.7, avgCost: 450000, priceText: '350k – 550k',
+        name: 'Nhà hàng Tầm Vị (1 Sao Michelin)', ward: 'P. Văn Miếu - Quốc Tử Giám',
+        address: '4B Yên Thế, Văn Miếu - Quốc Tử Giám, Hà Nội',
+        placeId: 'ChIJq43P62mrNTERNsxL8Wjpvjs', mapsQuery: 'Nhà hàng Tầm Vị, 4b Yên Thế, Hà Nội',
+        searchKey: 'Nhà hàng Tầm Vị Michelin Yên Thế Hà Nội',
+        open: '11:00', close: '21:50', shifts: [['11:00', '14:30'], ['17:00', '21:50']], hoursText: '11:00 – 14:30 & 17:00 – 21:50',
+        is24h: false, rating: 4.1, avgCost: 450000, priceText: '350k – 550k',
         shortReview: 'Ngôi nhà cổ Bắc Bộ đậm chất Đông Dương, phục vụ mâm cơm truyền thống chả ốc, trứng rán, cá kho cực chỉn chu.',
         menu: [{ n: 'Chả ốc lá lốt', p: '165.000đ' }, { n: 'Thịt kho tàu trứng cút', p: '155.000đ' }, { n: 'Canh cua rau đay', p: '110.000đ' }],
-        tip: 'Nên đặt bàn trước 2–3 ngày; mức giá mềm nhất trong các nhà hàng 1 sao Michelin.'
+        tip: 'Nghỉ giữa ca 14h30–17h; nên đặt bàn trước 2–3 ngày.'
       },
       {
         id: 'eat_elgaucho', mainCat: 'eat', subCat: 'fine',
-        name: 'El Gaucho Argentinian Steakhouse', ward: 'P. Cửa Nam',
-        address: '11 Tràng Tiền, P. Cửa Nam, Hà Nội',
-        open: '11:00', close: '23:00', is24h: false, rating: 4.8, avgCost: 1350000, priceText: '1tr – 1.8tr',
+        name: 'El Gaucho Tràng Tiền', ward: 'P. Cửa Nam',
+        address: '11 Tràng Tiền, Cửa Nam, Hà Nội',
+        placeId: 'ChIJw1tIv3yrNTERI8deHowv0xY', mapsQuery: 'El Gaucho Tràng Tiền, 11 Tràng Tiền, Hà Nội',
+        searchKey: 'El Gaucho Tràng Tiền Hà Nội',
+        open: '11:00', close: '23:00', is24h: false, rating: 4.5, avgCost: 1350000, priceText: '1tr – 1.8tr',
         shortReview: 'Steak bò nhập khẩu nướng chuẩn độ chín, không gian ánh nến trầm ấm sang trọng cực lý tưởng cho buổi hẹn hò tối.',
         menu: [{ n: 'Rib-Eye Steak 250g', p: '990.000đ' }, { n: 'Khoai tây nghiền nấm Truffle', p: '180.000đ' }, { n: 'Rượu vang đỏ ly', p: '240.000đ' }],
         tip: 'Nhớ thử bánh mì bơ tỏi nướng khai vị miễn phí và caramel vodka cuối bữa.'
@@ -814,26 +910,32 @@
       {
         id: 'drink_giang', mainCat: 'drink', subCat: 'cafe',
         name: 'Café Giảng — Cà Phê Trứng Gốc', ward: 'P. Hoàn Kiếm',
-        address: '39 Nguyễn Hữu Huân, P. Hoàn Kiếm, Hà Nội',
-        open: '07:00', close: '22:00', is24h: false, rating: 4.7, avgCost: 40000, priceText: '35k – 50k',
+        address: '39 Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJXTOF7sCrNTERY3MOxYpAo_w', mapsQuery: 'Café Giảng, 39 Nguyễn Hữu Huân, Hà Nội',
+        searchKey: 'Cafe Giảng cà phê trứng Hà Nội',
+        open: '07:00', close: '22:30', is24h: false, rating: 4.4, avgCost: 40000, priceText: '35k – 50k',
         shortReview: 'Nơi khai sinh cà phê trứng Hà Nội: lớp kem trứng đánh bông béo mịn không tanh hòa cùng cà phê phin đậm đà.',
         menu: [{ n: 'Cà phê trứng nóng/đá', p: '35.000đ' }, { n: 'Cacao trứng', p: '35.000đ' }, { n: 'Matcha trứng', p: '40.000đ' }],
         tip: 'Ngồi tầng 2 thoáng mát hơn, nên thử bản nóng để cảm nhận rõ vị kem trứng.'
       },
       {
         id: 'drink_loadingt', mainCat: 'drink', subCat: 'cafe',
-        name: 'Loading T Café (Biệt thự Pháp cổ)', ward: 'P. Hoàn Kiếm',
-        address: 'Tầng 2, 8 Chân Cầm, P. Hoàn Kiếm, Hà Nội',
-        open: '08:00', close: '18:00', is24h: false, rating: 4.8, avgCost: 60000, priceText: '50k – 75k',
+        name: 'Loading T Café', ward: 'P. Hoàn Kiếm',
+        address: 'Tầng 2, 8 Chân Cầm, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJGRL8n9urNTER9vuSFL2dkJc', mapsQuery: 'Loading T café, 8 Chân Cầm, Hà Nội',
+        searchKey: 'Loading T cafe Chân Cầm Hà Nội',
+        open: '08:00', close: '18:00', is24h: false, rating: 4.7, avgCost: 60000, priceText: '50k – 75k',
         shortReview: 'Nằm trên tầng 2 biệt thự Pháp cổ lát gạch bông tuyệt đẹp, nổi tiếng với cà phê trứng hương quế thơm dịu.',
         menu: [{ n: 'Cà phê trứng vị quế', p: '55.000đ' }, { n: 'Cà phê cốt dừa', p: '55.000đ' }, { n: 'Trà đào cam sả', p: '50.000đ' }],
         tip: 'Đóng cửa sớm lúc 18h, rất đẹp vào buổi sáng nắng xiên qua cửa sổ.'
       },
       {
         id: 'drink_xofa', mainCat: 'drink', subCat: 'cafe',
-        name: 'Xofa Café & Bistro (Mở 24/7)', ward: 'P. Cửa Nam',
-        address: '14 Tống Duy Tân, P. Cửa Nam, Hà Nội',
-        open: '00:00', close: '23:59', is24h: true, rating: 4.6, avgCost: 85000, priceText: '55k – 120k',
+        name: 'Xofa Café & Bistro (24/7)', ward: 'P. Hoàn Kiếm',
+        address: '14 Tống Duy Tân, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJ32cXs5erNTERsqdVf0cP-mg', mapsQuery: 'Xofa Café & Bistro, 14 Tống Duy Tân, Hà Nội',
+        searchKey: 'Xofa Cafe Tống Duy Tân Hà Nội', fbPage: 'https://www.facebook.com/xofacafe',
+        open: '00:00', close: '23:59', is24h: true, rating: 4.5, avgCost: 85000, priceText: '55k – 120k',
         shortReview: 'Quán cafe xuyên đêm huyền thoại với ghế sofa êm ái, sân vườn rợp cây và phục vụ đủ cả đồ ăn đêm lẫn trà bánh.',
         menu: [{ n: 'Bạc xỉu Xofa', p: '55.000đ' }, { n: 'Trà bá tước nóng', p: '60.000đ' }, { n: 'Khoai tây chiên phô mai', p: '75.000đ' }],
         tip: 'Mở xuyên đêm 24/7, có sẵn chăn mỏng nếu ngồi khuya.'
@@ -842,145 +944,279 @@
       // --- UỐNG: TRÀ & NƯỚC ÉP (tea) ---
       {
         id: 'drink_phela', mainCat: 'drink', subCat: 'tea',
-        name: 'Phê La — Trà Ô Long Đặc Sản', ward: 'P. Hoàn Kiếm',
-        address: '45B Lý Thường Kiệt, P. Cửa Nam, Hà Nội',
-        open: '07:00', close: '23:00', is24h: false, rating: 4.8, avgCost: 65000, priceText: '55k – 75k',
-        shortReview: 'Concept cắm trại ghế xếp cực chill, trà Ô Long Đà Lạt thơm đậm hậu ngọt ăn kèm trân châu Ô Long dẻo bùi.',
+        name: 'Phê La — Hàng Cót', ward: 'P. Hoàn Kiếm',
+        address: '24 Hàng Cót, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJKTtAubOrNTERwUhPF4Z286s', mapsQuery: 'Phê La - Hàng Cót, 24 Hàng Cót, Hà Nội',
+        searchKey: 'Phê La Hàng Cót Hà Nội',
+        open: '07:00', close: '22:30', is24h: false, rating: 4.2, avgCost: 65000, priceText: '55k – 75k',
+        shortReview: 'Chi nhánh Phê La được đánh giá cao nhất phố cổ với không gian rộng thoáng, trà Ô Long Đà Lạt đậm vị cùng trân châu Ô Long dẻo bùi.',
         menu: [{ n: 'Ô Long Sữa Phê La', p: '55.000đ' }, { n: 'Ô Long Nhài Sữa', p: '55.000đ' }, { n: 'Trân châu Ô Long', p: '10.000đ' }],
-        tip: 'Cơ sở Lý Thường Kiệt có sân ngồi ngoài trời cực thoáng vào buổi tối.'
+        tip: 'Không gian 24 Hàng Cót rộng rãi, phục vụ ổn định hơn cơ sở Lý Thường Kiệt.'
       },
       {
-        id: 'drink_katinnat', mainCat: 'drink', subCat: 'tea',
-        name: 'Tiệm Trà Chanh & Nước Ép Nhà Thờ', ward: 'P. Hoàn Kiếm',
-        address: '26 Ấu Triệu, P. Hoàn Kiếm, Hà Nội',
-        open: '08:00', close: '23:30', is24h: false, rating: 4.6, avgCost: 35000, priceText: '20k – 45k',
-        shortReview: 'Đặc sản ngồi ghế nhựa ngắm Nhà Thờ Lớn, gọi cốc nước ép dứa cóc hoặc trà chanh hướng dương tám chuyện cực vui.',
-        menu: [{ n: 'Trà chanh truyền thống', p: '20.000đ' }, { n: 'Nước ép ổi / dứa tươi', p: '35.000đ' }, { n: 'Đĩa hướng dương', p: '20.000đ' }],
-        tip: 'Đẹp nhất từ 17h30–22h khi Nhà Thờ lên đèn.'
+        id: 'drink_mocshan', mainCat: 'drink', subCat: 'tea',
+        name: 'Mộc Shan — Trà Thơm Ủ Máy', ward: 'P. Hoàn Kiếm',
+        address: '37A Đường Thành, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJXZsMqNqrNTERYCEPwRpYZrE', mapsQuery: 'Mộc Shan - Trà thơm ủ máy, 37A Đường Thành, Hà Nội',
+        searchKey: 'Mộc Shan trà thơm ủ máy 37A Đường Thành Hà Nội',
+        open: '08:00', close: '23:00', is24h: false, rating: 4.6, avgCost: 55000, priceText: '45k – 65k',
+        shortReview: 'Quán trà ủ máy 4.6★ cực cuốn giữa phố cổ: trà tươi chiết xuất từng ly thơm rõ hậu vị, không gian xinh và mở muộn tới 23h.',
+        menu: [{ n: 'Trà Shan Tuyết kem cheese', p: '55.000đ' }, { n: 'Trà trái cây tươi ủ máy', p: '50.000đ' }, { n: 'Trà sữa Ô Long nướng', p: '55.000đ' }],
+        tip: 'Nên chọn mức 50%–70% đường để cảm nhận rõ hương trà ủ máy thơm dịu.'
+      },
+      {
+        id: 'drink_phela_ltk', mainCat: 'drink', subCat: 'tea',
+        name: 'Phê La — 45B Lý Thường Kiệt', ward: 'P. Cửa Nam',
+        address: '45B Lý Thường Kiệt, Cửa Nam, Hà Nội',
+        placeId: 'ChIJ6z-aanirNTERyNKdhJe_0tM', mapsQuery: 'Phê La - Lý Thường Kiệt, 45B Lý Thường Kiệt, Hà Nội',
+        searchKey: 'Phê La 45B Lý Thường Kiệt Hà Nội',
+        open: '07:00', close: '22:30', is24h: false, rating: 3.9, avgCost: 65000, priceText: '55k – 75k',
+        shortReview: 'Cơ sở Phê La cực đông vui với góc vỉa hè ghế camping ngay phố trung tâm, trà Ô Long đậm vị và trân châu dẻo bùi.',
+        menu: [{ n: 'Ô Long Sữa Phê La', p: '55.000đ' }, { n: 'Tấm / Cà phê trứng bông', p: '55.000đ' }, { n: 'Trân châu Ô Long', p: '10.000đ' }],
+        tip: 'Đông nhất vào tối cuối tuần (hơn 950 đánh giá), đi sáng hoặc đầu chiều sẽ dễ chọn chỗ.'
+      },
+      {
+        id: 'drink_trachanh', mainCat: 'drink', subCat: 'tea',
+        name: 'Trà Chanh Nhà Thờ Lớn', ward: 'P. Hoàn Kiếm',
+        address: '2 Nhà Thờ, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJyXG85nyrNTERdiSx6R5VX-s', mapsQuery: 'Trà chanh nhà thờ, 2 Nhà Thờ, Hoàn Kiếm, Hà Nội',
+        searchKey: 'Trà chanh Nhà Thờ Lớn Hà Nội',
+        open: '07:00', close: '22:00', is24h: false, rating: 3.6, avgCost: 30000, priceText: '20k – 40k',
+        shortReview: 'Đặc sản văn hóa vỉa hè Hà Nội: ngồi ghế nhựa cắn hướng dương, uống trà chanh mát lạnh ngắm Nhà Thờ Lớn siêu nhộn nhịp.',
+        menu: [{ n: 'Trà chanh / Trà đào', p: '20.000đ' }, { n: 'Đĩa hướng dương', p: '15.000đ' }, { n: 'Nem chua rán vỉa hè', p: '40.000đ' }],
+        tip: 'Phố Nhà Thờ cực đông vui chiều tối, thích hợp ngồi hóng gió tám chuyện với bạn bè.'
       },
 
       // --- UỐNG: BIA (beer) ---
       {
-        id: 'drink_biahoi', mainCat: 'drink', subCat: 'beer',
-        name: 'Bia Hơi Cường Hói Trích Sài', ward: 'P. Tây Hồ',
-        address: '123 Trích Sài, P. Tây Hồ, Hà Nội',
-        open: '10:30', close: '23:00', is24h: false, rating: 4.6, avgCost: 180000, priceText: '120k – 250k',
-        shortReview: 'Uống bia hơi mát lạnh ngay sát bờ Hồ Tây lộng gió, đồ nhắm lạc luộc, nem phùng, bê chao nóng hổi lên nhanh.',
-        menu: [{ n: 'Cốc bia hơi Hà Nội', p: '15.000đ' }, { n: 'Bê chao Mộc Châu', p: '160.000đ' }, { n: 'Nem phùng lá sung', p: '60.000đ' }],
-        tip: 'Ra từ 17h30 chọn bàn sát mặt hồ đón gió cực mát.'
+        id: 'drink_bia_dongchi', mainCat: 'drink', subCat: 'beer',
+        name: 'Bia Hơi Đồng Chí Hồ Tây', ward: 'P. Tây Hồ',
+        address: '1 Quảng Bá, Tây Hồ, Hà Nội',
+        placeId: 'ChIJTclbC72rNTERzPuaOGtj_lw', mapsQuery: 'Bia Hơi Đồng Chí, 1 Quảng Bá, Tây Hồ, Hà Nội',
+        searchKey: 'Bia Hơi Đồng Chí 1 Quảng Bá Tây Hồ', fbPage: 'https://www.facebook.com/biahoidongchi',
+        open: '15:30', close: '02:00', dayShifts: { 0: [['16:00', '02:00']], 6: [['16:00', '02:00']] },
+        hoursText: 'T2–T6: 15:30–02:00 · T7–CN: 16:00–02:00',
+        is24h: false, rating: 4.7, avgCost: 180000, priceText: '120k – 250k',
+        shortReview: 'Quán bia hơi ven Hồ Tây đạt 4.7★ cực thoáng mát, đồ nhắm đậm vị lên nhanh, phục vụ nhiệt tình và mở xuyên đêm tới 2h sáng.',
+        menu: [{ n: 'Cốc bia hơi Hà Nội', p: '15.000đ' }, { n: 'Đậu lướt ván / Nem phùng', p: '60.000đ' }, { n: 'Bê chao / Lòng xào dưa', p: '150.000đ' }],
+        tip: 'Rất hợp tụ tập ngắm chiều muộn Hồ Tây hoặc lai rai đêm khuya.'
+      },
+      {
+        id: 'drink_bia_cuonghoi', mainCat: 'drink', subCat: 'beer',
+        name: 'Bia Hơi Cường Hói — Trích Sài', ward: 'P. Tây Hồ',
+        address: '1 Trích Sài, Tây Hồ, Hà Nội',
+        placeId: 'ChIJObqaBBCrNTERnloAa87cU2E', mapsQuery: 'Bia hơi Cường Hói, 1 Trích Sài, Tây Hồ, Hà Nội',
+        searchKey: 'Bia hơi Cường Hói 1 Trích Sài Tây Hồ',
+        open: '10:00', close: '22:00', is24h: false, rating: 3.9, avgCost: 180000, priceText: '120k – 250k',
+        shortReview: 'Tọa độ bia hơi nổi tiếng nhất ven Hồ Tây (2.8K đánh giá): vỉa hè lộng gió, bia mát lạnh kèm đậu lướt ván, nem nắm và bò xào cần tỏi.',
+        menu: [{ n: 'Bia hơi Hà Nội cốc', p: '15.000đ' }, { n: 'Đậu lướt ván / Nem nắm', p: '55.000đ' }, { n: 'Lòng xào dưa / Bò xào', p: '140.000đ' }],
+        tip: 'Chiều 17h–19h siêu đông, đến sớm chọn bàn sát mặt hồ đón gió mát nhất.'
       },
       {
         id: 'drink_standingbar', mainCat: 'drink', subCat: 'beer',
         name: 'Standing Bar — Craft Beer Hồ Trúc Bạch', ward: 'P. Ba Đình',
-        address: '170 Trấn Vũ, P. Ba Đình, Hà Nội',
-        open: '16:00', close: '23:30', is24h: false, rating: 4.8, avgCost: 220000, priceText: '150k – 300k',
-        shortReview: 'Hơn 19 vòi bia thủ công Việt Nam (IPA, Passion Fruit, Stout) với view hồ Trúc Bạch cực chill, nhân viên cho thử vị thoải mái.',
+        address: '170 Trấn Vũ, Ba Đình, Hà Nội',
+        placeId: 'ChIJTXKJLa6rNTERAHQe6-4CC30', mapsQuery: 'Standing Bar: Craft Beer, Tapas & Grill, 170 Trấn Vũ, Hà Nội',
+        searchKey: 'Standing Bar Craft Beer Trấn Vũ Hà Nội',
+        open: '15:00', close: '00:00', dayShifts: { 0: [['12:00', '00:00']], 6: [['12:00', '00:00']] },
+        hoursText: 'T2–T6: 15:00–00:00 · T7–CN: 12:00–00:00',
+        is24h: false, rating: 4.6, avgCost: 220000, priceText: '150k – 300k',
+        shortReview: 'Hơn 19 vòi bia thủ công Việt Nam với view hồ Trúc Bạch cực chill, nhân viên cho thử vị thoải mái trước khi gọi.',
         menu: [{ n: 'Craft Beer ly 330ml', p: '95.000đ' }, { n: 'Set 4 ly thử vị (Flight)', p: '185.000đ' }, { n: 'Gà rán sốt mật ong', p: '140.000đ' }],
-        tip: 'Có ban công nhìn thẳng ra mặt hồ, cực hợp đi cặp đôi hoặc nhóm bạn ít người.'
+        tip: 'Cuối tuần mở từ 12h trưa; có ban công nhìn thẳng ra mặt hồ Trúc Bạch.'
       },
 
       // --- UỐNG: RƯỢU CHILL (wine) ---
       {
         id: 'drink_polite', mainCat: 'drink', subCat: 'wine',
-        name: 'Polite & Co. — Cocktail Bar Cổ Điển', ward: 'P. Hoàn Kiếm',
-        address: '5B Ngõ Bảo Khánh, P. Hoàn Kiếm, Hà Nội',
-        open: '16:00', close: '01:00', is24h: false, rating: 4.8, avgCost: 350000, priceText: '250k – 450k',
-        shortReview: 'Không gian gỗ ấm áp phong cách Quý ông cổ điển, bartender pha cocktail theo tâm trạng cực tinh tế và dễ trò chuyện.',
-        menu: [{ n: 'Signature Cocktail', p: '220.000đ' }, { n: 'Classic Old Fashioned', p: '240.000đ' }, { n: 'Mocktail không cồn', p: '130.000đ' }],
-        tip: 'Ngồi quầy bar để xem bartender pha chế và nghe kể chuyện đồ uống.'
+        name: 'Polite & Co. — Cocktail Bar', ward: 'P. Hoàn Kiếm',
+        address: '5B Ngõ Báo Khánh, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJSRUc2L-rNTER9UHl6O_Tevc', mapsQuery: 'Polite & Co, 5b Ngõ Báo Khánh, Hoàn Kiếm, Hà Nội',
+        searchKey: 'Polite & Co 5B Bảo Khánh Hà Nội',
+        open: '17:00', close: '00:00', dayShifts: { 5: [['17:00', '01:00']], 6: [['17:00', '01:00']] },
+        hoursText: 'CN–T5: 17:00–00:00 · T6–T7: 17:00–01:00',
+        is24h: false, rating: 4.4, avgCost: 300000, priceText: '200k – 420k',
+        shortReview: 'Cocktail bar cổ điển kiểu quý ông lâu đời ngay cạnh Hồ Gươm, đồ uống pha chuẩn vị, ghế da ấm cúng cực hợp trò chuyện chill.',
+        menu: [{ n: 'Signature Cocktail', p: '220.000đ' }, { n: 'Classic Negroni / Old Fashioned', p: '210.000đ' }, { n: 'Mocktail không cồn', p: '120.000đ' }],
+        tip: 'Nên ngồi quầy bar trò chuyện với bartender để được pha theo đúng gu chua/ngọt/đậm.'
       },
       {
-        id: 'drink_tadioto', mainCat: 'drink', subCat: 'wine',
-        name: 'Tadioto — Wine & Sake Nghệ Thuật', ward: 'P. Cửa Nam',
-        address: '24B Tông Đản, P. Cửa Nam, Hà Nội',
-        open: '11:00', close: '00:00', is24h: false, rating: 4.7, avgCost: 320000, priceText: '200k – 450k',
-        shortReview: 'Không gian nghệ thuật trầm lắng đầy chất thơ giữa trung tâm, chuyên vang, sake và đồ ăn Nhật nhẹ nhàng.',
-        menu: [{ n: 'Rượu vang ly', p: '180.000đ' }, { n: 'Sake bình nhỏ', p: '250.000đ' }, { n: 'Cá hồi áp chảo', p: '220.000đ' }],
-        tip: 'Nhạc nhẹ vừa đủ nghe, lý tưởng cho buổi hẹn hò sâu lắng.'
+        id: 'drink_alchemist', mainCat: 'drink', subCat: 'wine',
+        name: 'The Alchemist — Cocktail Bar', ward: 'P. Hoàn Kiếm',
+        address: '25 Bát Sứ, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJm1Ri772rNTERdmVSAdeRyY4', mapsQuery: 'The Alchemist - Cocktail Bar, 25 Bát Sứ, Hoàn Kiếm, Hà Nội',
+        searchKey: 'The Alchemist Cocktail Bar 25 Bát Sứ Hà Nội',
+        open: '19:00', close: '01:00', dayShifts: { 1: [['20:00', '01:00']] },
+        hoursText: 'T2: 20:00–01:00 · T3–CN: 19:00–01:00',
+        is24h: false, rating: 4.6, avgCost: 320000, priceText: '220k – 450k',
+        shortReview: 'Quán cocktail bar 4.6★ ẩn mình trên gác phố cổ mang phong cách hoài cổ ấm áp, cocktail sáng tạo và có nhạc jazz nhẹ cực chill.',
+        menu: [{ n: 'Bespoke Cocktail (pha theo vị)', p: '240.000đ' }, { n: 'Signature Cocktail', p: '230.000đ' }, { n: 'Rượu vang ly', p: '190.000đ' }],
+        tip: 'Tối cuối tuần nên nhắn fanpage đặt chỗ trước để có góc ghế sofa yên tĩnh.'
       },
 
-      // --- HỌC BÀI & LÀM VIỆC: 10 QUÁN CHUẨN FLOW HAUS (study) ---
+      // --- HỌC BÀI & LÀM VIỆC: 14 QUÁN CHUẨN FLOW HAUS (100% ĐANG MỞ) ---
       {
         id: 'study_flowhaus', mainCat: 'study', subCat: 'study',
-        name: 'Flow Haus — Coffee & Working Space', ward: 'P. Nhân Chính',
-        address: 'Ngõ 41 Lê Văn Lương, P. Nhân Chính, Hà Nội',
-        open: '07:30', close: '23:00', is24h: false, rating: 4.9, avgCost: 75000, priceText: '55k – 95k',
-        shortReview: 'Hình mẫu quán học bài lý tưởng: tối giản chuẩn Bắc Âu, bàn cao 75cm + ghế êm, booth cách âm, ánh sáng kính tràn cực tỉnh táo.',
-        studySpecs: ['Bàn chuẩn 75cm & Ghế êm', 'Booth cách âm', 'Ổ điện tận bàn', 'Ánh sáng tự nhiên', 'Wi-Fi tốc độ cao'],
+        name: 'Flow Haus — Ideation Space', ward: 'P. Yên Hòa',
+        address: '54 Lê Văn Lương, Yên Hòa, Hà Nội',
+        placeId: 'ChIJOSmp_7utNTERu8J6D_J3JQA', mapsQuery: 'Flow Haus - Ideation Space, 54 Lê Văn Lương, Hà Nội',
+        searchKey: 'Flow Haus 54 Lê Văn Lương Hà Nội', fbPage: 'https://www.facebook.com/flowhaus.space',
+        open: '06:30', close: '02:00', is24h: false, rating: 3.8, avgCost: 75000, priceText: '55k – 95k',
+        shortReview: 'Chuẩn mực không gian học bài & làm việc khu Lê Văn Lương: bàn cao ghế công thái học, booth riêng, ánh sáng cực đẹp và mở xuyên khuya tới 2h sáng.',
+        studySpecs: ['Bàn chuẩn 75cm & Ghế êm', 'Booth / Khu yên tĩnh', 'Ánh sáng tự nhiên', 'Ổ điện tận bàn', 'Mở tới 02:00'],
         studyTags: ['ergo', 'quiet', 'light'],
-        menu: [{ n: 'Cold Brew Cam Quế', p: '65.000đ' }, { n: 'Matcha Latte Nhật', p: '68.000đ' }, { n: 'Croissant bơ Pháp', p: '55.000đ' }],
-        tip: 'Tầng 2 là khu Quiet Zone tuyệt đối yên tĩnh; nên đến trước 9h30 cuối tuần.'
+        menu: [{ n: 'Cold Brew / Americano', p: '55.000đ' }, { n: 'Trà hoa quả / Matcha', p: '60.000đ' }, { n: 'Bánh ngọt / Croissant', p: '45.000đ' }],
+        tip: 'Mở từ 6h30 sáng đến 2h đêm, giờ cao điểm cuối tuần khá đông nên đi sớm lấy bàn đẹp.'
+      },
+      {
+        id: 'study_studyik', mainCat: 'study', subCat: 'study',
+        name: 'Study-ik Coworking Books Coffee', ward: 'P. Yên Hòa',
+        address: 'Tầng 3, 73 Trần Duy Hưng, Yên Hòa, Hà Nội',
+        placeId: 'ChIJN2pyKQCtNTERHUcjTmMX4d4', mapsQuery: 'Study-ik Coworking Books Coffee, 73 Trần Duy Hưng, Hà Nội',
+        searchKey: 'Study-ik Coworking Books Coffee 73 Trần Duy Hưng Hà Nội', fbPage: 'https://www.facebook.com/StudyikCoworkingBooksCoffee',
+        open: '08:00', close: '01:00', is24h: false, rating: 4.6, avgCost: 70000, priceText: '50k – 90k',
+        shortReview: 'Không gian coworking & cafe sách 4.6★ khu Trung Hòa: bàn cao 75cm + ghế êm, khu yên tĩnh tách biệt, đèn sáng đẹp và mở tới 1h sáng.',
+        studySpecs: ['Bàn chuẩn 75cm & Ghế êm', 'Booth / Khu yên tĩnh', 'Ổ điện tận bàn', 'Ánh sáng tự nhiên', 'Mở tới 01:00'],
+        studyTags: ['ergo', 'quiet', 'light'],
+        menu: [{ n: 'Cold Brew / Latte', p: '55.000đ' }, { n: 'Trà trái cây tươi', p: '55.000đ' }, { n: 'Bánh ngọt / Đồ ăn nhẹ', p: '45.000đ' }],
+        tip: 'Rất gần khu Lê Văn Lương – Trần Duy Hưng, không gian yên tĩnh cực dễ vào flow.'
+      },
+      {
+        id: 'study_colab', mainCat: 'study', subCat: 'study',
+        name: 'CoLab — Study & Working Space', ward: 'P. Đống Đa',
+        address: '74 Nguyễn Văn Tuyết, Đống Đa, Hà Nội',
+        placeId: 'ChIJqdpO8TatNTERaPQrECZq45I', mapsQuery: 'CoLab - Study & Working Space, 74 Nguyễn Văn Tuyết, Hà Nội',
+        searchKey: 'CoLab Study Working Space 74 Nguyễn Văn Tuyết Hà Nội', fbPage: 'https://www.facebook.com/colabhanoi',
+        open: '09:00', close: '22:30', is24h: false, rating: 4.9, avgCost: 65000, priceText: '45k – 85k',
+        shortReview: 'Không gian học tập hiện đại đạt 4.9★ tối giản kiểu Bắc Âu, có booth cá nhân cách âm, bàn nhóm rộng và ánh sáng siêu dễ chịu.',
+        studySpecs: ['Booth / Khu yên tĩnh', 'Bàn chuẩn 75cm & Ghế êm', 'Ánh sáng tự nhiên', 'Ổ điện tận bàn'],
+        studyTags: ['quiet', 'ergo', 'light'],
+        menu: [{ n: 'Gói ngồi học + đồ uống', p: '55k – 75k' }, { n: 'Trà đào / Bạc xỉu', p: '48.000đ' }],
+        tip: 'Khu Nguyễn Văn Tuyết yên tĩnh, cực thích hợp học bài cá nhân và họp nhóm.'
       },
       {
         id: 'study_contrast24', mainCat: 'study', subCat: 'study',
-        name: 'Contrast Coffee 24h (Chạy Deadline)', ward: 'P. Yên Hòa',
-        address: '45 Trung Kính, P. Yên Hòa, Hà Nội',
-        open: '00:00', close: '23:59', is24h: true, rating: 4.8, avgCost: 65000, priceText: '45k – 80k',
-        shortReview: 'Mở xuyên đêm 24/7 với tông xám trắng tối giản, bàn dài học nhóm + khu bàn đơn tách biệt, ổ cắm dày đặc từng ghế.',
+        name: 'Contrast Coffee 24h Tô Hiệu', ward: 'P. Nghĩa Đô',
+        address: '217 Tô Hiệu, Nghĩa Đô, Hà Nội',
+        placeId: 'ChIJhwAUVgSrNTERo73eTcCcQeU', mapsQuery: 'Contrast Coffee 24h Tô Hiệu, 217 Tô Hiệu, Hà Nội',
+        searchKey: 'Contrast Coffee 24h Tô Hiệu Hà Nội',
+        open: '00:00', close: '23:59', is24h: true, rating: 4.5, avgCost: 65000, priceText: '45k – 80k',
+        shortReview: 'Mở xuyên đêm 24/7 cực nổi tiếng khu Cầu Giấy, bàn dài học nhóm + khu bàn đơn tách biệt, ổ cắm dày đặc từng ghế.',
         studySpecs: ['Mở 24/7', 'Bàn chuẩn 75cm & Ghế êm', 'Ổ điện tận bàn', 'Wi-Fi tốc độ cao'],
         studyTags: ['24h', 'ergo'],
-        menu: [{ n: 'Americano đá', p: '45.000đ' }, { n: 'Trà vải hoa hồng', p: '55.000đ' }, { n: 'Mì trộn / Bánh mì đêm', p: '45.000đ' }],
+        menu: [{ n: 'Americano đá', p: '45.000đ' }, { n: 'Trà vải hoa hồng', p: '55.000đ' }, { n: 'Bánh ngọt / Đồ ăn đêm', p: '45.000đ' }],
         tip: 'Rất nhiều sinh viên và freelancer ngồi đêm nên cảm giác cực có động lực học.'
       },
       {
-        id: 'study_infact', mainCat: 'study', subCat: 'study',
-        name: 'InFact Coffee & Workspace', ward: 'P. Đống Đa',
-        address: '342 Tây Sơn, P. Đống Đa, Hà Nội',
-        open: '07:00', close: '23:00', is24h: false, rating: 4.8, avgCost: 60000, priceText: '45k – 75k',
-        shortReview: 'Không gian 3 tầng rộng rãi nhiều cửa kính sáng tự nhiên, có khu họp nhóm riêng và dãy bàn cao chống mỏi lưng.',
-        studySpecs: ['Bàn chuẩn 75cm & Ghế êm', 'Ánh sáng tự nhiên', 'Ổ điện tận bàn', 'Phòng họp nhóm'],
-        studyTags: ['ergo', 'light'],
-        menu: [{ n: 'Bạc xỉu kem muối', p: '55.000đ' }, { n: 'Cold Brew Đào', p: '60.000đ' }, { n: 'Bánh sừng bò', p: '40.000đ' }],
-        tip: 'Tầng 3 cực sáng và yên tĩnh, gửi xe miễn phí ngay trước cửa.'
-      },
-      {
-        id: 'study_bonchen', mainCat: 'study', subCat: 'study',
-        name: 'Bonchen Study & Coffee', ward: 'P. Thanh Xuân',
-        address: '108 Nguyễn Trãi, P. Thanh Xuân, Hà Nội',
-        open: '07:30', close: '23:30', is24h: false, rating: 4.7, avgCost: 55000, priceText: '40k – 65k',
-        shortReview: 'Có vách ngăn bàn học cá nhân giống thư viện Hàn Quốc kèm đèn học từng chỗ, cực hợp ôn thi tập trung cao độ.',
-        studySpecs: ['Booth / Khu yên tĩnh', 'Đèn bàn từng chỗ', 'Ổ điện tận bàn', 'Wi-Fi tốc độ cao'],
-        studyTags: ['quiet', 'ergo'],
-        menu: [{ n: 'Trà đào cam sả', p: '48.000đ' }, { n: 'Cà phê nâu đá', p: '40.000đ' }, { n: 'Bánh tiramisu', p: '45.000đ' }],
-        tip: 'Không tính phí theo giờ, chỉ cần gọi 1 đồ uống là ngồi thoải mái cả buổi.'
-      },
-      {
-        id: 'study_marelli24', mainCat: 'study', subCat: 'study',
-        name: 'Marelli Cafe 24/7 Cầu Giấy', ward: 'P. Cầu Giấy',
-        address: '18 Khúc Thừa Dụ, P. Cầu Giấy, Hà Nội',
-        open: '00:00', close: '23:59', is24h: true, rating: 4.7, avgCost: 65000, priceText: '45k – 85k',
-        shortReview: 'Quán 24/7 cực rộng, thiết kế hiện đại, điều hòa mát sâu, có cả ghế công thái học và phòng booth gọi online.',
-        studySpecs: ['Mở 24/7', 'Booth yên tĩnh', 'Bàn chuẩn 75cm & Ghế êm', 'Ổ điện tận bàn'],
+        id: 'study_ontime24', mainCat: 'study', subCat: 'study',
+        name: 'On Time Coffee 24/7 Cầu Giấy', ward: 'P. Cầu Giấy',
+        address: '2 Ngõ 16 Phan Văn Trường, Cầu Giấy, Hà Nội',
+        placeId: 'ChIJfQ_YPACrNTERD4H7ezgoDUk', mapsQuery: 'On Time Cầu Giấy, 2 Ngõ 16 Phan Văn Trường, Hà Nội',
+        searchKey: 'On Time Coffee Cầu Giấy 24h',
+        open: '00:00', close: '23:59', is24h: true, rating: 4.7, avgCost: 55000, priceText: '40k – 65k',
+        shortReview: 'Không gian học bài 24/7 được đánh giá 4.7★ với bàn học rộng, đèn bàn đủ sáng, cực yên tĩnh và điều hòa mát sâu.',
+        studySpecs: ['Mở 24/7', 'Booth / Khu yên tĩnh', 'Bàn chuẩn 75cm & Ghế êm', 'Ổ điện tận bàn'],
         studyTags: ['24h', 'quiet', 'ergo'],
-        menu: [{ n: 'Latte nóng', p: '55.000đ' }, { n: 'Trà sen vàng', p: '58.000đ' }, { n: 'Bánh bông lan trứng muối', p: '45.000đ' }],
-        tip: 'Có khu bàn công thái học ở tầng 2 rất dễ chịu khi ngồi trên 4 tiếng.'
+        menu: [{ n: 'Cà phê sữa đá', p: '40.000đ' }, { n: 'Trà đào cam sả', p: '48.000đ' }, { n: 'Mì trộn / Bánh mì', p: '40.000đ' }],
+        tip: 'Giá mềm chuẩn sinh viên, cực hợp ôn thi xuyên đêm.'
       },
       {
-        id: 'study_vuistudio', mainCat: 'study', subCat: 'study',
-        name: 'Vui Studio Coffee', ward: 'P. Cửa Nam',
-        address: '3C Tống Duy Tân, P. Cửa Nam, Hà Nội',
-        open: '08:00', close: '22:30', is24h: false, rating: 4.8, avgCost: 70000, priceText: '55k – 85k',
-        shortReview: 'Không gian thiết kế tối giản ấm áp với tông gỗ sáng và mảng kính lớn đón nắng, nhạc Lo-fi nhẹ nhàng cực dễ vào Flow.',
-        studySpecs: ['Ánh sáng tự nhiên', 'Bàn chuẩn 75cm & Ghế êm', 'Ổ điện tận bàn', 'Nhạc Lo-fi dịu'],
+        id: 'study_nerdbox_vc', mainCat: 'study', subCat: 'study',
+        name: 'Nerdbox Văn Chương (24/7)', ward: 'P. Văn Miếu - Quốc Tử Giám',
+        address: '264 Ngõ Văn Chương, Văn Miếu - Quốc Tử Giám, Hà Nội',
+        placeId: 'ChIJ_2STa8GrNTERmVz501Gf4KM', mapsQuery: 'Nerdbox Văn Chương, 264 Ngõ Văn Chương, Hà Nội',
+        searchKey: 'Nerdbox Văn Chương Study Coffee Hà Nội',
+        open: '00:00', close: '23:59', is24h: true, rating: 5.0, avgCost: 60000, priceText: '45k – 75k',
+        shortReview: 'Không gian học tập 24/7 đạt 5.0★ với vách ngăn tập trung kiểu Hàn Quốc, ghế công thái học và Wi-Fi mạnh ổn định.',
+        studySpecs: ['Mở 24/7', 'Booth / Khu yên tĩnh', 'Bàn chuẩn 75cm & Ghế êm', 'Ổ điện tận bàn'],
+        studyTags: ['24h', 'quiet', 'ergo'],
+        menu: [{ n: 'Cold Brew', p: '50.000đ' }, { n: 'Trà sữa Ô Long', p: '55.000đ' }, { n: 'Bánh ngọt', p: '40.000đ' }],
+        tip: 'Hợp học cá nhân cường độ cao hoặc họp nhóm nhỏ trong phòng riêng.'
+      },
+      {
+        id: 'study_nerdsociety', mainCat: 'study', subCat: 'study',
+        name: 'Nerd.society Tây Sơn (24/7)', ward: 'P. Kim Liên',
+        address: '3 Ngõ 167 Tây Sơn, Kim Liên, Hà Nội',
+        placeId: 'ChIJyXmJ70SrNTER3apm2MvDgSw', mapsQuery: 'Nerd.society Tây Sơn - Study & Work Coffee, Hà Nội',
+        searchKey: 'Nerd society Tây Sơn Hà Nội',
+        open: '00:00', close: '23:59', is24h: true, rating: 4.6, avgCost: 60000, priceText: '45k – 80k',
+        shortReview: 'Chuỗi Study & Work Coffee 24/7 cực tiện gần khu Đống Đa, có sẵn khu làm việc cá nhân, phòng họp và đồ ăn nhẹ.',
+        studySpecs: ['Mở 24/7', 'Bàn chuẩn 75cm & Ghế êm', 'Phòng họp nhóm', 'Ổ điện tận bàn'],
+        studyTags: ['24h', 'ergo'],
+        menu: [{ n: 'Combo giờ ngồi + đồ uống', p: '55.000đ' }, { n: 'Latte / Bạc xỉu', p: '50.000đ' }],
+        tip: 'Ngay đầu ngõ 167 Tây Sơn (gần Complex 01), đi bộ gửi xe rất dễ.'
+      },
+      {
+        id: 'study_8hours', mainCat: 'study', subCat: 'study',
+        name: '8Hours — Nguyễn Phong Sắc', ward: 'P. Cầu Giấy',
+        address: '85 Nguyễn Phong Sắc, Cầu Giấy, Hà Nội',
+        placeId: 'ChIJc-CkK_OrNTERWc67P3urBwU', mapsQuery: '8Hours - Nguyễn Phong Sắc, 85 Nguyễn Phong Sắc, Hà Nội',
+        searchKey: '8Hours Coffee Nguyễn Phong Sắc Hà Nội',
+        open: '07:00', close: '00:00', is24h: false, rating: 4.5, avgCost: 60000, priceText: '45k – 75k',
+        shortReview: 'Thiết kế công nghiệp sáng thoáng nhiều cửa kính lớn, bàn gỗ cao chống mỏi lưng và mở tới tận nửa đêm.',
+        studySpecs: ['Ánh sáng tự nhiên', 'Bàn chuẩn 75cm & Ghế êm', 'Ổ điện tận bàn', 'Wi-Fi tốc độ cao'],
         studyTags: ['light', 'ergo'],
-        menu: [{ n: 'Pour Over Specialty', p: '75.000đ' }, { n: 'Matcha sữa hạt', p: '68.000đ' }, { n: 'Canelé nướng', p: '45.000đ' }],
-        tip: 'Đồ uống specialty pha rất chuẩn vị, phù hợp làm việc sáng tạo.'
+        menu: [{ n: 'Bạc xỉu kem muối', p: '55.000đ' }, { n: 'Trà sen vàng', p: '55.000đ' }, { n: 'Croissant', p: '42.000đ' }],
+        tip: 'Tầng trên cực thoáng và nhiều ánh sáng tự nhiên, hợp ngồi cả ngày.'
+      },
+      {
+        id: 'study_moonstudy', mainCat: 'study', subCat: 'study',
+        name: 'MOONSTUDY COFFEE Nguyễn Chánh', ward: 'P. Yên Hòa',
+        address: '35 Nguyễn Chánh, Yên Hòa, Hà Nội',
+        placeId: 'ChIJj_aaZQCrNTERO_Tc85QR-Xg', mapsQuery: 'MOONSTUDY COFFEE, 35 Nguyễn Chánh, Yên Hòa, Hà Nội',
+        searchKey: 'Moonstudy Coffee Nguyễn Chánh Hà Nội',
+        open: '07:00', close: '00:30', is24h: false, rating: 4.2, avgCost: 55000, priceText: '40k – 70k',
+        shortReview: 'Quán chuyên học bài chuẩn phong cách thư viện hiện đại, có vách ngăn riêng tư, đèn bàn từng chỗ và mở tới 0h30.',
+        studySpecs: ['Booth / Khu yên tĩnh', 'Đèn bàn từng chỗ', 'Bàn chuẩn 75cm & Ghế êm', 'Ổ điện tận bàn'],
+        studyTags: ['quiet', 'ergo'],
+        menu: [{ n: 'Trà đào cam sả', p: '48.000đ' }, { n: 'Americano', p: '42.000đ' }],
+        tip: 'Gần khu Trung Hòa – Yên Hòa, cực yên tĩnh để ôn thi hoặc học online.'
+      },
+      {
+        id: 'study_coach', mainCat: 'study', subCat: 'study',
+        name: 'Coach Cafe Nguyễn Trãi (Tới 3h sáng)', ward: 'P. Khương Đình',
+        address: '30 Ngõ 235 Nguyễn Trãi, Khương Đình, Hà Nội',
+        placeId: 'ChIJmTFVJlmtNTERJxn4D-yjjg4', mapsQuery: 'Coach cafe, 30 Ngõ 235 Nguyễn Trãi, Hà Nội',
+        searchKey: 'Coach Cafe 235 Nguyễn Trãi Hà Nội', fbPage: 'https://www.facebook.com/profile.php?id=100068626159896',
+        open: '07:00', close: '03:00', is24h: false, rating: 4.5, avgCost: 55000, priceText: '40k – 65k',
+        shortReview: 'Không gian học tập rộng rãi khu Thanh Xuân, mở xuyên khuya tới 3h sáng với bàn ghế chuẩn học bài và nhiều ổ cắm.',
+        studySpecs: ['Mở tới 03:00', 'Bàn chuẩn 75cm & Ghế êm', 'Ổ điện tận bàn', 'Wi-Fi tốc độ cao'],
+        studyTags: ['ergo'],
+        menu: [{ n: 'Cà phê nâu đá', p: '40.000đ' }, { n: 'Trà chanh leo', p: '45.000đ' }],
+        tip: 'Rất gần cụm đại học khu Nguyễn Trãi, đi học nhóm hay ngồi khuya đều tiện.'
       },
       {
         id: 'study_indoor', mainCat: 'study', subCat: 'study',
-        name: 'Indoor Cafe & Space', ward: 'P. Ô Chợ Dừa',
-        address: 'Ngõ 53 Hoàng Cầu, P. Ô Chợ Dừa, Hà Nội',
-        open: '07:30', close: '22:30', is24h: false, rating: 4.8, avgCost: 65000, priceText: '50k – 80k',
-        shortReview: 'Ốc đảo xanh đầy ánh sáng trời giếng trời, bàn gỗ dài rộng rãi để laptop + iPad + sách vở không hề chật chội.',
-        studySpecs: ['Ánh sáng tự nhiên', 'Bàn gỗ siêu rộng', 'Ổ điện tận bàn', 'Wi-Fi tốc độ cao'],
+        name: 'Indoor Coffee & Bistro', ward: 'P. Đống Đa',
+        address: 'Ngách 53 Ngõ 252 Tây Sơn, Đống Đa, Hà Nội',
+        placeId: 'ChIJYSY3Y3StNTERsGxWRwiFff4', mapsQuery: 'Indoor Coffee & Bistro, Ngõ 252 Tây Sơn, Hà Nội',
+        searchKey: 'Indoor Coffee Bistro Tây Sơn Hà Nội', fbPage: 'https://www.facebook.com/indoorcafebistro',
+        open: '07:00', close: '23:00', is24h: false, rating: 4.2, avgCost: 65000, priceText: '50k – 85k',
+        shortReview: 'Ốc đảo xanh nhiều ánh sáng trời cực chill trong ngõ yên tĩnh Tây Sơn, bàn gỗ rộng kèm cả đồ ăn bistro để ngồi cả ngày.',
+        studySpecs: ['Ánh sáng tự nhiên', 'Bàn gỗ siêu rộng', 'Có đồ ăn trưa', 'Ổ điện tận bàn'],
         studyTags: ['light', 'ergo'],
-        menu: [{ n: 'Cà phê kem trứng', p: '58.000đ' }, { n: 'Trà xoài chanh leo', p: '55.000đ' }, { n: 'Bánh chuối nướng', p: '42.000đ' }],
-        tip: 'Góc giếng trời tầng 2 cực thoáng, ít tiếng ồn xe cộ.'
+        menu: [{ n: 'Cà phê kem trứng', p: '58.000đ' }, { n: 'Trà hoa quả', p: '55.000đ' }, { n: 'Mì Ý / Cơm trưa', p: '85.000đ' }],
+        tip: 'Góc tầng 2 cực thoáng sáng, tách biệt hẳn tiếng ồn đường Tây Sơn.'
+      },
+      {
+        id: 'study_wiselands', mainCat: 'study', subCat: 'study',
+        name: 'THE WISELANDS Coffee (Cafe Sách)', ward: 'P. Cửa Nam',
+        address: '17 Xóm Hà Hồi, Cửa Nam, Hà Nội',
+        placeId: 'ChIJOYWEV0CrNTERsMzhYiBLauk', mapsQuery: 'THE WISELANDS Coffee, 17 Xóm Hà Hồi, Hà Nội',
+        searchKey: 'The Wiselands Coffee 17 Hạ Hồi Hà Nội',
+        open: '07:00', close: '23:00', is24h: false, rating: 4.6, avgCost: 65000, priceText: '45k – 75k',
+        shortReview: 'Thư viện cafe sách xanh mướt cực nổi tiếng với hàng ngàn đầu sách, khu sân vườn sáng và phòng điều hòa siêu yên tĩnh.',
+        studySpecs: ['Booth / Khu yên tĩnh', 'Ánh sáng tự nhiên', 'Tủ sách khổng lồ', 'Ổ điện tận bàn'],
+        studyTags: ['quiet', 'light'],
+        menu: [{ n: 'Trà hoa quả đặc biệt', p: '55.000đ' }, { n: 'Cold Brew', p: '55.000đ' }, { n: 'Bánh ngọt', p: '45.000đ' }],
+        tip: 'Không gian cực tĩnh để đọc sách, viết báo cáo hoặc học IELTS.'
       },
       {
         id: 'study_allday', mainCat: 'study', subCat: 'study',
         name: 'All Day Coffee Quang Trung', ward: 'P. Cửa Nam',
-        address: '37 Quang Trung, P. Cửa Nam, Hà Nội',
+        address: '37 Quang Trung, Cửa Nam, Hà Nội',
+        placeId: 'ChIJG54cRgCrNTERVZ6BH5uS0-E', mapsQuery: 'All Day Coffee, 37 Quang Trung, Hà Nội',
+        searchKey: 'All Day Coffee 37 Quang Trung Hà Nội', fbPage: 'https://www.facebook.com/alldaycoffeevn',
         open: '07:00', close: '23:00', is24h: false, rating: 4.7, avgCost: 90000, priceText: '60k – 130k',
         shortReview: 'Phong cách châu Âu cổ điển sang xịn, bàn ghế chắc chắn, có đồ ăn brunch ngon để ngồi làm việc cả ngày không phải di chuyển.',
         studySpecs: ['Bàn chuẩn 75cm & Ghế êm', 'Có đồ ăn Brunch', 'Ánh sáng tự nhiên', 'Wi-Fi tốc độ cao'],
@@ -989,262 +1225,321 @@
         tip: 'Khu tầng 3 yên tĩnh nhất, thích hợp cho ngày dài học bài + ăn trưa tại chỗ.'
       },
       {
-        id: 'study_lapaix', mainCat: 'study', subCat: 'study',
-        name: 'La Paix Coffee & Quiet Study', ward: 'P. Ba Đình',
-        address: '12 Đội Nhân, P. Ba Đình, Hà Nội',
-        open: '08:00', close: '22:30', is24h: false, rating: 4.8, avgCost: 60000, priceText: '45k – 75k',
-        shortReview: 'Đúng như tên gọi "Bình yên": không gian nhỏ nhắn siêu tĩnh lặng, quy định nói khẽ, bàn đơn nhìn ra tán cây xanh mát mắt.',
-        studySpecs: ['Booth / Khu yên tĩnh', 'Ánh sáng tự nhiên', 'Ổ điện tận bàn', 'Wi-Fi tốc độ cao'],
-        studyTags: ['quiet', 'light'],
-        menu: [{ n: 'Cold Brew ủ 18h', p: '55.000đ' }, { n: 'Hojicha Latte', p: '60.000đ' }, { n: 'Cookie socola mềm', p: '35.000đ' }],
-        tip: 'Cực kỳ hợp đọc sách, viết luận văn hoặc ôn IELTS một mình.'
-      },
-      {
         id: 'study_tranquil', mainCat: 'study', subCat: 'study',
-        name: 'Tranquil Books & Coffee', ward: 'P. Cửa Nam',
-        address: '5 Nguyễn Quang Bích, P. Cửa Nam, Hà Nội',
-        open: '08:00', close: '22:30', is24h: false, rating: 4.8, avgCost: 65000, priceText: '50k – 80k',
-        shortReview: 'Quán cafe sách huyền thoại với giá sách cao kịch trần, không gian tĩnh tại tuyệt đối giúp đầu óc cực kỳ thư giãn và tập trung.',
+        name: 'Tranquil Books & Coffee', ward: 'P. Hoàn Kiếm',
+        address: '5 Nguyễn Quang Bích, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJaTMG6b2rNTER8iBBB4Ctlr8', mapsQuery: 'Tranquil, 5 Nguyễn Quang Bích, Hoàn Kiếm, Hà Nội',
+        searchKey: 'Tranquil Books & Coffee Nguyễn Quang Bích', fbPage: 'https://www.facebook.com/cafetranquil/',
+        open: '08:00', close: '22:00', is24h: false, rating: 4.7, avgCost: 65000, priceText: '50k – 80k',
+        shortReview: 'Quán cafe sách huyền thoại với giá sách cao kịch trần, không gian tĩnh tại tuyệt đối giúp đầu óc cực kỳ tập trung.',
         studySpecs: ['Booth / Khu yên tĩnh', 'Tủ sách phong phú', 'Ổ điện tận bàn', 'Nhạc cổ điển nhẹ'],
         studyTags: ['quiet'],
         menu: [{ n: 'Trà táo quế nóng', p: '60.000đ' }, { n: 'Cà phê sữa Sài Gòn', p: '55.000đ' }, { n: 'Bánh cà rốt hạt óc chó', p: '55.000đ' }],
-        tip: 'Nên gửi xe đầu ngõ rồi đi bộ vào vài bước, buổi tối thỉnh thoảng có acoustic nhẹ.'
+        tip: 'Nên gửi xe đầu ngõ rồi đi bộ vào vài bước, buổi tối có nhạc nhẹ.'
       },
 
       // --- CHILL ĐÊM (nightlife) ---
       {
         id: 'nl_tahien', mainCat: 'nightlife', subCat: 'beerbar',
-        name: 'Phố Bia Tạ Hiện — Ngã Tư Quốc Tế', ward: 'P. Hoàn Kiếm',
-        address: 'Phố Tạ Hiện, P. Hoàn Kiếm, Hà Nội',
-        open: '17:00', close: '02:00', is24h: false, rating: 4.5, avgCost: 150000, priceText: '80k – 220k',
+        name: 'Bia Phố 37 Tạ Hiện', ward: 'P. Hoàn Kiếm',
+        address: '37 Tạ Hiện, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJ6fNcZ7-rNTERTxdaucqn87E', mapsQuery: 'Bia Phố 37 Tạ Hiện, Hoàn Kiếm, Hà Nội',
+        searchKey: 'Phố bia Tạ Hiện Hà Nội',
+        open: '14:00', close: '23:59', is24h: false, rating: 4.2, avgCost: 150000, priceText: '80k – 220k',
         shortReview: 'Không khí náo nhiệt nhất phố cổ về đêm với bia lạnh, chân gà sả ớt, chim cút nướng và nhạc đường phố cực sung.',
         menu: [{ n: 'Bia chai / Bia tháp', p: '30k – 250k' }, { n: 'Chân gà sả ớt đĩa', p: '80.000đ' }, { n: 'Khoai tây lắc phô mai', p: '50.000đ' }],
         tip: 'Đi tối thứ 6–7 siêu đông vui, nên hỏi giá combo trước khi gọi đồ.'
       },
       {
         id: 'nl_pasteur', mainCat: 'nightlife', subCat: 'beerbar',
-        name: 'Pasteur Street Craft Beer Taproom', ward: 'P. Hoàn Kiếm',
-        address: '1 Ấu Triệu, P. Hoàn Kiếm, Hà Nội',
-        open: '11:00', close: '00:00', is24h: false, rating: 4.7, avgCost: 260000, priceText: '180k – 350k',
-        shortReview: 'Beer bar chuẩn gu ngay bên Nhà Thờ Lớn, nổi tiếng với bia Jasmine IPA và Passion Fruit Wheat cực dễ uống.',
+        name: 'Pasteur Street Craft Beer', ward: 'P. Hoàn Kiếm',
+        address: '1 Ấu Triệu, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJq1QEupWrNTERAbVxgIpQrr4', mapsQuery: 'Pasteur Street Craft Beer, 1 Ấu Triệu, Hà Nội',
+        searchKey: 'Pasteur Street Craft Beer Ấu Triệu Hà Nội',
+        open: '11:00', close: '23:00', dayShifts: { 5: [['11:00', '00:00']], 6: [['11:00', '00:00']], 0: [['11:00', '00:00']] },
+        hoursText: 'T2–T5: 11:00–23:00 · T6–CN: 11:00–00:00',
+        is24h: false, rating: 4.8, avgCost: 260000, priceText: '180k – 350k',
+        shortReview: 'Beer bar 4.8★ ngay bên Nhà Thờ Lớn, nổi tiếng với bia Jasmine IPA và Passion Fruit Wheat cực dễ uống.',
         menu: [{ n: 'Jasmine IPA ly', p: '110.000đ' }, { n: 'Passion Fruit Wheat', p: '105.000đ' }, { n: 'Burger bò phô mai', p: '195.000đ' }],
         tip: 'Khung giờ Happy Hour 16h–18h thường giảm giá bia tươi rất hời.'
       },
       {
         id: 'nl_haflington', mainCat: 'nightlife', subCat: 'lounge',
-        name: 'The Haflington — Cocktail Bar Bảo Tàng', ward: 'P. Hoàn Kiếm',
-        address: '94 Hàng Mã, P. Hoàn Kiếm, Hà Nội',
-        open: '15:00', close: '01:00', is24h: false, rating: 4.9, avgCost: 420000, priceText: '300k – 550k',
+        name: 'The Haflington — Cocktail Bar', ward: 'P. Hoàn Kiếm',
+        address: '94 Hàng Mã, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJLdCqKq2rNTER34VmoSujmZY', mapsQuery: 'The Haflington, 94 Hàng Mã, Hà Nội',
+        searchKey: 'The Haflington Hàng Mã Hà Nội',
+        open: '15:00', close: '00:00', is24h: false, rating: 4.5, avgCost: 420000, priceText: '300k – 550k',
         shortReview: 'Top Asia’s 50 Best Bars với bộ xương khủng long treo trần cực ấn tượng, cocktail sáng tạo đẳng cấp quốc tế.',
         menu: [{ n: 'Signature Cocktail', p: '280.000đ' }, { n: 'Mocktail sáng tạo', p: '160.000đ' }],
         tip: 'Cần nhắn fanpage đặt bàn trước nhất là tối cuối tuần.'
       },
       {
         id: 'nl_lighthouse', mainCat: 'nightlife', subCat: 'lounge',
-        name: 'Lighthouse Sky Bar (Rooftop View Hồ)', ward: 'P. Hoàn Kiếm',
-        address: '27 Hàng Bè, P. Hoàn Kiếm, Hà Nội',
-        open: '17:00', close: '00:00', is24h: false, rating: 4.8, avgCost: 350000, priceText: '250k – 450k',
-        shortReview: 'Rooftop thiết kế như mũi du thuyền vươn ra giữa phố cổ, ngắm trọn hoàng hôn và ánh đèn Hồ Gươm cực lãng mạn.',
+        name: 'Lighthouse Sky Bar (Rooftop)', ward: 'P. Hoàn Kiếm',
+        address: 'Tầng 10, 27 Hàng Bè, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJ7SLeZQirNTERS4Ibezb56Ho', mapsQuery: 'Lighthouse Sky Bar, 27 Hàng Bè, Hà Nội',
+        searchKey: 'Lighthouse Sky Bar 27 Hàng Bè Hà Nội',
+        open: '17:00', close: '00:00', is24h: false, rating: 4.9, avgCost: 350000, priceText: '250k – 450k',
+        shortReview: 'Rooftop 4.9★ thiết kế như mũi du thuyền vươn ra giữa phố cổ, ngắm trọn hoàng hôn và ánh đèn Hồ Gươm cực lãng mạn.',
         menu: [{ n: 'Sunset Cocktail', p: '240.000đ' }, { n: 'Rượu vang trắng/đỏ', p: '210.000đ' }],
         tip: 'Lên từ 17h30 để kịp săn hoàng hôn và chọn ghế mũi tàu.'
       },
       {
         id: 'nl_1900', mainCat: 'nightlife', subCat: 'club',
-        name: '1900 Le Théâtre (Nightclub Tạ Hiện)', ward: 'P. Hoàn Kiếm',
-        address: '8B Tạ Hiện, P. Hoàn Kiếm, Hà Nội',
-        open: '20:30', close: '02:00', is24h: false, rating: 4.6, avgCost: 450000, priceText: '250k – 700k',
-        shortReview: 'Club nổi tiếng nhất Hà Nội với dàn DJ và ca sĩ khách mời liên tục, âm thanh ánh sáng cực cháy cho hội bạn quẩy cuối tuần.',
+        name: '1900 Le Théâtre', ward: 'P. Hoàn Kiếm',
+        address: '8B Tạ Hiện, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJ43xuXL-rNTERPJkjFmEXoM8', mapsQuery: '1900 Le Théâtre, 8B Tạ Hiện, Hà Nội',
+        searchKey: '1900 Le Theatre Tạ Hiện Hà Nội',
+        open: '21:00', close: '03:00', is24h: false, rating: 4.2, avgCost: 450000, priceText: '250k – 700k',
+        shortReview: 'Club nổi tiếng nhất Hà Nội với dàn DJ và ca sĩ khách mời liên tục, âm thanh ánh sáng cực cháy tới 3h sáng.',
         menu: [{ n: 'Vé vào cửa kèm 1 đồ uống', p: '200k – 300k' }, { n: 'Combo bàn nhóm', p: 'Từ 2.500k' }],
-        tip: 'Cao điểm sôi động nhất từ 22h30 đến 1h30 sáng.'
+        tip: 'Cao điểm sôi động nhất từ 22h30 đến 2h sáng.'
       },
       {
         id: 'nl_savage', mainCat: 'nightlife', subCat: 'club',
-        name: 'Savage Hanoi — Electronic & House Lounge', ward: 'P. Tây Hồ',
-        address: '1 Ngõ 9 Đặng Thai Mai, P. Tây Hồ, Hà Nội',
-        open: '21:00', close: '04:00', is24h: false, rating: 4.7, avgCost: 400000, priceText: '250k – 550k',
-        shortReview: 'Điểm hẹn nhạc House/Techno chất lừ khu Tây Hồ với không gian Red Cube ấn tượng, mở xuyên đêm tới 4h sáng.',
+        name: 'Savage Hanoi', ward: 'P. Tây Hồ',
+        address: '1 Ngõ 9 Đặng Thai Mai, Tây Hồ, Hà Nội',
+        placeId: 'ChIJDx6bGVaqNTERnQXt8NuBMhI', mapsQuery: 'Savage Hanoi, 1 Ngõ 9 Đặng Thai Mai, Tây Hồ, Hà Nội',
+        searchKey: 'Savage Hanoi Đặng Thai Mai Tây Hồ',
+        open: '22:00', close: '04:00', closedDays: [0, 1, 2, 3],
+        dayShifts: { 4: [['22:00', '04:00']], 5: [['22:00', '03:30']], 6: [['22:00', '05:00']] },
+        hoursText: 'Chỉ mở T5–T7: 22:00 – 04:00 (T7 tới 05:00)',
+        is24h: false, rating: 4.3, avgCost: 400000, priceText: '250k – 550k',
+        shortReview: 'Điểm hẹn nhạc House/Techno chất lừ khu Tây Hồ với không gian Red Cube ấn tượng, mở xuyên đêm tới 4h–5h sáng (T5–T7).',
         menu: [{ n: 'Vé vào cửa cuối tuần', p: '200.000đ' }, { n: 'Gin Tonic / Cocktail', p: '180.000đ' }],
-        tip: 'Hợp gu nhạc điện tử chill và underground, tránh ồn ào xô bồ.'
+        tip: 'Mở Thứ 5 – Thứ 7 từ 22h (đóng CN–T4); hợp gu nhạc điện tử chill và underground.'
       },
 
       // --- ĐI CHƠI: THAM QUAN (sightseeing) ---
       {
         id: 'play_hoalo', mainCat: 'play', subCat: 'sightseeing',
-        name: 'Di Tích Nhà Tù Hỏa Lò (Có Tour Đêm)', ward: 'P. Cửa Nam',
-        address: '1 Hỏa Lò, P. Cửa Nam, Hà Nội',
-        open: '08:00', close: '17:00', is24h: false, rating: 4.9, avgCost: 50000, priceText: '50k (Tour đêm 399k)',
-        shortReview: 'Điểm tham quan lịch sử cuốn hút bậc nhất Hà Nội với thuyết minh tự động sống động và tour đêm "Đêm Thiêng Liêng" xúc động.',
+        name: 'Di tích Nhà tù Hỏa Lò', ward: 'P. Cửa Nam',
+        address: '1 Hỏa Lò, Cửa Nam, Hà Nội',
+        placeId: 'ChIJld5RqparNTERVK8x7gvhAZc', mapsQuery: 'Di tích Nhà tù Hỏa Lò, 1 Hỏa Lò, Hà Nội',
+        searchKey: 'Di tích Nhà tù Hỏa Lò Hà Nội',
+        open: '08:00', close: '17:00', is24h: false, rating: 4.5, avgCost: 50000, priceText: '50k (Tour đêm 399k)',
+        shortReview: 'Điểm tham quan lịch sử cuốn hút bậc nhất Hà Nội với thuyết minh tự động sống động và tour đêm "Đêm Thiêng Liêng".',
         menu: [{ n: 'Vé tham quan ban ngày', p: '50.000đ' }, { n: 'Thuê tai nghe thuyết minh', p: '100.000đ' }, { n: 'Tour Đêm Thiêng Liêng (T6–CN)', p: '399k – 499k' }],
         tip: 'Tour đêm bán vé trước qua fanpage Nhà Tù Hỏa Lò và thường hết rất sớm.'
       },
       {
         id: 'play_mythuat', mainCat: 'play', subCat: 'sightseeing',
-        name: 'Bảo Tàng Mỹ Thuật Việt Nam', ward: 'P. Ba Đình',
-        address: '66 Nguyễn Thái Học, P. Ba Đình, Hà Nội',
-        open: '08:30', close: '17:00', is24h: false, rating: 4.8, avgCost: 40000, priceText: '40k (SV 20k)',
+        name: 'Bảo tàng Mỹ thuật Việt Nam', ward: 'P. Ba Đình',
+        address: '66 Nguyễn Thái Học, Ba Đình, Hà Nội',
+        placeId: 'ChIJ9dt7lJirNTERTqzApIMfQv0', mapsQuery: 'Bảo tàng Mỹ thuật Việt Nam, 66 Nguyễn Thái Học, Hà Nội',
+        searchKey: 'Bảo tàng Mỹ thuật Việt Nam Hà Nội',
+        open: '08:30', close: '17:00', closedDays: [1], hoursText: 'T3–CN: 08:30 – 17:00 (Đóng cửa T2)',
+        is24h: false, rating: 4.5, avgCost: 40000, priceText: '40k (SV 20k)',
         shortReview: 'Tòa nhà kiến trúc Pháp cổ tuyệt đẹp lưu giữ nhiều bảo vật quốc gia sơn mài, lụa và góc chụp ảnh nghệ thuật siêu đẹp.',
         menu: [{ n: 'Vé người lớn', p: '40.000đ' }, { n: 'Vé sinh viên', p: '20.000đ' }],
-        tip: 'Nên đi buổi sáng hoặc đầu giờ chiều để ánh sáng trong các phòng trưng bày đẹp nhất.'
+        tip: 'Đóng cửa Thứ 2; nên đi sáng hoặc đầu chiều để ánh sáng đẹp nhất.'
       },
       {
         id: 'play_complex01', mainCat: 'play', subCat: 'sightseeing',
-        name: 'Complex 01 — Tổ Hợp Nghệ Thuật & Workshop', ward: 'P. Đống Đa',
-        address: '29 Ngách 31 Ngõ 167 Tây Sơn, P. Đống Đa, Hà Nội',
-        open: '08:00', close: '22:00', is24h: false, rating: 4.7, avgCost: 120000, priceText: 'Miễn phí (Workshop 150k)',
-        shortReview: 'Nhà máy in cũ cải tạo thành tổ hợp siêu nghệ với quán cafe, tiệm đồ thủ công, triển lãm và workshop vẽ/làm gốm cuối tuần.',
+        name: 'Complex 01 Tây Sơn', ward: 'P. Kim Liên',
+        address: '29 Ngách 31 Ngõ 167 Tây Sơn, Kim Liên, Hà Nội',
+        placeId: 'ChIJ5YQZ3WirNTERxw5XgkZ9MD0', mapsQuery: 'Complex 01, 29 Ngách 31 Ngõ 167 Tây Sơn, Hà Nội',
+        searchKey: 'Complex 01 Tây Sơn Hà Nội',
+        open: '08:00', close: '23:00', is24h: false, rating: 4.6, avgCost: 120000, priceText: 'Miễn phí (Workshop 150k)',
+        shortReview: 'Nhà máy in cũ cải tạo thành tổ hợp siêu nghệ với quán cafe, tiệm đồ thủ công, triển lãm và workshop cuối tuần.',
         menu: [{ n: 'Tham quan & chụp ảnh', p: 'Miễn phí' }, { n: 'Workshop nến thơm / vẽ tranh', p: '180k – 350k' }],
         tip: 'Cuối tuần hay có hội chợ đồ vintage và acoustic ngoài sân.'
       },
       {
         id: 'play_lotte65', mainCat: 'play', subCat: 'sightseeing',
-        name: 'Đài Quan Sát Lotte Sky Tầng 65', ward: 'P. Giảng Võ',
-        address: '54 Liễu Giai, P. Giảng Võ, Hà Nội',
-        open: '09:00', close: '23:00', is24h: false, rating: 4.7, avgCost: 230000, priceText: '230k/người',
+        name: 'LOTTE Hanoi Sky Tầng 65', ward: 'P. Giảng Võ',
+        address: '54 Liễu Giai, Giảng Võ, Hà Nội',
+        placeId: 'ChIJh5k5kmyrNTERs-VDhLpmX6M', mapsQuery: 'LOTTE Hanoi Sky Đài Quan Sát LOTTE, 54 Liễu Giai, Hà Nội',
+        searchKey: 'Lotte Observation Deck tầng 65 Hà Nội',
+        open: '09:30', close: '22:30', is24h: false, rating: 4.5, avgCost: 230000, priceText: '230k/người',
         shortReview: 'Ngắm toàn cảnh 360 độ Hà Nội từ độ cao 272m với sàn kính trong suốt Sky Walk cực kỳ ấn tượng lúc hoàng hôn và đêm.',
         menu: [{ n: 'Vé người lớn', p: '230.000đ' }, { n: 'Vé khung giờ tối', p: '180.000đ' }],
         tip: 'Đi từ 17h để ngắm cả thành phố lúc hoàng hôn lẫn khi lên đèn.'
       },
 
-      // --- ĐI CHƠI: TRÒ CHƠI & GIẢI TRÍ (games) ---
+      // --- ĐI CHƠI: TRÒ CHƠI & GIẢI TRÍ (games - 100% ĐANG MỞ) ---
       {
         id: 'play_sup', mainCat: 'play', subCat: 'games',
-        name: 'Chèo SUP Hồ Tây (Bình Minh / Hoàng Hôn)', ward: 'P. Tây Hồ',
-        address: '292 Lạc Long Quân, P. Tây Hồ, Hà Nội',
-        open: '05:30', close: '18:30', is24h: false, rating: 4.8, avgCost: 150000, priceText: '120k – 200k/thuyền',
-        shortReview: 'Trải nghiệm chèo ván đứng đón gió mặt hồ Tây cực chill, có hướng dẫn nhanh cho người mới và áo phao đầy đủ.',
+        name: 'CLB Đua Thuyền & Chèo SUP Hồ Tây', ward: 'P. Tây Hồ',
+        address: '292 Lạc Long Quân, Tây Hồ, Hà Nội',
+        placeId: 'ChIJNf-Fn-GqNTER0B52z3Y1hxg', mapsQuery: 'Câu Lạc Bộ Đua Thuyền Hà Nội, 292 Lạc Long Quân, Tây Hồ',
+        searchKey: 'Chèo SUP Hồ Tây 292 Lạc Long Quân',
+        open: '06:00', close: '18:00', shifts: [['06:00', '09:00'], ['15:00', '18:00']],
+        dayShifts: { 0: [['06:00', '10:00'], ['15:00', '18:00']], 6: [['06:00', '10:00'], ['15:00', '18:00']] },
+        hoursText: 'Sáng 06:00–09:00 (T7–CN tới 10:00) & Chiều 15:00–18:00',
+        is24h: false, rating: 4.3, avgCost: 150000, priceText: '120k – 200k/thuyền',
+        shortReview: 'Điểm chèo SUP uy tín nhất mặt Hồ Tây, có hướng dẫn nhanh cho người mới và áo phao đầy đủ.',
         menu: [{ n: 'Thuê thuyền SUP 1 buổi', p: '150k – 200k' }, { n: 'Thuê thuyền 2 người', p: '250.000đ' }],
-        tip: 'Khung 5h30 sáng hoặc 16h30 chiều là mát và lên ảnh hoàng hôn đẹp nhất.'
+        tip: 'Mở khung sáng & 15h–18h chiều; đi 16h đón hoàng hôn đẹp nhất.'
       },
       {
         id: 'play_archery', mainCat: 'play', subCat: 'games',
-        name: 'CLB Bắn Cung Hà Nội (Archery)', ward: 'P. Long Biên',
-        address: 'Ngõ 264 Ngọc Thụy, P. Long Biên, Hà Nội',
-        open: '08:00', close: '21:00', is24h: false, rating: 4.8, avgCost: 120000, priceText: '90k – 150k/giờ',
-        shortReview: 'Sân bắn cung ngoài trời rộng rãi, có huấn luyện viên chỉ tư thế chuẩn từng bước cho người mới, giải tỏa stress cực đã.',
-        menu: [{ n: 'Gói bắn cung 1 giờ (kèm cung tên)', p: '100.000đ' }, { n: 'Combo nhóm 4 người', p: '360.000đ' }],
-        tip: 'Nên mặc áo gọn gàng tay ngắn, đặt lịch trước nếu đi chiều thứ 7–CN.'
+        name: 'Kang-Ji Bắn Cung Hàn Quốc', ward: 'P. Đống Đa',
+        address: '88 Nguyễn Lương Bằng, Đống Đa, Hà Nội',
+        placeId: 'ChIJM_62-oGrNTERJI7Or-4IDJo', mapsQuery: 'Kang-Ji Bắn cung Hàn Quốc - Hà Nội, 88 Nguyễn Lương Bằng',
+        searchKey: 'Kang-Ji bắn cung Hàn Quốc Nguyễn Lương Bằng Hà Nội',
+        open: '09:00', close: '21:00', is24h: false, rating: 4.9, avgCost: 130000, priceText: '100k – 160k/giờ',
+        shortReview: 'Sân bắn cung trong nhà điều hòa mát lạnh đạt 4.9★, nhân viên chỉ tư thế chuẩn từng bước cho người mới cực vui.',
+        menu: [{ n: 'Gói bắn cung 1 giờ (kèm cung tên)', p: '120.000đ' }, { n: 'Combo 2 người / nhóm', p: 'Từ 220.000đ' }],
+        tip: 'Không lo nắng mưa, nên mặc áo gọn gàng và đặt lịch trước cuối tuần.'
       },
       {
         id: 'play_bowling', mainCat: 'play', subCat: 'games',
-        name: 'Heroworld Bowling & Arcade (Royal City)', ward: 'P. Thanh Xuân',
-        address: 'Tầng B2 Royal City, 72A Nguyễn Trãi, P. Thanh Xuân',
-        open: '09:30', close: '22:00', is24h: false, rating: 4.6, avgCost: 130000, priceText: '90k – 160k/game',
+        name: 'Heroworld Bowling Royal City', ward: 'P. Thanh Xuân',
+        address: 'Tầng B2 Royal City, 72 Nguyễn Trãi, Thanh Xuân, Hà Nội',
+        placeId: 'ChIJpfVYEb-sNTERymMLC-V7ezo', mapsQuery: 'Heroworld Bowling and Games Center Vincom Royal City',
+        searchKey: 'Heroworld Bowling Royal City Hà Nội', fbPage: 'https://www.facebook.com/heroworld.vn/',
+        open: '10:00', close: '22:00', dayShifts: { 0: [['09:30', '22:00']], 6: [['09:30', '22:00']] },
+        hoursText: 'T2–T6: 10:00–22:00 · T7–CN: 09:30–22:00',
+        is24h: false, rating: 4.3, avgCost: 130000, priceText: '90k – 160k/game',
         shortReview: 'Sàn bowling tiêu chuẩn sáng đẹp trong trung tâm thương mại mát lạnh, kết hợp khu game xèng và trượt băng ngay cạnh.',
         menu: [{ n: '1 Game Bowling (ngày thường)', p: '80k – 100k' }, { n: '1 Game cuối tuần', p: '120k – 140k' }, { n: 'Thuê giày bowling', p: '20.000đ' }],
         tip: 'Nhớ mang theo tất (vớ) sạch để đỡ phải mua thêm ở quầy.'
       },
       {
         id: 'play_escape', mainCat: 'play', subCat: 'games',
-        name: 'We Escape — Phòng Giải Mật Thất', ward: 'P. Hai Bà Trưng',
-        address: 'Tầng 3, 168 Ngọc Khánh / P. Giảng Võ, Hà Nội',
-        open: '09:00', close: '22:30', is24h: false, rating: 4.8, avgCost: 160000, priceText: '140k – 190k/người',
-        shortReview: 'Game nhập vai giải đố 60 phút với nhiều chủ đề trinh thám, kinh dị, phiêu lưu thiết kế cơ khí thật cực kịch tính.',
+        name: 'Miss Terry — Escape Rooms', ward: 'P. Giảng Võ',
+        address: 'Tầng 5, 168 Ngọc Khánh, Giảng Võ, Hà Nội',
+        placeId: 'ChIJq6q6uROrNTERgDjYXsVAKgY', mapsQuery: 'Miss Terry - Escape Rooms, 168 Ngọc Khánh, Hà Nội',
+        searchKey: 'Miss Terry Escape Rooms Ngọc Khánh Hà Nội',
+        open: '10:00', close: '22:00', is24h: false, rating: 4.9, avgCost: 165000, priceText: '149k – 199k/người',
+        shortReview: 'Hệ thống phòng giải mật thất 4.9★ cực xịn tại Hà Nội với nhiều chủ đề trinh thám, kinh dị, cơ khí thật siêu cuốn.',
         menu: [{ n: 'Vé 1 người (nhóm 4–6)', p: '159.000đ' }, { n: 'Vé 1 người (nhóm 2–3)', p: '189.000đ' }],
-        tip: 'Chơi nhóm 4–5 người vừa vui vừa chia tiền rẻ nhất.'
+        tip: 'Chơi nhóm 4–5 người vừa vui vừa chia tiền rẻ nhất, nên đặt lịch trước.'
       },
       {
         id: 'play_boardgame', mainCat: 'play', subCat: 'games',
-        name: 'The Nest Boardgame Cafe', ward: 'P. Đống Đa',
-        address: '4A Ngõ 121 Thái Hà, P. Đống Đa, Hà Nội',
-        open: '09:00', close: '23:00', is24h: false, rating: 4.8, avgCost: 75000, priceText: '55k – 90k',
-        shortReview: 'Kho hơn 200 tựa boardgame (Ma Sói, Mèo Nổ, Catan, Splendor...), nhân viên hướng dẫn luật chơi cực nhiệt tình.',
+        name: 'The Cozy Village — Nona Boardgame', ward: 'P. Kim Liên',
+        address: '112 Ngõ 95 Chùa Bộc, Kim Liên, Hà Nội',
+        placeId: 'ChIJfYpnv4CsNTERbAZHMjkSuFc', mapsQuery: 'The Cozy Village- Nona Boardgame, Ngõ 95 Chùa Bộc, Hà Nội',
+        searchKey: 'Nona Boardgame Chùa Bộc Hà Nội', fbPage: 'https://www.facebook.com/NonaCafeBoardgame/',
+        open: '09:00', close: '22:30', dayShifts: { 0: [['09:00', '23:00']], 6: [['09:00', '23:00']] },
+        hoursText: 'T2–T6: 09:00–22:30 · T7–CN: 09:00–23:00',
+        is24h: false, rating: 4.8, avgCost: 75000, priceText: '55k – 90k',
+        shortReview: 'Quán boardgame 4.8★ (hơn 2.100 đánh giá) với kho hàng trăm tựa game hot, không gian ấm cúng và nhân viên hướng dẫn luật nhiệt tình.',
         menu: [{ n: 'Đồ uống + chơi tự do', p: '65.000đ' }, { n: 'Đồ ăn vặt chia nhóm', p: '45.000đ' }],
         tip: 'Rất hợp hội bạn tụ tập tránh nắng/mưa mà không bị nhàm chán.'
       },
       {
         id: 'play_gokart', mainCat: 'play', subCat: 'games',
-        name: 'VS Racing — Đua Xe Go-Kart', ward: 'P. Mỹ Đình',
-        address: 'Sân vận động Mỹ Đình / Aeon Mall, Hà Nội',
-        open: '10:00', close: '22:00', is24h: false, rating: 4.7, avgCost: 220000, priceText: '180k – 280k/lượt',
-        shortReview: 'Cảm giác lái xe đua tốc độ thật trên đường đua cua gắt cực phấn khích, có bảng đo thời gian vòng chạy chuyên nghiệp.',
-        menu: [{ n: '1 lượt đua đơn (10 phút)', p: '220.000đ' }, { n: 'Xe đôi (2 người)', p: '290.000đ' }],
+        name: 'Go Kart Vietnam (Đua Xe Long Biên)', ward: 'P. Long Biên',
+        address: 'Đầm Trành, Thạch Bàn, Long Biên, Hà Nội',
+        placeId: 'ChIJB7z3DGKpNTERxnUCcLRdbow', mapsQuery: 'Go Kart Vietnam, Đầm Trành, Thạch Bàn, Long Biên, Hà Nội',
+        searchKey: 'Go Kart Vietnam Đầm Trành Long Biên Hà Nội',
+        open: '09:00', close: '19:00', is24h: false, rating: 4.5, avgCost: 220000, priceText: '180k – 280k/lượt',
+        shortReview: 'Đường đua Go-Kart ngoài trời chuyên nghiệp 4.5★ với khúc cua gắt phấn khích, có đo thời gian vòng chạy từng người.',
+        menu: [{ n: '1 lượt đua đơn', p: '220.000đ' }, { n: 'Xe đôi (2 người)', p: '290.000đ' }],
         tip: 'Bắt buộc đi giày kín mũi; có mũ bảo hiểm và đồ bảo hộ sẵn tại sân.'
       }
     ];
 
     // =========================================================================
-    // 4. EVENTS DATABASE (SỰ KIỆN XUYÊN SUỐT NGÀY TẠI HÀ NỘI)
+    // 4. EVENTS DATABASE (SỰ KIỆN XUYÊN SUỐT NGÀY + PLACE ID CHUẨN)
     // =========================================================================
     const EVENTS_DB = [
       {
         id: 'ev_phodibo', name: 'Phố Đi Bộ Hồ Gươm & Biểu Diễn Đường Phố',
-        ward: 'P. Hoàn Kiếm', address: 'Quanh Hồ Hoàn Kiếm, P. Hoàn Kiếm, Hà Nội',
-        open: '08:00', close: '23:30', avgCost: 0, priceText: 'Miễn phí',
-        desc: 'Không gian đi bộ cuối tuần (T6–CN) với nhạc dân tộc, nhảy hiện đại, vẽ ký họa chân dung và các trò chơi dân gian.',
-        fbQuery: 'Phố đi bộ Hồ Gươm Hà Nội sự kiện cuối tuần', ttQuery: 'phố đi bộ hồ gươm cuối tuần'
+        ward: 'P. Hoàn Kiếm', address: 'Quanh Hồ Hoàn Kiếm, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJlclXM5WrNTERDqL5tGu_ugE', mapsQuery: 'Hồ Hoàn Kiếm, Hà Nội',
+        open: '08:00', close: '23:30', openDays: [5, 6, 0], dayShifts: { 5: [['19:00', '23:59']], 6: [['08:00', '23:59']], 0: [['08:00', '23:59']] },
+        scheduleLabel: 'T6 (19h) – CN (24h)',
+        avgCost: 0, priceText: 'Miễn phí',
+        desc: 'Không gian đi bộ cuối tuần (T6 từ 19h đến hết CN) với nhạc dân tộc, nhảy hiện đại, vẽ ký họa chân dung và trò chơi dân gian.',
+        fbQuery: 'Phố đi bộ Hồ Gươm Hà Nội', ttQuery: 'phố đi bộ hồ gươm cuối tuần'
       },
       {
         id: 'ev_thuongco', name: 'Lễ Thượng Cờ & Hạ Cờ Quảng Trường Ba Đình',
-        ward: 'P. Ba Đình', address: 'Quảng trường Ba Đình, P. Ba Đình, Hà Nội',
-        open: '06:00', close: '21:15', avgCost: 0, priceText: 'Miễn phí',
+        ward: 'P. Ba Đình', address: 'Quảng trường Ba Đình, Ba Đình, Hà Nội',
+        placeId: 'ChIJuSIb5aOrNTERU_JW9ESZg4U', mapsQuery: 'Quảng trường Ba Đình, Hà Nội',
+        open: '06:00', close: '21:15', shifts: [['05:50', '06:40'], ['20:50', '21:15']],
+        scheduleLabel: 'Hàng ngày · 06:00 & 21:00',
+        avgCost: 0, priceText: 'Miễn phí',
         desc: 'Nghi lễ trang nghiêm diễn ra mỗi ngày lúc 6h00 sáng (mùa đông 6h30) và hạ cờ lúc 21h00 tối đầy tự hào.',
-        fbQuery: 'Lễ thượng cờ hạ cờ Lăng Bác Hà Nội', ttQuery: 'lễ hạ cờ quảng trường ba đình'
+        fbQuery: 'Quảng trường Ba Đình lễ hạ cờ', ttQuery: 'lễ hạ cờ quảng trường ba đình'
       },
       {
         id: 'ev_hoalo_night', name: 'Tour Đêm "Đêm Thiêng Liêng" Nhà Tù Hỏa Lò',
-        ward: 'P. Cửa Nam', address: '1 Hỏa Lò, P. Cửa Nam, Hà Nội',
-        open: '19:00', close: '21:30', avgCost: 399000, priceText: '399k – 499k',
-        desc: 'Trải nghiệm nhập vai lịch sử kết hợp ánh sáng, âm thanh sống động và thưởng thức trà bàng lá bàng cuối tour.',
-        fbQuery: 'Di tích Nhà tù Hỏa Lò Đêm Thiêng Liêng', ttQuery: 'tour đêm nhà tù hỏa lò'
+        ward: 'P. Cửa Nam', address: '1 Hỏa Lò, Cửa Nam, Hà Nội',
+        placeId: 'ChIJld5RqparNTERVK8x7gvhAZc', mapsQuery: 'Di tích Nhà tù Hỏa Lò, 1 Hỏa Lò, Hà Nội',
+        open: '19:00', close: '21:30', openDays: [5, 6, 0], scheduleLabel: 'T6 – CN · 19:00 – 21:30',
+        avgCost: 399000, priceText: '399k – 499k',
+        desc: 'Trải nghiệm nhập vai lịch sử kết hợp ánh sáng, âm thanh sống động và thưởng thức trà bàng cuối tour (T6–CN).',
+        fbQuery: 'Di tích Nhà tù Hỏa Lò', ttQuery: 'tour đêm nhà tù hỏa lò'
       },
       {
         id: 'ev_vanmieu_night', name: 'Tour Đêm Văn Miếu — Tinh Hoa Đạo Học (3D Mapping)',
-        ward: 'P. Văn Miếu - Quốc Tử Giám', address: '58 Quốc Tử Giám, P. Văn Miếu - Quốc Tử Giám, Hà Nội',
-        open: '18:30', close: '22:30', avgCost: 199000, priceText: '199.000đ',
+        ward: 'P. Văn Miếu - Quốc Tử Giám', address: '58 Quốc Tử Giám, Hà Nội',
+        placeId: 'ChIJZ73nJpmrNTERHt_VdIgHDlg', mapsQuery: 'Văn Miếu Quốc Tử Giám, 58 Quốc Tử Giám, Hà Nội',
+        open: '18:30', close: '22:30', openDays: [3, 6, 0], scheduleLabel: 'T4, T7, CN · 18:30 – 22:30',
+        avgCost: 199000, priceText: '199.000đ',
         desc: 'Trình chiếu 3D Mapping rực rỡ trên mặt tiền nhà Thái Học, trải nghiệm kính thực tế ảo và viết thư pháp ánh sáng.',
-        fbQuery: 'Tour đêm Văn Miếu Quốc Tử Giám Tinh hoa đạo học', ttQuery: 'tour đêm văn miếu 3d mapping'
+        fbQuery: 'Tour đêm Văn Miếu Quốc Tử Giám', ttQuery: 'tour đêm văn miếu 3d mapping'
       },
       {
         id: 'ev_hoangthanh', name: 'Tour Đêm "Giải Mã Hoàng Thành Thăng Long"',
-        ward: 'P. Ba Đình', address: '19C Hoàng Diệu, P. Ba Đình, Hà Nội',
-        open: '19:00', close: '21:30', avgCost: 300000, priceText: '300.000đ',
+        ward: 'P. Ba Đình', address: '19C Hoàng Diệu, Ba Đình, Hà Nội',
+        placeId: 'ChIJSXwdOKOrNTERNylYj9mnIbU', mapsQuery: 'Hoàng Thành Thăng Long, 19C Hoàng Diệu, Hà Nội',
+        open: '19:00', close: '21:30', openDays: [6, 0], scheduleLabel: 'T7 – CN · 19:00 – 21:30',
+        avgCost: 300000, priceText: '300.000đ',
         desc: 'Dâng hương tại Điện Kính Thiên, xem múa cung đình, thưởng trà sen và tự tay giải mã cổ vật dưới ánh đèn lung linh.',
-        fbQuery: 'Giải mã Hoàng thành Thăng Long tour đêm', ttQuery: 'tour đêm hoàng thành thăng long'
+        fbQuery: 'Hoàng thành Thăng Long', ttQuery: 'tour đêm hoàng thành thăng long'
       },
       {
         id: 'ev_roinuoc', name: 'Biểu Diễn Múa Rối Nước Thăng Long',
-        ward: 'P. Hoàn Kiếm', address: '57B Đinh Tiên Hoàng, P. Hoàn Kiếm, Hà Nội',
-        open: '15:00', close: '21:15', avgCost: 150000, priceText: '100k – 200k',
+        ward: 'P. Hoàn Kiếm', address: '57B Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội',
+        placeId: 'ChIJiUJFE8CrNTERHK060qWnXk4', mapsQuery: 'Nhà Hát Múa Rối Thăng Long, 57B Đinh Tiên Hoàng, Hà Nội',
+        open: '15:00', close: '21:15', scheduleLabel: 'Hàng ngày · 15:00 – 21:15',
+        avgCost: 150000, priceText: '100k – 200k',
         desc: 'Nhiều suất diễn mỗi ngày (15h, 16h10, 17h20, 18h30, 20h) tái hiện sinh động văn hóa dân gian Bắc Bộ trên mặt nước.',
         fbQuery: 'Nhà hát Múa rối Thăng Long', ttQuery: 'múa rối nước thăng long hà nội'
       },
       {
         id: 'ev_chohoa', name: 'Chợ Hoa Đêm Quảng An (Rực Rỡ Nửa Đêm)',
-        ward: 'P. Tây Hồ', address: '236 Âu Cơ, P. Tây Hồ, Hà Nội',
-        open: '23:00', close: '05:30', is24h: false, avgCost: 80000, priceText: 'Miễn phí (Hoa từ 50k)',
+        ward: 'P. Tây Hồ', address: '236 Âu Cơ, Tây Hồ, Hà Nội',
+        placeId: 'ChIJ-9QriPeqNTERU4e0iCrMsQA', mapsQuery: 'Chợ Hoa Quảng An - Âu Cơ, Tây Hồ, Hà Nội',
+        open: '23:00', close: '05:30', scheduleLabel: 'Hàng đêm · 23:00 – 05:30',
+        is24h: false, avgCost: 80000, priceText: 'Miễn phí (Hoa từ 50k)',
         desc: 'Chợ đầu mối hoa tươi lớn nhất miền Bắc tấp nập nhất từ 0h–3h sáng, mua hoa tươi cực rẻ và chụp ảnh phố đêm cực thơ.',
-        fbQuery: 'Chợ hoa đêm Quảng An Tây Hồ', ttQuery: 'đi chợ hoa đêm quảng an hà nội'
+        fbQuery: 'Chợ hoa Quảng An Tây Hồ', ttQuery: 'đi chợ hoa đêm quảng an hà nội'
       },
       {
-        id: 'ev_complex_market', name: 'Phiên Chợ Nghệ Thuật & Workshop Cuối Tuần Complex 01',
-        ward: 'P. Đống Đa', address: 'Ngõ 167 Tây Sơn, P. Đống Đa, Hà Nội',
-        open: '09:00', close: '21:00', avgCost: 100000, priceText: 'Miễn phí vào cửa',
+        id: 'ev_complex_market', name: 'Phiên Chợ Nghệ Thuật & Workshop Complex 01',
+        ward: 'P. Kim Liên', address: 'Ngõ 167 Tây Sơn, Kim Liên, Hà Nội',
+        placeId: 'ChIJ5YQZ3WirNTERxw5XgkZ9MD0', mapsQuery: 'Complex 01, 29 Ngách 31 Ngõ 167 Tây Sơn, Hà Nội',
+        open: '09:00', close: '21:00', openDays: [6, 0], scheduleLabel: 'Cuối tuần (T7–CN) · 09:00 – 21:00',
+        avgCost: 100000, priceText: 'Miễn phí vào cửa',
         desc: 'Hội chợ đồ handmade, quần áo second-hand tuyển chọn, workshop vẽ tranh/làm gốm và nhạc sống acoustic sân vườn.',
-        fbQuery: 'Complex 01 Hà Nội sự kiện hội chợ', ttQuery: 'complex 01 tây sơn workshop'
+        fbQuery: 'Complex 01', ttQuery: 'complex 01 tây sơn workshop'
       },
       {
-        id: 'ev_acoustic', name: 'Đêm Nhạc Live Acoustic & Jazz Phố Cổ (Bình Minh Jazz)',
-        ward: 'P. Cửa Nam', address: '1 Tràng Tiền, P. Cửa Nam, Hà Nội',
-        open: '20:30', close: '23:30', avgCost: 220000, priceText: 'Đồ uống từ 180k',
-        desc: 'CLB nhạc Jazz lâu đời nhất Hà Nội do nghệ sĩ Quyền Văn Minh sáng lập, biểu diễn live chất lượng cao mỗi tối.',
-        fbQuery: 'Binh Minh Jazz Club Hanoi', ttQuery: 'binh minh jazz club hà nội'
+        id: 'ev_acoustic', name: 'Đêm Nhạc Live Jazz — Bình Minh Jazz Club',
+        ward: 'P. Cửa Nam', address: '1 Tràng Tiền, Cửa Nam, Hà Nội',
+        placeId: 'ChIJd7J8AOyrNTERL8q8mpttgeA', mapsQuery: 'Binh Minh Jazz Club, 1 Tràng Tiền, Hà Nội',
+        open: '17:00', close: '23:00', scheduleLabel: 'Hàng tối · Mở 17:00 (Live 21:00)',
+        avgCost: 220000, priceText: 'Đồ uống từ 180k',
+        desc: 'CLB nhạc Jazz lâu đời nhất Hà Nội do nghệ sĩ Quyền Văn Minh sáng lập, mở cửa từ 17h và biểu diễn Live Jazz từ 21h mỗi tối.',
+        fbQuery: 'Binh Minh Jazz Club', ttQuery: 'binh minh jazz club hà nội'
       },
       {
-        id: 'ev_grandworld', name: 'Show Thực Cảnh "The Grand Voyage" & Pháo Hoa Cuối Tuần',
-        ward: 'Xã Bát Tràng', address: 'Mega Grand World Hà Nội (Phía Đông Hà Nội)',
-        open: '20:30', close: '22:00', avgCost: 0, priceText: 'Miễn phí xem show',
-        desc: 'Show diễn thực cảnh trên sông Venice kết hợp nhạc nước, ánh sáng 3D Mapping và màn bắn pháo hoa rực rỡ mỗi tối cuối tuần.',
-        fbQuery: 'Mega Grand World Hà Nội The Grand Voyage', ttQuery: 'show the grand voyage hà nội'
+        id: 'ev_grandworld', name: 'Show "The Grand Voyage" & Pháo Hoa Grand World',
+        ward: 'Giáp Đông HN (Hưng Yên)', address: 'Nghĩa Trụ, Hưng Yên (Giáp phía Đông Hà Nội)',
+        placeId: 'ChIJ_WCyrIGlNTERRZSlbkN81CE', mapsQuery: 'Grand World Hưng Yên',
+        open: '20:30', close: '22:00', scheduleLabel: 'Tối hàng ngày · 20:30 – 22:00',
+        avgCost: 0, priceText: 'Miễn phí xem show',
+        desc: 'Show diễn thực cảnh trên sông Venice kết hợp nhạc nước, ánh sáng 3D Mapping và pháo hoa tầm thấp vào tối cuối tuần.',
+        fbQuery: 'Grand World Hà Nội', ttQuery: 'show the grand voyage grand world hà nội'
       }
     ];
 
     // =========================================================================
-    // 5. TRAVEL DATABASE (20 ĐIỂM DU LỊCH BÁN KÍNH ĐẾN THANH HÓA ~190KM)
+    // 5. TRAVEL DATABASE (20 ĐIỂM DU LỊCH BÁN KÍNH ĐẾN THANH HÓA + PLACE ID)
     // =========================================================================
     const TRAVEL_DB = [
       {
-        id: 'tr_battrang', name: 'Làng Gốm Cổ & Bảo Tàng Gốm Bát Tràng', province: 'TP. Hà Nội',
-        area: 'Xã Bát Tràng, Hà Nội', distanceKm: 15, driveTime: '35 phút', rating: 4.7,
+        id: 'tr_battrang', name: 'Làng Gốm Cổ & Chợ Gốm Bát Tràng', province: 'TP. Hà Nội',
+        area: 'Xã Bát Tràng, Hà Nội', placeId: 'ChIJq1IYO-auNTER60_Eo9L1vh0', mapsQuery: 'Chợ gốm Bát Tràng, Hà Nội',
+        searchKey: 'Làng gốm Bát Tràng Hà Nội', distanceKm: 15, driveTime: '35 phút', rating: 4.4,
         avgCost: 250000, priceText: '150k – 350k', bestMonths: [1,2,3,4,9,10,11,12],
         shortReview: 'Tự tay vuốt nặn gốm, khám phá Bảo tàng Gốm kiến trúc bàn xoay siêu độc đáo và ăn canh măng mực truyền thống.',
         seasonalNote: 'Trời mát mẻ đi dạo ngõ cổ và nặn gốm cả ngày không bị mệt.',
@@ -1253,7 +1548,8 @@
       },
       {
         id: 'tr_dongdo', name: 'Hồ Đồng Đò — Cắm Trại & Chèo SUP Sóc Sơn', province: 'TP. Hà Nội',
-        area: 'Xã Sóc Sơn, Hà Nội', distanceKm: 42, driveTime: '1 giờ', rating: 4.8,
+        area: 'Xã Kim Anh (Sóc Sơn), Hà Nội', placeId: 'ChIJ34I2wLviNDERQDxvv1Vbd8U', mapsQuery: 'Đập hồ Đồng Đò, Kim Anh, Hà Nội',
+        searchKey: 'Hồ Đồng Đò Sóc Sơn cắm trại', distanceKm: 42, driveTime: '1 giờ', rating: 4.7,
         avgCost: 450000, priceText: '300k – 650k', bestMonths: [3,4,5,9,10,11,12],
         shortReview: 'Mặt hồ xanh ngắt ôm trọn bởi rừng thông bạt ngàn, cực hợp nướng BBQ, chèo SUP và nghỉ homestay kính view hồ.',
         seasonalNote: 'Cuối thu & đầu đông trời hanh khô, nướng BBQ ven hồ chiều tối siêu chill.',
@@ -1261,8 +1557,9 @@
         tip: 'Nên đặt trước homestay hoặc khu glamping nếu đi tối thứ 7.'
       },
       {
-        id: 'tr_duonglam', name: 'Làng Cổ Đường Lâm — Phố Cổ Đá Ong', province: 'TP. Hà Nội',
-        area: 'P. Sơn Tây, Hà Nội', distanceKm: 48, driveTime: '1 giờ 15p', rating: 4.6,
+        id: 'tr_duonglam', name: 'Làng Cổ Đường Lâm — Sơn Tây', province: 'TP. Hà Nội',
+        area: 'P. Sơn Tây, Hà Nội', placeId: 'ChIJ-6HFHmX1NDERUJ39_6BiTL8', mapsQuery: 'Làng cổ Đường Lâm, Sơn Tây, Hà Nội',
+        searchKey: 'Làng cổ Đường Lâm Sơn Tây', distanceKm: 48, driveTime: '1 giờ 15p', rating: 4.4,
         avgCost: 300000, priceText: '200k – 400k', bestMonths: [1,2,3,4,9,10,11,12],
         shortReview: 'Ngôi làng cổ trăm năm tường đá ong vàng óng, đạp xe dạo cổng làng Mông Phụ, ăn gà mía và uống nước vối kẹo lạc.',
         seasonalNote: 'Tiết trời khô ráo mùa thu đông đạp xe quanh làng cổ cực thơ mộng.',
@@ -1271,7 +1568,8 @@
       },
       {
         id: 'tr_bavi', name: 'Vườn Quốc Gia Ba Vì & Nhà Thờ Đổ', province: 'TP. Hà Nội',
-        area: 'Xã Ba Vì, Hà Nội', distanceKm: 58, driveTime: '1 giờ 30p', rating: 4.8,
+        area: 'Xã Ba Vì, Hà Nội', placeId: 'ChIJh3K0K1RhNDEREXbFmPaEF_w', mapsQuery: 'Vườn Quốc gia Ba Vì, Hà Nội',
+        searchKey: 'Vườn quốc gia Ba Vì Hà Nội', distanceKm: 58, driveTime: '1 giờ 30p', rating: 4.6,
         avgCost: 400000, priceText: '250k – 600k', bestMonths: [4,5,6,7,8,10,11,12],
         shortReview: 'Rừng thông sương mù, nhà kính xương rồng, nhà thờ đổ rêu phong và Đền Thượng trên đỉnh núi không khí mát lạnh quanh năm.',
         seasonalNote: 'Tháng 11–12 có sương mù bảng lảng cực đẹp (cuối thu có mùa hoa dã quỳ vàng rực).',
@@ -1279,8 +1577,9 @@
         tip: 'Nhớ mang áo khoác vì trên cốt 1100m lạnh hơn nội thành 5–7 độ.'
       },
       {
-        id: 'tr_dailai', name: 'Hồ Đại Lải & Flamingo Resort', province: 'Tỉnh Phú Thọ',
-        area: 'Khu vực Đại Lải, Tỉnh Phú Thọ', distanceKm: 48, driveTime: '1 giờ', rating: 4.7,
+        id: 'tr_dailai', name: 'Flamingo Đại Lải Resort', province: 'Tỉnh Phú Thọ',
+        area: 'Xuân Hòa, Tỉnh Phú Thọ', placeId: 'ChIJRdbNFvP3NDERkebdffefnK0', mapsQuery: 'Flamingo Dai Lai Resort',
+        searchKey: 'Flamingo Đại Lải Resort', distanceKm: 48, driveTime: '1 giờ', rating: 4.6,
         avgCost: 650000, priceText: '400k – 1.2tr', bestMonths: [3,4,5,6,7,8,9,10,11],
         shortReview: 'Khu nghỉ dưỡng rừng thông bên hồ rộng lớn, có bảo tàng nghệ thuật đương đại trong rừng, bể bơi bốn mùa và spa xông hơi.',
         seasonalNote: 'Gần Hà Nội, phù hợp đi nghỉ dưỡng xả hơi 1–2 ngày mọi cuối tuần.',
@@ -1288,26 +1587,29 @@
         tip: 'Đi nhóm 4–8 người thuê villa nguyên căn chia ra cực tiết kiệm.'
       },
       {
-        id: 'tr_thanhthuy', name: 'Khoáng Nóng Thanh Thủy (Lynn Times / Tre Nguồn)', province: 'Tỉnh Phú Thọ',
-        area: 'Thanh Thủy, Tỉnh Phú Thọ', distanceKm: 70, driveTime: '1 giờ 30p', rating: 4.8,
+        id: 'tr_thanhthuy', name: 'Khoáng Nóng Wyndham Lynn Times Thanh Thủy', province: 'Tỉnh Phú Thọ',
+        area: 'Thanh Thủy, Tỉnh Phú Thọ', placeId: 'ChIJYVJvMC2JNDERTIOWXhEoa5w', mapsQuery: 'Lynntimes Thanh Thủy, Phú Thọ',
+        searchKey: 'Wyndham Lynn Times Thanh Thủy Phú Thọ', distanceKm: 70, driveTime: '1 giờ 30p', rating: 4.5,
         avgCost: 750000, priceText: '500k – 1.2tr', bestMonths: [1,2,3,10,11,12],
         shortReview: 'Suối khoáng nóng tự nhiên chuẩn Nhật Bản với công viên Onsen ngoài trời, phòng xông đá muối và phố đi bộ kiểu Nhật.',
         seasonalNote: 'Mùa đông ngâm khoáng nóng nghi ngút khói giữa trời se lạnh là tuyệt phẩm!',
         menu: [{ n: 'Vé Onsen công viên khoáng nóng', p: '450k – 650k' }, { n: 'Buffet trưa', p: '350.000đ' }],
-        tip: 'Đặt combo vé Onsen + xe đưa đón hoặc tự lái cao tốc Đại Lộ Thăng Long rất nhanh.'
+        tip: 'Chạy thẳng Đại lộ Thăng Long – cầu Đồng Quang rất nhanh.'
       },
       {
         id: 'tr_tamdao', name: 'Thị Trấn Sương Mù Tam Đảo', province: 'Tỉnh Phú Thọ',
-        area: 'Tam Đảo, Tỉnh Phú Thọ', distanceKm: 75, driveTime: '1 giờ 45p', rating: 4.7,
+        area: 'Tam Đảo, Tỉnh Phú Thọ', placeId: 'ChIJPbWFwofmNDER4js_NtvO1bA', mapsQuery: 'Tam Đảo',
+        searchKey: 'Du lịch Tam Đảo săn mây', distanceKm: 75, driveTime: '1 giờ 45p', rating: 4.7,
         avgCost: 700000, priceText: '500k – 1tr', bestMonths: [1,2,4,5,6,7,8,11,12],
         shortReview: 'Đà Lạt thu nhỏ của miền Bắc: nhà thờ đá cổ, cầu Mây, cafe săn mây cực chill và ăn ngọn su su xào tỏi, gà đồi nướng.',
         seasonalNote: 'Mùa đông dễ gặp biển mây bồng bềnh và không khí lạnh y hệt Châu Âu.',
-        menu: [{ n: 'Gà đồi nướng + su su xào', p: '200k/ng' }, { n: 'Cafe săn mây (Quán Gió / Gió Lộng)', p: '60.000đ' }],
+        menu: [{ n: 'Gà đồi nướng + su su xào', p: '200k/ng' }, { n: 'Cafe săn mây', p: '60.000đ' }],
         tip: 'Đường đèo dốc, không nên đi xe tay ga lên Tam Đảo.'
       },
       {
-        id: 'tr_kimboi', name: 'Suối Khoáng Nóng Kim Bôi (Serena Resort)', province: 'Tỉnh Phú Thọ',
-        area: 'Kim Bôi, Tỉnh Phú Thọ', distanceKm: 78, driveTime: '1 giờ 45p', rating: 4.8,
+        id: 'tr_kimboi', name: 'Serena Resort Khoáng Nóng Kim Bôi', province: 'Tỉnh Phú Thọ',
+        area: 'Hợp Kim, Tỉnh Phú Thọ', placeId: 'ChIJzU5HyKE6NDERKLlBg6jmrq8', mapsQuery: 'Serena Resort Kim Bôi',
+        searchKey: 'Serena Resort Kim Bôi khoáng nóng', distanceKm: 78, driveTime: '1 giờ 45p', rating: 4.5,
         avgCost: 850000, priceText: '550k – 1.5tr', bestMonths: [1,2,3,10,11,12],
         shortReview: 'Thung lũng xanh yên bình bên dòng sông Bôi, nguồn khoáng nóng giàu khoáng chất cùng ẩm thực cỗ lá người Mường.',
         seasonalNote: 'Trời đông lạnh ngâm bể khoáng nóng ngoài trời nhìn ra núi đồi cực đã.',
@@ -1315,8 +1617,9 @@
         tip: 'Rất phù hợp cho gia đình hoặc cặp đôi muốn nghỉ dưỡng yên tĩnh.'
       },
       {
-        id: 'tr_tamchuc', name: 'Quần Thể Chùa Tam Chúc & Hồ Lục Nhạc', province: 'Tỉnh Ninh Bình',
-        area: 'Khu vực Tam Chúc, Tỉnh Ninh Bình', distanceKm: 65, driveTime: '1 giờ 20p', rating: 4.7,
+        id: 'tr_tamchuc', name: 'Quần Thể Chùa Tam Chúc', province: 'Tỉnh Ninh Bình',
+        area: 'Tam Chúc, Tỉnh Ninh Bình', placeId: 'ChIJ1SRcewDNNTERD6fHIpi84wQ', mapsQuery: 'Khu du lịch tâm linh Chùa Tam Chúc, Ninh Bình',
+        searchKey: 'Chùa Tam Chúc du lịch', distanceKm: 65, driveTime: '1 giờ 20p', rating: 4.4,
         avgCost: 380000, priceText: '250k – 500k', bestMonths: [1,2,3,4,9,10,11,12],
         shortReview: 'Ngôi chùa quy mô bậc nhất với thế tựa núi nhìn hồ sơn thủy hữu tình, ngồi du thuyền trên hồ ngắm 6 ngọn núi đá vôi.',
         seasonalNote: 'Mùa xuân & mùa đông trời hanh mát, vãn cảnh đi thuyền trên hồ rất dễ chịu.',
@@ -1324,8 +1627,9 @@
         tip: 'Đi từ sáng sớm để vãn cảnh thảnh thơi và ít nắng.'
       },
       {
-        id: 'tr_trangan', name: 'Danh Thắng Tràng An (Di Sản Thế Giới)', province: 'Tỉnh Ninh Bình',
-        area: 'Hoa Lư, Tỉnh Ninh Bình', distanceKm: 95, driveTime: '1 giờ 40p', rating: 4.9,
+        id: 'tr_trangan', name: 'Di Sản Tràng An Ninh Bình', province: 'Tỉnh Ninh Bình',
+        area: 'Hoa Lư, Tỉnh Ninh Bình', placeId: 'ChIJn9cZWcp7NjER_tFgRmNFgwU', mapsQuery: 'Di sản Tràng An, Hoa Lư, Ninh Bình',
+        searchKey: 'Tràng An Ninh Bình du lịch', distanceKm: 95, driveTime: '1 giờ 40p', rating: 4.7,
         avgCost: 550000, priceText: '400k – 750k', bestMonths: [1,2,3,4,5,9,10,11,12],
         shortReview: 'Ngồi đò tay len lỏi qua hàng loạt hang xuyên thủy kỳ ảo giữa non nước hữu tình và ăn đặc sản dê núi cơm cháy.',
         seasonalNote: 'Tháng 11–4 nước trong xanh màu ngọc bích, trời mát ngồi đò 3 tiếng cực thích.',
@@ -1333,8 +1637,9 @@
         tip: 'Tuyến số 3 có hang Đột dài 1km và bối cảnh đảo Kong cực đẹp.'
       },
       {
-        id: 'tr_hangmua', name: 'Đỉnh Ngọa Long — Hang Múa Ninh Bình', province: 'Tỉnh Ninh Bình',
-        area: 'Hoa Lư, Tỉnh Ninh Bình', distanceKm: 98, driveTime: '1 giờ 45p', rating: 4.8,
+        id: 'tr_hangmua', name: 'Đỉnh Ngọa Long — Hang Múa', province: 'Tỉnh Ninh Bình',
+        area: 'Nam Hoa Lư, Tỉnh Ninh Bình', placeId: 'ChIJMX5C2E56NjER6H1rqsmxX2M', mapsQuery: 'Hang Múa, Ninh Bình',
+        searchKey: 'Hang Múa Ninh Bình', distanceKm: 98, driveTime: '1 giờ 45p', rating: 4.5,
         avgCost: 350000, priceText: '200k – 500k', bestMonths: [2,3,4,5,6,9,10,11,12],
         shortReview: 'Chinh phục gần 500 bậc đá mô phỏng Vạn Lý Trường Thành, thu trọn thung lũng Tam Cốc uốn lượn vào tầm mắt.',
         seasonalNote: 'Mùa thu đông leo bậc đá không bị nắng gắt, ngắm hoàng hôn cực kỳ mãn nhãn.',
@@ -1343,7 +1648,8 @@
       },
       {
         id: 'tr_cucphuong', name: 'Vườn Quốc Gia Cúc Phương', province: 'Tỉnh Ninh Bình',
-        area: 'Nho Quan, Tỉnh Ninh Bình', distanceKm: 120, driveTime: '2 giờ 15p', rating: 4.8,
+        area: 'Nho Quan, Tỉnh Ninh Bình', placeId: 'ChIJPw_uKBGDNjER3OgqWn98mCs', mapsQuery: 'Vườn Quốc gia Cúc Phương, Ninh Bình',
+        searchKey: 'Vườn quốc gia Cúc Phương Ninh Bình', distanceKm: 120, driveTime: '2 giờ 15p', rating: 4.5,
         avgCost: 450000, priceText: '300k – 600k', bestMonths: [3,4,5,10,11,12],
         shortReview: 'Rừng nguyên sinh cổ thụ với cây Chò ngàn năm, trung tâm cứu hộ linh trưởng và tour xem đom đóm/bướm rừng cực kỳ độc đáo.',
         seasonalNote: 'Tháng 4–5 là mùa bướm bay rợp trời; mùa đông trekking rừng nguyên sinh khô ráo mát mẻ.',
@@ -1352,7 +1658,8 @@
       },
       {
         id: 'tr_maichau', name: 'Thung Lũng Mai Châu (Bản Lác)', province: 'Tỉnh Phú Thọ',
-        area: 'Mai Châu, Tỉnh Phú Thọ', distanceKm: 138, driveTime: '3 giờ', rating: 4.8,
+        area: 'Mai Châu, Tỉnh Phú Thọ', placeId: 'ChIJOYN3HVEINDERMKFH2ZEMtqU', mapsQuery: 'bản Lác, Mai Châu',
+        searchKey: 'Bản Lác Mai Châu du lịch', distanceKm: 138, driveTime: '3 giờ', rating: 4.7,
         avgCost: 900000, priceText: '700k – 1.4tr', bestMonths: [1,2,3,4,9,10,11,12],
         shortReview: 'Thung lũng lúa xanh mướt bao quanh bởi núi đá vôi, đạp xe qua Bản Lác, ngủ nhà sàn và thưởng thức cơm lam, cá suối nướng.',
         seasonalNote: 'Mùa đông se lạnh quây quần đốt lửa trại uống rượu cần; tháng 1–2 ngập sắc hoa mận trắng.',
@@ -1360,17 +1667,19 @@
         tip: 'Nhớ dừng chân chụp ảnh đèo Đá Trắng (Thung Khe) ăn ngô luộc trên đường đi.'
       },
       {
-        id: 'tr_haiphong', name: 'Foodtour Hải Phòng (Đi Tàu Hỏa Trong Ngày)', province: 'TP. Hải Phòng',
-        area: 'Trung tâm TP. Hải Phòng', distanceKm: 105, driveTime: '1 giờ 45p', rating: 4.9,
+        id: 'tr_haiphong', name: 'Foodtour Hải Phòng (Ga Hải Phòng)', province: 'TP. Hải Phòng',
+        area: '75 Lương Khánh Thiện, TP. Hải Phòng', placeId: 'ChIJEdzhVO16SjER31Rulwj_DRM', mapsQuery: 'Ga Hải Phòng, 75 Lương Khánh Thiện, Hải Phòng',
+        searchKey: 'Foodtour Hải Phòng đi tàu hỏa', distanceKm: 105, driveTime: '1 giờ 45p', rating: 4.4,
         avgCost: 550000, priceText: '400k – 700k', bestMonths: [1,2,3,4,5,9,10,11,12],
-        shortReview: 'Thiên đường ăn uống: bánh đa cua, bánh mì cay, dừa dầm, ốc nóng, cà phê cốt dừa — bắt tàu hỏa Hoa Phượng Đỏ đi sáng về tối cực vui.',
+        shortReview: 'Thiên đường ăn uống: bánh đa cua, bánh mì cay, dừa dầm, ốc nóng, cà phê cốt dừa — bắt tàu hỏa đi sáng về tối cực vui.',
         seasonalNote: 'Mùa đông đi ăn ốc nóng, bánh mì cay và bánh đa cua Hải Phòng là chuẩn bài nhất!',
         menu: [{ n: 'Vé tàu hỏa khứ hồi HN–HP', p: '200.000đ' }, { n: 'Quỹ ăn sập 6–7 món', p: '250k – 350k' }],
         tip: 'Thuê xe máy ngay cổng Ga Hải Phòng (120k/ngày) để lượn khắp các quán ruột.'
       },
       {
         id: 'tr_catba', name: 'Đảo Cát Bà & Vịnh Lan Hạ', province: 'TP. Hải Phòng',
-        area: 'Cát Hải, TP. Hải Phòng', distanceKm: 150, driveTime: '3 giờ', rating: 4.8,
+        area: 'Cát Hải, TP. Hải Phòng', placeId: 'ChIJoUx6blNDSjERHYq_EXZxPu4', mapsQuery: 'Quần đảo Cát Bà, Hải Phòng',
+        searchKey: 'Du lịch đảo Cát Bà Vịnh Lan Hạ', distanceKm: 150, driveTime: '3 giờ', rating: 4.4,
         avgCost: 1500000, priceText: '1.2tr – 2.2tr', bestMonths: [4,5,6,7,8,9,10],
         shortReview: 'Vịnh Lan Hạ xanh ngọc vắng vẻ hơn Hạ Long, chèo kayak xuyên hang Sáng Tối, tắm biển Cát Cò và ăn hải sản tươi rói.',
         seasonalNote: 'Đẹp nhất mùa hè và đầu thu (Tháng 4–10) nắng trong, biển lặng.',
@@ -1379,7 +1688,8 @@
       },
       {
         id: 'tr_halong', name: 'Vịnh Hạ Long & Bảo Tàng Quảng Ninh', province: 'Tỉnh Quảng Ninh',
-        area: 'Hạ Long, Tỉnh Quảng Ninh', distanceKm: 155, driveTime: '2 giờ 15p', rating: 4.9,
+        area: 'Hồng Gai, Tỉnh Quảng Ninh', placeId: 'ChIJmzLqOiFYSjERgtUoW-ny6_0', mapsQuery: 'Bảo tàng Quảng Ninh, Hạ Long',
+        searchKey: 'Du lịch Hạ Long Bảo tàng Quảng Ninh', distanceKm: 155, driveTime: '2 giờ 15p', rating: 4.5,
         avgCost: 1600000, priceText: '1.2tr – 2.5tr', bestMonths: [3,4,5,6,7,8,9,10,11,12],
         shortReview: 'Kỳ quan thiên nhiên thế giới: đi du thuyền ngắm hang Sửng Sốt, đảo Ti Tốp, check-in Bảo tàng Quảng Ninh và ăn sữa chua trân châu.',
         seasonalNote: 'Mùa đông ít đông đúc, sương nhẹ trên vịnh cực huyền ảo và giá du thuyền rất mềm.',
@@ -1388,7 +1698,8 @@
       },
       {
         id: 'tr_puluong', name: 'Khu Bảo Tồn Pù Luông (Thanh Hóa)', province: 'Tỉnh Thanh Hóa',
-        area: 'Khu vực Pù Luông, Tỉnh Thanh Hóa', distanceKm: 165, driveTime: '4 giờ', rating: 4.9,
+        area: 'Cổ Lũng, Tỉnh Thanh Hóa', placeId: 'ChIJJ60uXcIDNDERoYsazas9Y9c', mapsQuery: 'Khu Bảo Tồn Thiên Nhiên Pù Luông, Thanh Hóa',
+        searchKey: 'Pù Luông Thanh Hóa du lịch', distanceKm: 165, driveTime: '4 giờ', rating: 4.7,
         avgCost: 1300000, priceText: '1tr – 2tr', bestMonths: [1,2,5,6,9,10,11,12],
         shortReview: 'Thiên đường ruộng bậc thang & guồng nước tre giữa rừng già, nghỉ bể bơi vô cực săn mây và thưởng thức vịt Cổ Lũng nướng mắc khén.',
         seasonalNote: 'Tháng 11–2 săn biển mây sớm cực đỉnh; tháng 5–6 và 9–10 ngắm lúa chín vàng óng.',
@@ -1396,17 +1707,20 @@
         tip: 'Nên đi 2 ngày 1 đêm để kịp tắm thác Hiêu và ngắm bình minh Bản Đôn.'
       },
       {
-        id: 'tr_suoicathan', name: 'Suối Cá Thần Cẩm Lương & Thành Nhà Hồ', province: 'Tỉnh Thanh Hóa',
-        area: 'Cẩm Thủy – Vĩnh Lộc, Tỉnh Thanh Hóa', distanceKm: 145, driveTime: '3 giờ', rating: 4.6,
+        id: 'tr_suoicathan', name: 'Suối Cá Thần Cẩm Lương (Thanh Hóa)', province: 'Tỉnh Thanh Hóa',
+        area: 'Cẩm Tú, Tỉnh Thanh Hóa', placeId: 'ChIJ132TaI6iNjERSYygpxTLBp0', mapsQuery: 'Suối Cá thần Cẩm Lương, Thanh Hóa',
+        searchKey: 'Suối cá thần Cẩm Lương Thanh Hóa', distanceKm: 145, driveTime: '3 giờ', rating: 4.3,
         avgCost: 650000, priceText: '450k – 850k', bestMonths: [1,2,3,4,9,10,11,12],
-        shortReview: 'Khám phá đàn cá hàng nghìn con kỳ bí dưới chân núi Trường Sinh và Di sản văn hóa thế giới Thành Nhà Hồ xây bằng đá khối khổng lồ.',
+        shortReview: 'Khám phá đàn cá hàng nghìn con kỳ bí dưới chân núi Trường Sinh và tiện ghép thăm Di sản Thành Nhà Hồ.',
         seasonalNote: 'Mùa khô & mùa xuân nước suối trong vắt nhìn rõ từng đàn cá.',
         menu: [{ n: 'Vé Suối Cá Thần', p: '20.000đ' }, { n: 'Vé Thành Nhà Hồ', p: '40.000đ' }],
         tip: 'Rất tiện ghép cùng cung đường đi Pù Luông trong chuyến 2 ngày.'
       },
       {
         id: 'tr_samson', name: 'Biển Sầm Sơn & Quảng Trường Biển', province: 'Tỉnh Thanh Hóa',
-        area: 'Sầm Sơn, Tỉnh Thanh Hóa', distanceKm: 170, driveTime: '2 giờ 30p', rating: 4.6,
+        area: 'Sầm Sơn, Tỉnh Thanh Hóa', placeId: 'ChIJyzmjme1RNjERMZGuN47JIXw', mapsQuery: 'Quảng Trường Biển Thành Phố Sầm Sơn, Thanh Hóa',
+        searchKey: 'Biển Sầm Sơn Thanh Hóa', fbPage: 'https://www.facebook.com/quangtruongbienthanhphosamson',
+        distanceKm: 170, driveTime: '2 giờ 30p', rating: 4.5,
         avgCost: 1100000, priceText: '800k – 1.6tr', bestMonths: [4,5,6,7,8,9],
         shortReview: 'Cao tốc mới chạy thẳng chỉ 2h30: bãi biển sóng mạnh sảng khoái, quảng trường biển nhạc nước hoành tráng và hải sản tươi ngon.',
         seasonalNote: 'Rực rỡ nhất từ tháng 4–9; mùa đông biển vắng tĩnh lặng hợp ăn hải sản đổi gió.',
@@ -1414,8 +1728,9 @@
         tip: 'Nhờ cao tốc Mai Sơn – QL45 nên đi Sầm Sơn từ Hà Nội nay siêu nhanh.'
       },
       {
-        id: 'tr_benen', name: 'Vườn Quốc Gia Bến En — "Hạ Long Xứ Thanh"', province: 'Tỉnh Thanh Hóa',
-        area: 'Như Thanh, Tỉnh Thanh Hóa', distanceKm: 190, driveTime: '3 giờ 15p', rating: 4.7,
+        id: 'tr_benen', name: 'Vườn Quốc Gia Bến En (Thanh Hóa)', province: 'Tỉnh Thanh Hóa',
+        area: 'Như Thanh, Tỉnh Thanh Hóa', placeId: 'ChIJybEnfkcdNzERkyNwtJ2Pg-g', mapsQuery: 'Vườn Quốc Gia Bến En, Thanh Hóa',
+        searchKey: 'Vườn quốc gia Bến En Thanh Hóa', distanceKm: 190, driveTime: '3 giờ 15p', rating: 4.3,
         avgCost: 900000, priceText: '700k – 1.3tr', bestMonths: [2,3,4,5,9,10,11,12],
         shortReview: 'Hồ Sông Mực rộng mênh mông với hơn 20 hòn đảo xanh mướt giữa rừng nguyên sinh, đi thuyền thưởng thức cá mè sông Mực cực yên bình.',
         seasonalNote: 'Mùa thu đông mặt hồ phẳng lặng như gương, không khí trong lành nguyên sơ.',
@@ -1640,7 +1955,9 @@
         const month = parseInt(get('month'), 10);
         const year = parseInt(get('year'), 10);
         const wdMap = { Sun: 'CN', Mon: 'T2', Tue: 'T3', Wed: 'T4', Thu: 'T5', Fri: 'T6', Sat: 'T7' };
+        const wdNumMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
         const weekdayVi = wdMap[get('weekday')] || '';
+        const dayOfWeek = wdNumMap[get('weekday')] ?? now.getDay();
 
         let slot = 'night', slotLabel = 'Đêm khuya';
         const mins = h * 60 + m;
@@ -1658,13 +1975,13 @@
         }
 
         return {
-          h, m, mins, day, month, year, weekdayVi,
+          h, m, mins, day, month, year, weekdayVi, dayOfWeek,
           timeStr: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
           dateStr: `${weekdayVi}, ${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`,
           slot, slotLabel, season, seasonAdvice
         };
       } catch (e) {
-        return { h: 12, m: 0, mins: 720, day: 1, month: 12, year: 2026, weekdayVi: 'CN', timeStr: '12:00', dateStr: 'Hà Nội', slot: 'noon', slotLabel: 'Buổi trưa', season: 'Mùa Đông', seasonAdvice: '' };
+        return { h: 12, m: 0, mins: 720, day: 1, month: 12, year: 2026, weekdayVi: 'CN', dayOfWeek: 0, timeStr: '12:00', dateStr: 'Hà Nội', slot: 'noon', slotLabel: 'Buổi trưa', season: 'Mùa Đông', seasonAdvice: '' };
       }
     }
 
@@ -1673,30 +1990,71 @@
       return (h || 0) * 60 + (m || 0);
     }
 
-    function isOpenAtMinute(item, mins) {
+    function getShiftsForDay(item, dayOfWeek) {
+      if (item.dayShifts && Array.isArray(item.dayShifts[dayOfWeek])) {
+        return item.dayShifts[dayOfWeek];
+      }
+      if (Array.isArray(item.shifts) && item.shifts.length) {
+        return item.shifts;
+      }
+      return [[item.open || '00:00', item.close || '23:59']];
+    }
+
+    function isClosedOnDay(item, dayOfWeek) {
+      if (Array.isArray(item.closedDays) && item.closedDays.includes(dayOfWeek)) return true;
+      if (Array.isArray(item.openDays) && !item.openDays.includes(dayOfWeek)) return true;
+      return false;
+    }
+
+    function isMinuteInShifts(shifts, mins) {
+      return shifts.some(([openStr, closeStr]) => {
+        const o = toMins(openStr);
+        const c = toMins(closeStr);
+        if (c > o) return mins >= o && mins < c;
+        return mins >= o || mins < c;
+      });
+    }
+
+    function isOpenAtMinute(item, mins, dayOfWeek = null) {
       if (item.is24h) return true;
-      const o = toMins(item.open);
-      const c = toMins(item.close);
-      if (c > o) return mins >= o && mins < c;
-      return mins >= o || mins < c;
+      const dow = dayOfWeek === null ? getHanoiDateTime().dayOfWeek : dayOfWeek;
+      if (dayOfWeek !== null && isClosedOnDay(item, dow)) return false;
+      const shifts = getShiftsForDay(item, dow);
+      return isMinuteInShifts(shifts, mins);
     }
 
     function matchesTimeFilter(item, filter) {
       if (filter === 'all') return true;
-      if (filter === 'now') return isOpenAtMinute(item, getHanoiDateTime().mins);
-      if (filter === 'morning') return isOpenAtMinute(item, 8 * 60 + 30);
-      if (filter === 'noon') return isOpenAtMinute(item, 13 * 60);
-      if (filter === 'evening') return isOpenAtMinute(item, 19 * 60 + 30);
-      if (filter === 'night') return item.is24h || isOpenAtMinute(item, 23 * 60 + 30) || isOpenAtMinute(item, 2 * 60);
+      const dt = getHanoiDateTime();
+      if (filter === 'now') {
+        if (item.is24h) return true;
+        if (isClosedOnDay(item, dt.dayOfWeek)) return false;
+        return isMinuteInShifts(getShiftsForDay(item, dt.dayOfWeek), dt.mins);
+      }
+      const refShifts = Array.isArray(item.shifts) && item.shifts.length
+        ? item.shifts
+        : [[item.open || '00:00', item.close || '23:59']];
+      if (filter === 'morning') return item.is24h || isMinuteInShifts(refShifts, 8 * 60 + 30);
+      if (filter === 'noon') return item.is24h || isMinuteInShifts(refShifts, 13 * 60);
+      if (filter === 'evening') return item.is24h || isMinuteInShifts(refShifts, 19 * 60 + 30);
+      if (filter === 'night') return item.is24h || isMinuteInShifts(refShifts, 23 * 60 + 30) || isMinuteInShifts(refShifts, 2 * 60);
       return true;
     }
 
     function getOpenStatus(item) {
       if (item.is24h) return { open: true, label: 'Mở 24/7', cls: 'bg-indigo-50 text-indigo-700' };
-      const open = isOpenAtMinute(item, getHanoiDateTime().mins);
-      return open
-        ? { open: true, label: 'Đang mở', cls: 'bg-forest-50 text-forest-600' }
-        : { open: false, label: `Mở ${item.open}`, cls: 'bg-stone-100 text-stone-500' };
+      const dt = getHanoiDateTime();
+      if (isClosedOnDay(item, dt.dayOfWeek)) {
+        return { open: false, label: 'Hôm nay nghỉ', cls: 'bg-rose-50 text-rose-600' };
+      }
+      const shifts = getShiftsForDay(item, dt.dayOfWeek);
+      if (isMinuteInShifts(shifts, dt.mins)) {
+        return { open: true, label: 'Đang mở', cls: 'bg-forest-50 text-forest-600' };
+      }
+      // Tìm khung giờ mở tiếp theo trong ngày (hữu ích cho quán nghỉ trưa)
+      const nextShift = shifts.find(([openStr]) => toMins(openStr) > dt.mins);
+      const nextLabel = nextShift ? `Mở ${nextShift[0]}` : `Mở ${shifts[0][0]}`;
+      return { open: false, label: nextLabel, cls: 'bg-stone-100 text-stone-500' };
     }
 
     function getAllPlaces() { return [...state.customPlaces, ...PLACES_DB]; }
@@ -1758,9 +2116,12 @@
         : 'px-2.5 py-1 rounded-full text-[11px] font-bold border border-line bg-white text-stone-600 active:scale-95 transition';
 
       const quickFav = document.getElementById('btnQuickFav');
-      quickFav.className = state.favOnly
-        ? 'px-2.5 py-1 rounded-full text-[11px] font-bold border border-terra-500 bg-terra-50 text-terra-600 active:scale-95 transition'
-        : 'px-2.5 py-1 rounded-full text-[11px] font-bold border border-line bg-white text-stone-600 active:scale-95 transition';
+      quickFav.classList.toggle('hidden', state.exploreCat === 'events');
+      quickFav.className = `${state.exploreCat === 'events' ? 'hidden ' : ''}${
+        state.favOnly
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold border border-terra-500 bg-terra-50 text-terra-600 active:scale-95 transition'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-bold border border-line bg-white text-stone-600 active:scale-95 transition'
+      }`;
     }
 
     function renderExploreScreen() {
@@ -1798,40 +2159,39 @@
       const listEl = document.getElementById('exploreList');
       const emptyEl = document.getElementById('exploreEmpty');
 
+      // Khi người dùng gõ từ khóa tìm kiếm -> tìm xuyên suốt TẤT CẢ danh mục + sự kiện
+      if (q) {
+        const matchedPlaces = getAllPlaces().filter(p => {
+          if (!matchesTimeFilter(p, state.timeFilter)) return false;
+          if (state.ward !== 'Tất cả' && p.ward !== state.ward) return false;
+          if (state.favOnly && !state.favorites.includes(p.id)) return false;
+          return `${p.name} ${p.ward} ${p.address} ${p.shortReview} ${(p.studySpecs || []).join(' ')} ${p.searchKey || ''}`.toLowerCase().includes(q);
+        });
+        const matchedEvents = state.favOnly ? [] : getAllEvents().filter(e => {
+          if (!matchesTimeFilter(e, state.timeFilter)) return false;
+          if (state.ward !== 'Tất cả' && e.ward !== state.ward) return false;
+          return `${e.name} ${e.ward} ${e.address} ${e.desc}`.toLowerCase().includes(q);
+        });
+        const totalFound = matchedPlaces.length + matchedEvents.length;
+        document.getElementById('exploreCountText').textContent = `Tìm toàn app: ${totalFound} kết quả`;
+        emptyEl.classList.toggle('hidden', totalFound > 0);
+        const catMap = { eat: '🍽️ Ăn', drink: '☕ Uống', study: '📚 Học bài', nightlife: '🌙 Chill Đêm', play: '🎯 Đi chơi' };
+        listEl.innerHTML = [
+          ...matchedPlaces.map(p => renderPlaceCard(p, catMap[p.mainCat] || '')),
+          ...matchedEvents.map(e => renderEventCard(e))
+        ].join('');
+        return;
+      }
+
       if (state.exploreCat === 'events') {
         const list = getAllEvents().filter(e => {
           if (!matchesTimeFilter(e, state.timeFilter)) return false;
           if (state.ward !== 'Tất cả' && e.ward !== state.ward) return false;
-          if (q && !`${e.name} ${e.ward} ${e.desc}`.toLowerCase().includes(q)) return false;
           return true;
         });
         document.getElementById('exploreCountText').textContent = `${list.length} sự kiện tại Hà Nội`;
         emptyEl.classList.toggle('hidden', list.length > 0);
-        listEl.innerHTML = list.map(e => {
-          const st = getOpenStatus(e);
-          const added = state.itinerary.some(i => i.sourceId === e.id);
-          return `
-            <article class="bg-white rounded-3xl border border-line p-4 space-y-2.5">
-              <div class="flex items-center justify-between text-[11px] font-bold">
-                <span class="px-2.5 py-0.5 rounded-full ${st.cls}">${st.open ? '● Đang diễn ra' : `🕒 ${escapeHTML(e.open)} – ${escapeHTML(e.close)}`}</span>
-                <span class="text-terra-600">${escapeHTML(e.priceText)}</span>
-              </div>
-              <div>
-                <h3 class="font-display font-bold text-[15px] text-ink leading-snug">${escapeHTML(e.name)}</h3>
-                <p class="text-[11px] text-stone-500 mt-0.5">📍 ${escapeHTML(e.ward)} · ${escapeHTML(e.address)}</p>
-              </div>
-              <p class="text-xs text-stone-600 leading-relaxed">${escapeHTML(e.desc)}</p>
-              <div class="pt-2 border-t border-line/70 flex items-center gap-1.5 flex-wrap">
-                <button data-toggle-itinerary="${escapeHTML(e.id)}" data-item-type="event" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold active:scale-95 transition ${
-                  added ? 'bg-forest-50 text-forest-700 border border-forest-600/20' : 'bg-ink text-white'
-                }">${added ? '✓ Đã chọn' : '＋ Thêm lịch'}</button>
-                <a href="${gMapsUrl(e.name, e.address)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-[#FAF9F6] border border-line text-xs font-bold text-ink">Maps</a>
-                <a href="${fbUrl(e.fbQuery || e.name)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-[#FAF9F6] border border-line text-xs font-bold text-blue-700">FB</a>
-                <a href="${ttUrl(e.ttQuery || e.name)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-[#FAF9F6] border border-line text-xs font-bold text-ink">TikTok</a>
-              </div>
-            </article>
-          `;
-        }).join('');
+        listEl.innerHTML = list.map(e => renderEventCard(e)).join('');
         return;
       }
 
@@ -1845,48 +2205,88 @@
         if (!matchesTimeFilter(p, state.timeFilter)) return false;
         if (state.ward !== 'Tất cả' && p.ward !== state.ward) return false;
         if (state.favOnly && !state.favorites.includes(p.id)) return false;
-        if (q && !`${p.name} ${p.ward} ${p.address} ${p.shortReview} ${(p.studySpecs || []).join(' ')}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
       document.getElementById('exploreCountText').textContent = `${list.length} địa điểm${state.ward !== 'Tất cả' ? ` · ${state.ward}` : ''}`;
       emptyEl.classList.toggle('hidden', list.length > 0);
-      listEl.innerHTML = list.map(p => {
-        const st = getOpenStatus(p);
-        const added = state.itinerary.some(i => i.sourceId === p.id);
-        const specsHtml = Array.isArray(p.studySpecs) && p.studySpecs.length
-          ? `<div class="flex flex-wrap gap-1">${p.studySpecs.slice(0, 3).map(sp => `<span class="px-2 py-0.5 rounded-lg bg-forest-50 text-forest-700 text-[10px] font-semibold">${escapeHTML(sp)}</span>`).join('')}</div>`
-          : '';
-        return `
-          <article data-open-place="${escapeHTML(p.id)}" class="cursor-pointer bg-white rounded-3xl border border-line p-4 active:scale-[0.99] transition space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
+      listEl.innerHTML = list.map(p => renderPlaceCard(p, '')).join('');
+    }
+
+    function renderEventCard(e) {
+      const st = getOpenStatus(e);
+      const added = state.itinerary.some(i => i.sourceId === e.id);
+      const timeBadgeText = st.open
+        ? '● Đang diễn ra'
+        : `🕒 ${escapeHTML(e.scheduleLabel || `${e.open} – ${e.close}`)}`;
+      return `
+        <article class="bg-white rounded-3xl border border-line p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="px-2.5 py-0.5 rounded-full ${st.cls}">${timeBadgeText}</span>
+            <span class="text-terra-600">${escapeHTML(e.priceText)}</span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-[15px] text-ink leading-snug">${escapeHTML(e.name)}</h3>
+            <p class="text-[11px] text-stone-500 mt-0.5">📍 ${escapeHTML(e.ward)} · ${escapeHTML(e.address)}</p>
+          </div>
+          <p class="text-xs text-stone-600 leading-relaxed">${escapeHTML(e.desc)}</p>
+          <div class="pt-2 border-t border-line/70 flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <a href="${gMapsUrl(e)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-[11px] font-bold text-ink">🗺️ Maps</a>
+              <a href="${ttUrl(e)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-[11px] font-bold text-ink">🎬 TikTok</a>
+              <a href="${fbUrl(e)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-[11px] font-bold text-blue-700">📘 FB</a>
+            </div>
+            <button data-toggle-itinerary="${escapeHTML(e.id)}" data-item-type="event" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold active:scale-95 transition ${
+              added ? 'bg-forest-50 text-forest-700 border border-forest-600/20' : 'bg-ink text-white'
+            }">${added ? '✓ Đã chọn' : '＋ Lịch'}</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPlaceCard(p, catTag) {
+      const st = getOpenStatus(p);
+      const added = state.itinerary.some(i => i.sourceId === p.id);
+      const specsHtml = Array.isArray(p.studySpecs) && p.studySpecs.length
+        ? `<div class="flex flex-wrap gap-1">${p.studySpecs.slice(0, 3).map(sp => `<span class="px-2 py-0.5 rounded-lg bg-forest-50 text-forest-700 text-[10px] font-semibold">${escapeHTML(sp)}</span>`).join('')}</div>`
+        : '';
+      return `
+        <article data-open-place="${escapeHTML(p.id)}" class="cursor-pointer bg-white rounded-3xl border border-line p-4 active:scale-[0.99] transition space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${catTag ? `<span class="px-2 py-0.5 rounded-lg bg-terra-50 text-terra-600 text-[10px] font-bold">${catTag}</span>` : ''}
                 <h3 class="font-display font-bold text-[15px] text-ink leading-snug">${escapeHTML(p.name)}</h3>
-                <div class="flex items-center gap-1.5 text-[11px] font-semibold mt-1">
-                  <span class="text-stone-500">${escapeHTML(p.ward)}</span>
-                  <span class="px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
-                </div>
               </div>
-              <span class="shrink-0 text-xs font-extrabold text-ink bg-[#FAF9F6] border border-line px-2 py-1 rounded-xl">★ ${p.rating}</span>
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold mt-1 flex-wrap">
+                <span class="text-stone-500">${escapeHTML(p.ward)}</span>
+                <span class="px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                <span class="text-terra-600 font-bold">${escapeHTML(p.priceText)}</span>
+              </div>
             </div>
-            <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">${escapeHTML(p.shortReview)}</p>
-            ${specsHtml}
-            <div class="pt-2 border-t border-line/70 flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-terra-600">${escapeHTML(p.priceText)}</span>
-              <button data-toggle-itinerary="${escapeHTML(p.id)}" data-item-type="place" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold active:scale-95 transition ${
-                added ? 'bg-forest-50 text-forest-700 border border-forest-600/20' : 'bg-ink text-white'
-              }">${added ? '✓ Đã chọn' : '＋ Lịch'}</button>
+            <span class="shrink-0 text-xs font-extrabold text-ink bg-[#FAF9F6] border border-line px-2 py-1 rounded-xl">★ ${p.rating}</span>
+          </div>
+          <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">${escapeHTML(p.shortReview)}</p>
+          ${specsHtml}
+          <div class="pt-2 border-t border-line/70 flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <a href="${gMapsUrl(p)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-[11px] font-bold text-ink active:scale-95 transition">🗺️ Maps</a>
+              <a href="${ttUrl(p)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-[11px] font-bold text-ink active:scale-95 transition">🎬 TikTok</a>
+              <a href="${fbUrl(p)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-[11px] font-bold text-blue-700 active:scale-95 transition">📘 FB</a>
             </div>
-          </article>
-        `;
-      }).join('');
+            <button data-toggle-itinerary="${escapeHTML(p.id)}" data-item-type="place" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold active:scale-95 transition ${
+              added ? 'bg-forest-50 text-forest-700 border border-forest-600/20' : 'bg-ink text-white'
+            }">${added ? '✓ Đã chọn' : '＋ Lịch'}</button>
+          </div>
+        </article>
+      `;
     }
 
     function renderSmartScreen() {
       const dt = getHanoiDateTime();
       document.getElementById('smartSubtitle').textContent = `${dt.slotLabel} (${dt.timeStr}) · ${dt.dateStr}`;
-      document.getElementById('smartSeasonBadge').textContent = `${dt.season} · T${dt.month}`;
-      document.getElementById('smartMonthLbl').textContent = `T${dt.month}`;
+      document.getElementById('smartSeasonBadge').textContent = dt.season;
+      document.getElementById('smartMonthLbl').textContent = `Tháng ${dt.month}`;
 
       document.getElementById('smartVibeChips').innerHTML = SMART_VIBES.map(v => `
         <button data-smart-vibe="${v.id}" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold border active:scale-95 transition ${
@@ -1895,99 +2295,156 @@
       `).join('');
 
       const budget = Number(document.getElementById('recBudget')?.value) || 600000;
-      const group = Number(document.getElementById('recGroup')?.value) || 2;
+      const groupSize = Number(document.getElementById('recGroup')?.value) || 2;
+      const all = getAllPlaces();
 
-      let pool = getAllPlaces().filter(p => isOpenAtMinute(p, dt.mins));
+      const pickFrom = (arr, offset) => {
+        if (!arr.length) return null;
+        return arr[offset % arr.length];
+      };
+
+      const isNightNow = dt.slot === 'night' || state.smartVibe === 'night';
+      const openNow = all.filter(p => isOpenAtMinute(p, dt.mins, dt.dayOfWeek));
+      const pool = openNow.length >= 4 ? openNow : all.filter(p => !isClosedOnDay(p, dt.dayOfWeek));
+
+      let picks = [];
       if (state.smartVibe === 'study') {
-        const sp = pool.filter(p => p.mainCat === 'study');
-        const ep = pool.filter(p => p.mainCat === 'eat');
-        pool = sp.length ? [...sp, ...ep.slice(0, 2)] : getAllPlaces().filter(p => p.mainCat === 'study');
-      } else if (state.smartVibe === 'eat') {
-        pool = pool.filter(p => p.mainCat === 'eat' || p.mainCat === 'drink');
+        const studyList = pool.filter(p => p.mainCat === 'study');
+        const eatList = pool.filter(p => p.mainCat === 'eat' && p.avgCost <= budget * 0.5);
+        const s1 = pickFrom(studyList.length ? studyList : all.filter(p => p.mainCat === 'study'), state.recOffset);
+        const e1 = pickFrom(eatList.length ? eatList : all.filter(p => p.mainCat === 'eat'), state.recOffset + 1);
+        picks = [e1, s1].filter(Boolean);
       } else if (state.smartVibe === 'date') {
-        pool = pool.filter(p => ['fine', 'wine', 'lounge', 'cafe', 'sightseeing'].includes(p.subCat));
-      } else if (state.smartVibe === 'group') {
-        pool = pool.filter(p => ['games', 'casual', 'beer', 'beerbar'].includes(p.subCat));
-      } else if (state.smartVibe === 'night') {
-        pool = getAllPlaces().filter(p => p.is24h || p.mainCat === 'nightlife' || isOpenAtMinute(p, 2 * 60));
+        const eatList = pool.filter(p => p.mainCat === 'eat' && (p.subCat === 'casual' || p.subCat === 'fine') && p.avgCost <= budget * 0.75);
+        const drinkList = pool.filter(p => (p.mainCat === 'drink' || p.subCat === 'lounge') && p.avgCost <= budget * 0.6);
+        const playList = pool.filter(p => p.mainCat === 'play');
+        picks = [
+          pickFrom(eatList.length ? eatList : pool.filter(p => p.mainCat === 'eat'), state.recOffset),
+          pickFrom(drinkList.length ? drinkList : pool.filter(p => p.mainCat === 'drink'), state.recOffset + 1),
+          pickFrom(playList.length ? playList : all.filter(p => p.mainCat === 'play'), state.recOffset)
+        ].filter(Boolean);
+      } else if (state.smartVibe === 'friends') {
+        const eatList = pool.filter(p => p.mainCat === 'eat' && p.avgCost <= budget * 0.6);
+        const gameList = pool.filter(p => p.mainCat === 'play' && p.subCat === 'games');
+        const drinkList = pool.filter(p => p.subCat === 'beer' || p.subCat === 'beerbar' || p.mainCat === 'drink');
+        picks = [
+          pickFrom(eatList.length ? eatList : all.filter(p => p.mainCat === 'eat'), state.recOffset),
+          pickFrom(gameList.length ? gameList : all.filter(p => p.mainCat === 'play'), state.recOffset + 1),
+          pickFrom(drinkList.length ? drinkList : all.filter(p => p.mainCat === 'drink'), state.recOffset + 2)
+        ].filter(Boolean);
+      } else if (isNightNow) {
+        const nightEat = all.filter(p => p.mainCat === 'eat' && matchesTimeFilter(p, 'night'));
+        const nightChill = all.filter(p => (p.mainCat === 'nightlife' || p.is24h) && matchesTimeFilter(p, 'night'));
+        picks = [
+          pickFrom(nightEat, state.recOffset),
+          pickFrom(nightChill, state.recOffset + 1)
+        ].filter(Boolean);
+      } else {
+        const eatList = pool.filter(p => p.mainCat === 'eat' && p.avgCost <= budget * 0.6);
+        const drinkList = pool.filter(p => (p.mainCat === 'drink' || p.mainCat === 'study') && p.avgCost <= budget * 0.4);
+        const playList = pool.filter(p => p.mainCat === 'play' && p.avgCost <= budget * 0.5);
+        picks = [
+          pickFrom(eatList.length ? eatList : all.filter(p => p.mainCat === 'eat'), state.recOffset),
+          pickFrom(drinkList.length ? drinkList : all.filter(p => p.mainCat === 'drink'), state.recOffset + 1),
+          pickFrom(playList.length ? playList : all.filter(p => p.mainCat === 'play'), state.recOffset)
+        ].filter(Boolean);
       }
-      if (pool.length < 3) pool = getAllPlaces();
-      pool = [...pool].sort((a, b) => b.rating - a.rating);
 
-      const offset = state.recOffset % pool.length;
-      const rotated = [...pool.slice(offset), ...pool.slice(0, offset)];
-      const picked = [];
-      let sum = 0;
-      for (const p of rotated) {
-        if (picked.length >= 3) break;
-        if (sum + p.avgCost <= budget * 1.15 || picked.length === 0) {
-          picked.push(p);
-          sum += p.avgCost;
-        }
-      }
-      currentSmartCombo = picked;
+      // Loại bỏ trùng lặp nếu có
+      const seen = new Set();
+      currentSmartCombo = picks.filter(p => {
+        if (!p || seen.has(p.id)) return false;
+        seen.add(p.id);
+        return true;
+      });
+
+      const perPerson = currentSmartCombo.reduce((sum, p) => sum + (Number(p.avgCost) || 0), 0);
+      const totalGroup = perPerson * groupSize;
 
       document.getElementById('smartHanoiResult').innerHTML = `
-        <div class="flex items-center justify-between text-xs pt-1">
-          <span class="font-bold text-ink">Combo đề xuất (${picked.length} điểm)</span>
-          <span class="font-extrabold text-terra-600">~${fmtVND(sum)}/ng</span>
-        </div>
-        <div class="space-y-2">
-          ${picked.map((p, i) => `
-            <div data-open-place="${escapeHTML(p.id)}" class="cursor-pointer bg-[#FAF9F6] rounded-2xl border border-line p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold text-terra-500">Chặng ${i + 1} · ${escapeHTML(p.ward)} · ★ ${p.rating}</div>
-                <div class="font-bold text-sm text-ink truncate mt-0.5">${escapeHTML(p.name)}</div>
-                <div class="text-[11px] text-stone-500">${escapeHTML(p.priceText)}</div>
-              </div>
-              <span class="text-stone-400 text-sm">›</span>
-            </div>
-          `).join('')}
-        </div>
-        <div class="text-[11px] text-stone-500 text-right">Ước tính nhóm ${group} người: <strong class="text-ink">${fmtVND(sum * group)}</strong></div>
-        <div class="flex items-center gap-2 pt-1">
-          <button id="btnShuffleSmart" type="button" class="px-4 py-3 rounded-2xl bg-[#FAF9F6] border border-line text-xs font-bold text-ink active:scale-95 transition">↻ Đổi kèo</button>
-          <button id="btnApplySmartCombo" type="button" class="flex-1 py-3 rounded-2xl bg-terra-500 text-white text-xs font-bold active:scale-95 transition">✓ Chốt kèo vào Lịch trình</button>
+        <div class="rounded-2xl bg-[#FAF9F6] border border-line p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-ink">🔥 Combo gợi ý (${currentSmartCombo.length} điểm)</span>
+            <span class="font-extrabold text-terra-600">~${fmtVND(perPerson)}/ng · Tổng ${fmtVND(totalGroup)}</span>
+          </div>
+          <div class="space-y-2">
+            ${currentSmartCombo.map((p, idx) => {
+              const st = getOpenStatus(p);
+              return `
+                <div data-open-place="${escapeHTML(p.id)}" class="cursor-pointer bg-white rounded-2xl border border-line p-3 flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                      <span class="text-terra-500">Chặng ${idx + 1}</span>
+                      <span class="px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                    </div>
+                    <div class="font-display font-bold text-sm text-ink mt-0.5">${escapeHTML(p.name)}</div>
+                    <div class="text-[11px] text-stone-500">${escapeHTML(p.ward)} · ${escapeHTML(p.priceText)}</div>
+                  </div>
+                  <span class="shrink-0 text-xs font-extrabold text-ink">★ ${p.rating}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnShuffleSmart" type="button" class="py-2.5 rounded-xl bg-white border border-line text-xs font-bold text-ink active:scale-95 transition">🎲 Đổi combo khác</button>
+            <button id="btnApplySmartCombo" type="button" class="py-2.5 rounded-xl bg-terra-500 text-white text-xs font-bold active:scale-95 transition">✓ Chốt kèo này</button>
+          </div>
         </div>
       `;
 
-      document.getElementById('smartTravelReason').textContent = `📅 Tháng ${dt.month} (${dt.season}): ${dt.seasonAdvice}`;
-      const bestTravel = TRAVEL_DB.filter(t => t.bestMonths.includes(dt.month)).sort((a, b) => b.rating - a.rating).slice(0, 4);
-      document.getElementById('smartTravelResult').innerHTML = bestTravel.map(t => `
-        <div data-open-travel="${escapeHTML(t.id)}" class="cursor-pointer bg-[#FAF9F6] rounded-2xl border border-line p-3.5 space-y-1">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold text-forest-600">📍 ${t.distanceKm}km · ${escapeHTML(t.driveTime)}</span>
-            <span class="font-extrabold text-ink">★ ${t.rating}</span>
+      // Panel B: Du lịch hợp tháng hiện tại
+      document.getElementById('smartTravelReason').innerHTML = `📅 <strong>${dt.dateStr} (${dt.season}):</strong> ${escapeHTML(dt.seasonAdvice)}`;
+      const bestTravel = TRAVEL_DB.filter(t => t.bestMonths.includes(dt.month)).slice(0, 6);
+      document.getElementById('smartTravelResult').innerHTML = bestTravel.map(t => {
+        const added = state.itinerary.some(i => i.sourceId === t.id);
+        return `
+          <div data-open-travel="${escapeHTML(t.id)}" class="cursor-pointer bg-[#FAF9F6] rounded-2xl border border-line p-3 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-display font-bold text-sm text-ink">${escapeHTML(t.name)}</div>
+                <div class="text-[11px] text-stone-500">${escapeHTML(t.province)} · ${t.distanceKm}km (${escapeHTML(t.driveTime)}) · <strong class="text-terra-600">${escapeHTML(t.priceText)}</strong></div>
+              </div>
+              <span class="text-xs font-extrabold text-ink shrink-0">★ ${t.rating}</span>
+            </div>
+            <p class="text-[11px] text-forest-700">✨ ${escapeHTML(t.seasonalNote)}</p>
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center gap-1.5">
+                <a href="${gMapsUrl(t)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-line text-[10px] font-bold text-ink">🗺️ Maps</a>
+                <a href="${ttUrl(t)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-line text-[10px] font-bold text-ink">🎬 TikTok</a>
+                <a href="${fbUrl(t)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-line text-[10px] font-bold text-blue-700">📘 FB</a>
+              </div>
+              <button data-toggle-itinerary="${escapeHTML(t.id)}" data-item-type="travel" type="button" class="px-3 py-1 rounded-xl text-[11px] font-bold ${
+                added ? 'bg-forest-50 text-forest-700 border border-forest-600/20' : 'bg-ink text-white'
+              }">${added ? '✓ Đã chọn' : '＋ Lịch'}</button>
+            </div>
           </div>
-          <div class="font-bold text-sm text-ink">${escapeHTML(t.name)}</div>
-          <p class="text-xs text-stone-600 leading-relaxed">${escapeHTML(t.seasonalNote)}</p>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderTravelScreen() {
       const dt = getHanoiDateTime();
-      document.getElementById('travelSeasonBanner').textContent = `🌿 Gợi ý Tháng ${dt.month} (${dt.season}): ${dt.seasonAdvice}`;
+      document.getElementById('travelSeasonBanner').innerHTML = `🧭 <strong>Gợi ý ${dt.season} (Tháng ${dt.month}/${dt.year}):</strong> ${escapeHTML(dt.seasonAdvice)}`;
 
       document.getElementById('travelSubPills').innerHTML = TRAVEL_SUBS.map(s => `
-        <button data-travel-sub="${s.id}" type="button" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border active:scale-95 transition ${
-          state.travelSub === s.id ? 'bg-forest-600 text-white border-forest-600' : 'bg-white text-stone-600 border-line'
+        <button data-travel-sub="${s.id}" type="button" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border active:scale-95 transition ${
+          state.travelSub === s.id ? 'bg-terra-500 text-white border-terra-500' : 'bg-white text-stone-600 border-line'
         }">${s.label}</button>
       `).join('');
 
       const provSel = document.getElementById('travelProvinceSelect');
-      provSel.innerHTML = `<option value="Tất cả">Mọi tỉnh thành</option>` + TRAVEL_PROVINCES.map(p =>
-        `<option value="${escapeHTML(p)}" ${state.travelProvince === p ? 'selected' : ''}>${escapeHTML(p)}</option>`
+      provSel.innerHTML = `<option value="Tất cả">Tất cả Tỉnh/TP</option>` + TRAVEL_PROVINCES.map(pr =>
+        `<option value="${escapeHTML(pr)}" ${state.travelProvince === pr ? 'selected' : ''}>${escapeHTML(pr)}</option>`
       ).join('');
 
       const q = state.travelSearch.trim().toLowerCase();
       const list = TRAVEL_DB.filter(t => {
-        if (state.travelSub === 'season' && !t.bestMonths.includes(dt.month)) return false;
-        if (state.travelSub === 'daytrip' && t.distanceKm >= 80) return false;
-        if (state.travelSub === 'weekend' && (t.distanceKm < 80 || t.distanceKm > 150)) return false;
-        if (state.travelSub === 'thanhhoa' && t.province !== 'Tỉnh Thanh Hóa') return false;
+        if (state.travelSub === 'fit' && !t.bestMonths.includes(dt.month)) return false;
+        if (state.travelSub === 'near' && t.distanceKm >= 80) return false;
+        if (state.travelSub === 'mid' && (t.distanceKm < 80 || t.distanceKm > 140)) return false;
+        if (state.travelSub === 'far' && t.distanceKm <= 140) return false;
         if (state.travelProvince !== 'Tất cả' && t.province !== state.travelProvince) return false;
-        if (q && !`${t.name} ${t.province} ${t.area} ${t.shortReview}`.toLowerCase().includes(q)) return false;
+        if (q && !`${t.name} ${t.province} ${t.area} ${t.shortReview} ${t.seasonalNote}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -2003,14 +2460,19 @@
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold mt-1">
                   <span class="text-stone-500">${escapeHTML(t.province)} · ${t.distanceKm}km (${escapeHTML(t.driveTime)})</span>
                   ${fitMonth ? `<span class="px-2 py-0.5 rounded-full bg-forest-50 text-forest-600">✓ Hợp T${dt.month}</span>` : ''}
+                  <span class="text-terra-600 font-bold">${escapeHTML(t.priceText)}</span>
                 </div>
               </div>
               <span class="shrink-0 text-xs font-extrabold text-ink bg-[#FAF9F6] border border-line px-2 py-1 rounded-xl">★ ${t.rating}</span>
             </div>
             <p class="text-xs text-stone-600 leading-relaxed">${escapeHTML(t.shortReview)}</p>
-            <div class="pt-2 border-t border-line/70 flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-terra-600">${escapeHTML(t.priceText)}</span>
-              <button data-toggle-itinerary="${escapeHTML(t.id)}" data-item-type="travel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold active:scale-95 transition ${
+            <div class="pt-2 border-t border-line/70 flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <a href="${gMapsUrl(t)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-[11px] font-bold text-ink">🗺️ Maps</a>
+                <a href="${ttUrl(t)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-[11px] font-bold text-ink">🎬 TikTok</a>
+                <a href="${fbUrl(t)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-[11px] font-bold text-blue-700">📘 FB</a>
+              </div>
+              <button data-toggle-itinerary="${escapeHTML(t.id)}" data-item-type="travel" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold active:scale-95 transition ${
                 added ? 'bg-forest-50 text-forest-700 border border-forest-600/20' : 'bg-ink text-white'
               }">${added ? '✓ Đã chọn' : '＋ Lịch'}</button>
             </div>
@@ -2020,118 +2482,141 @@
     }
 
     function renderPlanScreen() {
+      const container = document.getElementById('planContent');
       const perPerson = state.itinerary.reduce((s, i) => s + (Number(i.cost) || 0), 0);
-      const groupTotal = perPerson * state.people;
-      const pct = state.budgetLimit > 0 ? Math.round((perPerson / state.budgetLimit) * 100) : 0;
+      const totalGroup = perPerson * state.people;
+      const budgetPerPerson = Math.max(1, Number(state.budgetLimit) || 0);
+      const pct = Math.min(100, Math.round((perPerson / budgetPerPerson) * 100));
+      const overBudget = state.budgetLimit > 0 && perPerson > state.budgetLimit;
 
-      let barCls = 'bg-forest-600', txtCls = 'text-forest-600';
-      let statusTxt = `Trong ngân sách (Còn ${fmtVND(Math.max(0, state.budgetLimit - perPerson))})`;
-      if (pct > 100) { barCls = 'bg-terra-500'; txtCls = 'text-terra-600'; statusTxt = `Vượt ${fmtVND(perPerson - state.budgetLimit)} / người`; }
-      else if (pct >= 80) { barCls = 'bg-amber-500'; txtCls = 'text-amber-600'; statusTxt = `Gần chạm ngân sách (${pct}%)`; }
-
-      document.getElementById('planContent').innerHTML = `
+      const summaryCard = `
         <div class="bg-white rounded-3xl border border-line p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="font-display font-extrabold text-base text-ink">🗓️ Lịch trình & Ngân sách</h2>
-            ${state.itinerary.length ? '<button id="btnClearItinerary" type="button" class="text-xs font-bold text-stone-400">Xóa hết</button>' : ''}
+            ${state.itinerary.length ? `<button id="btnClearItinerary" type="button" class="text-[11px] font-bold text-rose-600">Xóa hết</button>` : ''}
           </div>
-
-          <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <div>
-              <label class="block text-[10px] font-bold text-stone-500 uppercase mb-1">Số người đi</label>
-              <div class="flex items-center justify-between bg-[#FAF9F6] border border-line rounded-2xl px-2 py-1.5">
-                <button data-people-delta="-1" type="button" class="w-7 h-7 rounded-xl bg-white border border-line font-bold">−</button>
-                <span class="font-extrabold text-sm text-ink">${state.people}</span>
-                <button data-people-delta="1" type="button" class="w-7 h-7 rounded-xl bg-white border border-line font-bold">＋</button>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-[#FAF9F6] rounded-2xl border border-line p-2.5 flex items-center justify-between">
+              <span class="font-bold text-stone-600">👥 Số người</span>
+              <div class="flex items-center gap-2">
+                <button data-people-delta="-1" type="button" class="w-6 h-6 rounded-lg bg-white border border-line font-bold">−</button>
+                <span class="font-extrabold text-ink">${state.people}</span>
+                <button data-people-delta="1" type="button" class="w-6 h-6 rounded-lg bg-white border border-line font-bold">+</button>
               </div>
             </div>
-            <div>
-              <label class="block text-[10px] font-bold text-stone-500 uppercase mb-1">Budget / người</label>
-              <input id="inputBudgetLimit" type="number" step="50000" min="0" value="${state.budgetLimit}" class="w-full px-3 py-2.5 rounded-2xl bg-[#FAF9F6] border border-line font-bold text-ink text-right outline-none focus:border-terra-500" />
+            <div class="bg-[#FAF9F6] rounded-2xl border border-line p-2.5">
+              <label class="block text-[10px] font-bold text-stone-500 uppercase">Budget / người</label>
+              <input id="inputBudgetLimit" type="number" min="0" step="50000" value="${state.budgetLimit}" class="w-full bg-transparent font-extrabold text-ink outline-none" />
             </div>
           </div>
-
           <div class="space-y-1.5">
-            <div class="flex justify-between text-xs">
-              <span class="font-bold ${txtCls}">${statusTxt}</span>
-              <span class="text-stone-500 font-bold">${pct}%</span>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-stone-600">Dự kiến: <strong class="${overBudget ? 'text-rose-600' : 'text-ink'}">${fmtVND(perPerson)}/ng</strong></span>
+              <span class="font-extrabold text-terra-600">Tổng (${state.people} ng): ${fmtVND(totalGroup)}</span>
             </div>
-            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
-              <div class="h-full ${barCls} rounded-full transition-all" style="width:${Math.min(100, pct)}%"></div>
+            <div class="w-full h-2 rounded-full bg-stone-100 overflow-hidden">
+              <div class="h-full rounded-full transition-all ${overBudget ? 'bg-rose-500' : 'bg-forest-600'}" style="width:${state.budgetLimit > 0 ? pct : 0}%"></div>
             </div>
+            ${overBudget ? `<p class="text-[11px] font-semibold text-rose-600">⚠️ Đang vượt ngân sách dự kiến ${fmtVND(perPerson - state.budgetLimit)}/người.</p>` : ''}
           </div>
-
-          <div class="pt-2 border-t border-line flex items-baseline justify-between">
-            <span class="text-xs text-stone-500">1 người: <strong class="text-ink">${fmtVND(perPerson)}</strong></span>
-            <span class="text-sm font-extrabold text-terra-600">Tổng (${state.people}): ${fmtVND(groupTotal)}</span>
-          </div>
-
-          <div class="space-y-2 pt-1">
-            <button id="btnOpenMapsRoute" type="button" class="w-full py-3 rounded-2xl bg-terra-500 text-white text-xs font-bold active:scale-98 transition">
-              🗺️ Mở Google Maps dẫn đường cả buổi
-            </button>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="btnCopyItinerary" type="button" class="py-2.5 rounded-2xl bg-[#FAF9F6] border border-line text-ink text-xs font-bold">📋 Copy gửi Zalo</button>
-              <button id="btnOpenSavePlan" type="button" class="py-2.5 rounded-2xl bg-[#FAF9F6] border border-line text-ink text-xs font-bold">☁️ Lưu bộ lịch</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-2.5">
-          <div class="text-xs font-bold text-stone-500 uppercase px-1">Các chặng đã chọn (${state.itinerary.length})</div>
-          ${state.itinerary.length === 0 ? `
-            <div class="bg-white rounded-3xl border border-dashed border-stone-300 p-8 text-center space-y-2">
-              <div class="text-3xl">🗓️</div>
-              <p class="text-xs text-stone-500">Chưa có điểm nào. Sang tab <strong>Khám phá</strong> hoặc <strong>Gợi ý</strong> bấm <strong>＋ Lịch</strong> nhé!</p>
-              <button data-nav="smart" type="button" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-bold">✨ Xem gợi ý ngay</button>
-            </div>
-          ` : state.itinerary.map((item, idx) => `
-            <div class="bg-white rounded-3xl border border-line p-4 space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-start gap-2.5 min-w-0">
-                  <span class="w-6 h-6 rounded-full bg-terra-100 text-terra-600 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                  <div class="min-w-0">
-                    <div class="font-bold text-sm text-ink truncate">${escapeHTML(item.name)}</div>
-                    <div class="text-[11px] text-stone-500 truncate">${escapeHTML(item.area)}</div>
-                  </div>
-                </div>
-                <button data-remove-stop="${escapeHTML(item.uid)}" type="button" class="w-7 h-7 rounded-xl bg-stone-100 text-stone-500 text-xs font-bold shrink-0">✕</button>
-              </div>
-              <div class="flex items-center justify-between gap-2 pt-1">
-                <div class="flex items-center gap-1.5">
-                  <input data-stop-time="${escapeHTML(item.uid)}" type="time" value="${escapeHTML(item.time)}" class="px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-xs font-bold" />
-                  <input data-stop-cost="${escapeHTML(item.uid)}" type="number" step="10000" min="0" value="${Number(item.cost) || 0}" class="w-24 px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] border border-line text-xs font-bold text-terra-600 text-right" />
-                </div>
-                <div class="flex items-center gap-1">
-                  <button data-move-stop="${idx}" data-move-dir="-1" type="button" class="w-8 h-8 rounded-xl bg-[#FAF9F6] border border-line text-xs font-bold">↑</button>
-                  <button data-move-stop="${idx}" data-move-dir="1" type="button" class="w-8 h-8 rounded-xl bg-[#FAF9F6] border border-line text-xs font-bold">↓</button>
-                </div>
-              </div>
-            </div>
-          `).join('')}
         </div>
       `;
+
+      if (!state.itinerary.length) {
+        container.innerHTML = summaryCard + `
+          <div class="bg-white rounded-3xl border border-dashed border-stone-300 p-8 text-center space-y-2.5">
+            <div class="text-3xl">🗺️</div>
+            <h3 class="font-display font-bold text-sm text-ink">Chưa có địa điểm nào trong lịch</h3>
+            <p class="text-xs text-stone-500">Bấm nút <strong>＋ Lịch</strong> ở các quán hoặc chọn nhanh 1 combo từ tab Gợi ý.</p>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button data-nav="smart" type="button" class="px-4 py-2 rounded-xl bg-terra-500 text-white text-xs font-bold">✨ Xem Gợi ý</button>
+              <button data-nav="explore" type="button" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-bold">🏠 Khám phá</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = state.itinerary.map((it, idx) => `
+        <div class="bg-white rounded-3xl border border-line p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-0.5 rounded-lg bg-terra-50 text-terra-600">Chặng ${idx + 1}</span>
+                <span class="text-stone-500 truncate">${escapeHTML(it.area)}</span>
+              </div>
+              <div class="font-display font-bold text-sm text-ink mt-0.5">${escapeHTML(it.name)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-move-stop="${idx}" data-move-dir="-1" type="button" class="w-7 h-7 rounded-lg bg-[#FAF9F6] border border-line text-xs font-bold">↑</button>
+              <button data-move-stop="${idx}" data-move-dir="1" type="button" class="w-7 h-7 rounded-lg bg-[#FAF9F6] border border-line text-xs font-bold">↓</button>
+              <button data-remove-stop="${escapeHTML(it.uid)}" type="button" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-[#FAF9F6] rounded-xl border border-line px-2.5 py-1.5 flex items-center justify-between gap-1">
+              <span class="text-stone-500 font-semibold">🕒 Giờ</span>
+              <input data-stop-time="${escapeHTML(it.uid)}" type="time" value="${escapeHTML(it.time)}" class="bg-transparent font-bold text-ink outline-none" />
+            </div>
+            <div class="bg-[#FAF9F6] rounded-xl border border-line px-2.5 py-1.5 flex items-center justify-between gap-1">
+              <span class="text-stone-500 font-semibold">💸 đ/ng</span>
+              <input data-stop-cost="${escapeHTML(it.uid)}" type="number" min="0" step="10000" value="${Number(it.cost) || 0}" class="w-20 text-right bg-transparent font-bold text-ink outline-none" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <a href="${gMapsUrl(it)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-terra-600">🗺️ Mở điểm này trên Google Maps →</a>
+          </div>
+        </div>
+      `).join('');
+
+      const actionsHtml = `
+        <div class="space-y-2 pt-1">
+          <button id="btnOpenMapsRoute" type="button" class="w-full py-3 rounded-2xl bg-terra-500 text-white text-sm font-bold shadow-sm active:scale-98 transition">
+            🗺️ Dẫn đường đa điểm trên Google Maps
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnCopyItinerary" type="button" class="py-2.5 rounded-2xl bg-white border border-line text-xs font-bold text-ink active:scale-95 transition">📋 Copy gửi Zalo</button>
+            <button id="btnOpenSavePlan" type="button" class="py-2.5 rounded-2xl bg-ink text-white text-xs font-bold active:scale-95 transition">☁️ Lưu bộ lịch</button>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = summaryCard + `<div class="space-y-2.5">${itemsHtml}</div>` + actionsHtml;
     }
 
     function renderMeScreen() {
       const box = document.getElementById('meSavedPlansBox');
-      box.innerHTML = `
+      if (!box) return;
+      const syncInput = document.getElementById('syncCodeInput');
+      if (syncInput && !syncInput.value && currentRoomCode) syncInput.value = currentRoomCode;
+
+      const statsLine = `
         <div class="flex items-center justify-between">
-          <h3 class="font-display font-extrabold text-sm text-ink">💾 Bộ lịch đã lưu (${state.savedPlans.length})</h3>
-          <span class="text-xs font-bold text-terra-600">❤️ ${state.favorites.length} quán yêu thích</span>
+          <h3 class="font-display font-extrabold text-sm text-ink">📂 Bộ lịch đã lưu (${state.savedPlans.length})</h3>
+          <span class="text-[11px] font-semibold text-stone-500">❤️ ${state.favorites.length} tim · 📍 ${state.customPlaces.length} quán ruột</span>
         </div>
-        ${state.savedPlans.length === 0 ? `
-          <p class="text-xs text-stone-500">Chưa có bộ lịch nào được lưu. Lập lịch xong bấm "Lưu bộ lịch" để dùng lại nhiều lần nhé.</p>
-        ` : state.savedPlans.map(sp => `
-          <div class="bg-[#FAF9F6] rounded-2xl border border-line px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-            <button data-load-plan="${escapeHTML(sp.id)}" type="button" class="text-left min-w-0 flex-1">
-              <div class="font-bold text-ink truncate">${escapeHTML(sp.name)}</div>
-              <div class="text-[11px] text-stone-500">${sp.items.length} điểm · ${sp.people} người</div>
-            </button>
-            <button data-delete-plan="${escapeHTML(sp.id)}" type="button" class="w-7 h-7 rounded-xl bg-white border border-line text-stone-500 font-bold">✕</button>
-          </div>
-        `).join('')}
       `;
+
+      if (!state.savedPlans.length) {
+        box.innerHTML = statsLine + `<p class="text-xs text-stone-500">Chưa có bộ lịch nào được lưu. Bạn có thể lập lịch rồi bấm <strong>☁️ Lưu bộ lịch</strong> để dùng lại sau.</p>`;
+        return;
+      }
+
+      box.innerHTML = statsLine + `<div class="space-y-2">${state.savedPlans.map(sp => {
+        const sum = (sp.items || []).reduce((a, b) => a + (Number(b.cost) || 0), 0);
+        return `
+          <div class="p-3 rounded-2xl bg-[#FAF9F6] border border-line flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-ink truncate">${escapeHTML(sp.name)}</div>
+              <div class="text-[11px] text-stone-500">${(sp.items || []).length} điểm · ${sp.people || 2} người · ~${fmtVND(sum)}/ng</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-load-plan="${escapeHTML(sp.id)}" type="button" class="px-2.5 py-1.5 rounded-xl bg-ink text-white text-[11px] font-bold">Mở</button>
+              <button data-delete-plan="${escapeHTML(sp.id)}" type="button" class="px-2 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-[11px] font-bold">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
     }
 
     function renderFilterSheet() {
@@ -2189,9 +2674,9 @@
         </div>
 
         <div class="p-5 overflow-y-auto space-y-4 text-sm">
-          <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#FAF9F6] border border-line text-xs">
-            <span>${isTravel ? `🚗 <strong>${item.distanceKm}km (${escapeHTML(item.driveTime)})</strong>` : `🕒 <strong>${item.is24h ? 'Mở 24/7' : `${escapeHTML(item.open)} – ${escapeHTML(item.close)}`}</strong>`}</span>
-            <span class="font-bold text-terra-600">${escapeHTML(item.priceText)}</span>
+          <div class="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-[#FAF9F6] border border-line text-xs">
+            <span class="leading-snug">${isTravel ? `🚗 <strong>${item.distanceKm}km (${escapeHTML(item.driveTime)})</strong>` : `🕒 <strong>${item.is24h ? 'Mở 24/7' : escapeHTML(item.hoursText || `${item.open} – ${item.close}`)}</strong>`}</span>
+            <span class="font-bold text-terra-600 shrink-0">${escapeHTML(item.priceText)}</span>
           </div>
 
           ${isTravel && item.seasonalNote ? `
@@ -2235,9 +2720,9 @@
           ` : ''}
 
           <div class="grid grid-cols-3 gap-2 text-xs">
-            <a href="${gMapsUrl(item.name, addrText)}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl bg-[#FAF9F6] border border-line text-center font-bold text-ink">🗺️ Maps</a>
-            <a href="${ttUrl(item.name)}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl bg-[#FAF9F6] border border-line text-center font-bold text-ink">🎬 TikTok</a>
-            <a href="${fbUrl(item.name)}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl bg-[#FAF9F6] border border-line text-center font-bold text-blue-700">📘 FB</a>
+            <a href="${gMapsUrl(item)}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl bg-[#FAF9F6] border border-line text-center font-bold text-ink">🗺️ Mở Maps</a>
+            <a href="${ttUrl(item)}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl bg-[#FAF9F6] border border-line text-center font-bold text-ink">🎬 Mở TikTok</a>
+            <a href="${fbUrl(item)}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl bg-[#FAF9F6] border border-line text-center font-bold text-blue-700">📘 Pages FB</a>
           </div>
         </div>
 
@@ -2292,6 +2777,8 @@
           uid: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
           sourceId: src.id,
           name: src.name,
+          placeId: src.placeId || '',
+          mapsQuery: src.mapsQuery || `${src.name}, ${address}`,
           area, address, time,
           cost: Number(src.avgCost) || 0
         });
@@ -2304,11 +2791,23 @@
       renderPlanScreen();
     }
 
+    // Chuẩn Google Maps Directions API để mở thẳng App Google Maps trên iPhone/Android
     function buildGoogleMapsRouteUrl() {
       if (!state.itinerary.length) return '';
-      if (state.itinerary.length === 1) return gMapsUrl(state.itinerary[0].name, state.itinerary[0].address);
-      const waypoints = state.itinerary.map(i => encodeURIComponent(`${i.name}, ${i.address}`)).join('/');
-      return safeExternalUrl(`https://www.google.com/maps/dir/${waypoints}`);
+      if (state.itinerary.length === 1) return gMapsUrl(state.itinerary[0]);
+      const destItem = state.itinerary[state.itinerary.length - 1];
+      const wpItems = state.itinerary.slice(0, -1);
+      const destQuery = destItem.mapsQuery || `${destItem.name}, ${destItem.address}`;
+      let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destQuery)}`;
+      if (destItem.placeId) url += `&destination_place_id=${encodeURIComponent(destItem.placeId)}`;
+      if (wpItems.length) {
+        const wpQueries = wpItems.map(i => i.mapsQuery || `${i.name}, ${i.address}`).join('|');
+        url += `&waypoints=${encodeURIComponent(wpQueries)}`;
+        if (wpItems.every(i => Boolean(i.placeId))) {
+          url += `&waypoint_place_ids=${encodeURIComponent(wpItems.map(i => i.placeId).join('|'))}`;
+        }
+      }
+      return safeExternalUrl(url);
     }
 
     function copyToClipboard(text, msg) {
@@ -2591,6 +3090,12 @@
         if (catBtn) {
           state.exploreCat = catBtn.dataset.exploreCat;
           state.exploreSub = 'all';
+          if (state.search) {
+            state.search = '';
+            const si = document.getElementById('searchInput');
+            if (si) si.value = '';
+            document.getElementById('btnClearSearch')?.classList.add('hidden');
+          }
           renderExploreScreen();
           return;
         }
@@ -2636,7 +3141,9 @@
           state.budgetLimit = Number(document.getElementById('recBudget')?.value) || 600000;
           state.itinerary = currentSmartCombo.map((p, idx) => ({
             uid: `it_${Date.now()}_${idx}`,
-            sourceId: p.id, name: p.name, area: p.ward, address: p.address,
+            sourceId: p.id, name: p.name, placeId: p.placeId || '',
+            mapsQuery: p.mapsQuery || `${p.name}, ${p.address}`,
+            area: p.ward, address: p.address,
             time: `${String((dt.h + idx * 2) % 24).padStart(2, '0')}:00`,
             cost: Number(p.avgCost) || 0
           }));
