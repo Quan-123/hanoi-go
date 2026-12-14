@@ -1,0 +1,7 @@
+{
+  "name": "vnquest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VNQuest – Địa điểm thật · Hẹn nhóm · Chia tiền",
+  "engines": { "node": ">=18" }
+}
