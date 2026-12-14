@@ -2477,31 +2477,31 @@ var qrcode = function() {
 const SRC_MICH='https://guide.michelin.com/sg/en/article/dining-out/michelin-street-food-in-hanoi';
 const SRC_MICH25='https://e.vnexpress.net/photo/food-recipes/michelin-guide-names-5-new-hanoi-bib-gourmand-eateries-4896461.html';
 const PLACES=[
- {id:'p1',name:'Phở Gà Nguyệt',addr:'5B Phủ Doãn, Hà Nội',area:'hk',cat:'noodle',dish:'Phở gà',award:'Michelin Bib Gourmand',src:'https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/pho-ga-nguyet'},
- {id:'p2',name:'Phở Khôi Hói',addr:'50 Hàng Vải, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
- {id:'p3',name:'Phở Bò Lâm',addr:'48 Hàng Vải, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
- {id:'p4',name:'Phở Gia Truyền Bát Đàn',addr:'49 Bát Đàn, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
- {id:'p5',name:'Phở Bò Ấu Triệu',addr:'34 Ấu Triệu, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
- {id:'p6',name:'Tuyết Bún Chả 34',addr:'34 Hàng Than, Hà Nội',area:'bd',cat:'noodle',dish:'Bún chả',award:'Michelin Bib Gourmand',src:SRC_MICH},
- {id:'p7',name:'Bún Chả Đắc Kim',addr:'1 Hàng Mành, Hà Nội',area:'hk',cat:'noodle',dish:'Bún chả',award:'Michelin Selected',src:SRC_MICH},
- {id:'p8',name:'Bún Chả Hương Liên',addr:'24 Lê Văn Hưu, Hà Nội',area:'hbt',cat:'noodle',dish:'Bún chả',award:'Michelin Selected',src:SRC_MICH},
- {id:'p9',name:'Bánh Cuốn Bà Xuân',addr:'16 Hòe Nhai, Hà Nội',area:'bd',cat:'hanoi',dish:'Bánh cuốn',award:'Michelin Selected',src:SRC_MICH},
- {id:'p10',name:'Bánh Cuốn Bà Hoành',addr:'66 Tô Hiến Thành, Hà Nội',area:'hbt',cat:'hanoi',dish:'Bánh cuốn, bún chả',award:'Michelin Selected',src:SRC_MICH},
- {id:'p11',name:'Mậu Dịch Số 37',addr:'136 Trần Vũ, Hà Nội',area:'bd',cat:'hanoi',dish:'Món Hà Nội truyền thống',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
- {id:'p12',name:'Hà Thành Mansion',addr:'14 Ngô Văn Sở, Hà Nội',area:'hk',cat:'hanoi',dish:'Món Việt',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
- {id:'p13',name:'Miến Lươn Chân Cầm',addr:'1 Chân Cầm, Hà Nội',area:'hk',cat:'noodle',dish:'Miến lươn',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
- {id:'p14',name:'Ưu Đàm Chay',addr:'55 Nguyễn Du, Hà Nội',area:'hk',cat:'veg',dish:'Món chay',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
- {id:'p15',name:'Cà Phê Giảng',addr:'39 Nguyễn Hữu Huân, Hà Nội',area:'hk',cat:'cafe',dish:'Cà phê trứng, từ năm 1946',award:'Quán lâu đời',src:'https://vietnamnews.vn/life-style/717886/wake-up-and-smell-the-egg-coffee.html'},
- {id:'p16',name:'Bánh Mì 25',addr:'25 Hàng Cá, Hà Nội',area:'hk',cat:'hanoi',dish:'Bánh mì',award:'Được giới thiệu trên báo',src:'https://baolamdong.vn/banh-mi-ha-noi-cam-nang-cac-hang-ngon-nuc-tieng-thu-do-399543.html'},
- {id:'t1',name:'Phố Phan Đình Phùng',addr:'Phan Đình Phùng, Hà Nội',area:'bd',cat:'trip',dish:'Dạo phố, chụp ảnh mùa thu',seasons:['autumn']},
- {id:'t2',name:'Hồ Tây',addr:'Hồ Tây, Hà Nội',area:'th',cat:'trip',dish:'Dạo hồ chiều tối',seasons:['summer','autumn']},
- {id:'t3',name:'Vườn Quốc gia Ba Vì',addr:'Vườn Quốc gia Ba Vì, Hà Nội',area:'mb',cat:'trip',dish:'Đi trong ngày, nghỉ dưỡng',seasons:['winter','autumn']},
- {id:'t4',name:'Suối khoáng nóng Thanh Thủy',addr:'Thanh Thủy, Phú Thọ',area:'mb',cat:'trip',dish:'Tắm khoáng nóng mùa lạnh',seasons:['winter']},
- {id:'t5',name:'Chùa Hương',addr:'Chùa Hương, Hà Nội',area:'mb',cat:'trip',dish:'Du xuân, lễ hội đầu năm',seasons:['spring']},
- {id:'t6',name:'Mộc Châu',addr:'Mộc Châu, Sơn La',area:'mb',cat:'trip',dish:'Mùa hoa mận',seasons:['spring']},
- {id:'t7',name:'Tràng An',addr:'Tràng An, Ninh Bình',area:'mb',cat:'trip',dish:'Du thuyền, hang động',seasons:['spring','summer']},
- {id:'t8',name:'Tam Đảo',addr:'Tam Đảo, Phú Thọ',area:'mb',cat:'trip',dish:'Nghỉ mát mùa hè',seasons:['summer']},
- {id:'t9',name:'Mù Cang Chải',addr:'Mù Cang Chải, Lào Cai',area:'mb',cat:'trip',dish:'Mùa lúa chín',seasons:['autumn']}
+ {id:'p1',wiki:'Pho',name:'Phở Gà Nguyệt',addr:'5B Phủ Doãn, Hà Nội',area:'hk',cat:'noodle',dish:'Phở gà',award:'Michelin Bib Gourmand',src:'https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/pho-ga-nguyet'},
+ {id:'p2',wiki:'Pho',name:'Phở Khôi Hói',addr:'50 Hàng Vải, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
+ {id:'p3',wiki:'Pho',name:'Phở Bò Lâm',addr:'48 Hàng Vải, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
+ {id:'p4',wiki:'Pho',name:'Phở Gia Truyền Bát Đàn',addr:'49 Bát Đàn, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
+ {id:'p5',wiki:'Pho',name:'Phở Bò Ấu Triệu',addr:'34 Ấu Triệu, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
+ {id:'p6',wiki:'Bún chả',name:'Tuyết Bún Chả 34',addr:'34 Hàng Than, Hà Nội',area:'bd',cat:'noodle',dish:'Bún chả',award:'Michelin Bib Gourmand',src:SRC_MICH},
+ {id:'p7',wiki:'Bún chả',name:'Bún Chả Đắc Kim',addr:'1 Hàng Mành, Hà Nội',area:'hk',cat:'noodle',dish:'Bún chả',award:'Michelin Selected',src:SRC_MICH},
+ {id:'p8',wiki:'Bún chả',name:'Bún Chả Hương Liên',addr:'24 Lê Văn Hưu, Hà Nội',area:'hbt',cat:'noodle',dish:'Bún chả',award:'Michelin Selected',src:SRC_MICH},
+ {id:'p9',wiki:'Bánh cuốn',name:'Bánh Cuốn Bà Xuân',addr:'16 Hòe Nhai, Hà Nội',area:'bd',cat:'hanoi',dish:'Bánh cuốn',award:'Michelin Selected',src:SRC_MICH},
+ {id:'p10',wiki:'Bánh cuốn',name:'Bánh Cuốn Bà Hoành',addr:'66 Tô Hiến Thành, Hà Nội',area:'hbt',cat:'hanoi',dish:'Bánh cuốn, bún chả',award:'Michelin Selected',src:SRC_MICH},
+ {id:'p11',wiki:'Vietnamese cuisine',name:'Mậu Dịch Số 37',addr:'136 Trần Vũ, Hà Nội',area:'bd',cat:'hanoi',dish:'Món Hà Nội truyền thống',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
+ {id:'p12',wiki:'Vietnamese cuisine',name:'Hà Thành Mansion',addr:'14 Ngô Văn Sở, Hà Nội',area:'hk',cat:'hanoi',dish:'Món Việt',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
+ {id:'p13',wiki:'Cellophane noodles',name:'Miến Lươn Chân Cầm',addr:'1 Chân Cầm, Hà Nội',area:'hk',cat:'noodle',dish:'Miến lươn',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
+ {id:'p14',wiki:'Buddhist cuisine',name:'Ưu Đàm Chay',addr:'55 Nguyễn Du, Hà Nội',area:'hk',cat:'veg',dish:'Món chay',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
+ {id:'p15',wiki:'Egg coffee',name:'Cà Phê Giảng',addr:'39 Nguyễn Hữu Huân, Hà Nội',area:'hk',cat:'cafe',dish:'Cà phê trứng, từ năm 1946',award:'Quán lâu đời',src:'https://vietnamnews.vn/life-style/717886/wake-up-and-smell-the-egg-coffee.html'},
+ {id:'p16',wiki:'Bánh mì',name:'Bánh Mì 25',addr:'25 Hàng Cá, Hà Nội',area:'hk',cat:'hanoi',dish:'Bánh mì',award:'Được giới thiệu trên báo',src:'https://baolamdong.vn/banh-mi-ha-noi-cam-nang-cac-hang-ngon-nuc-tieng-thu-do-399543.html'},
+ {id:'t1',wiki:'Hanoi',name:'Phố Phan Đình Phùng',addr:'Phan Đình Phùng, Hà Nội',area:'bd',cat:'trip',dish:'Dạo phố, chụp ảnh mùa thu',seasons:['autumn']},
+ {id:'t2',wiki:'West Lake (Hanoi)',name:'Hồ Tây',addr:'Hồ Tây, Hà Nội',area:'th',cat:'trip',dish:'Dạo hồ chiều tối',seasons:['summer','autumn']},
+ {id:'t3',wiki:'Ba Vì National Park',name:'Vườn Quốc gia Ba Vì',addr:'Vườn Quốc gia Ba Vì, Hà Nội',area:'mb',cat:'trip',dish:'Đi trong ngày, nghỉ dưỡng',seasons:['winter','autumn']},
+ {id:'t4',wiki:'Thanh Thủy district',name:'Suối khoáng nóng Thanh Thủy',addr:'Thanh Thủy, Phú Thọ',area:'mb',cat:'trip',dish:'Tắm khoáng nóng mùa lạnh',seasons:['winter']},
+ {id:'t5',wiki:'Perfume Pagoda',name:'Chùa Hương',addr:'Chùa Hương, Hà Nội',area:'mb',cat:'trip',dish:'Du xuân, lễ hội đầu năm',seasons:['spring']},
+ {id:'t6',wiki:'Mộc Châu district',name:'Mộc Châu',addr:'Mộc Châu, Sơn La',area:'mb',cat:'trip',dish:'Mùa hoa mận',seasons:['spring']},
+ {id:'t7',wiki:'Tràng An Scenic Landscape Complex',name:'Tràng An',addr:'Tràng An, Ninh Bình',area:'mb',cat:'trip',dish:'Du thuyền, hang động',seasons:['spring','summer']},
+ {id:'t8',wiki:'Tam Đảo',name:'Tam Đảo',addr:'Tam Đảo, Phú Thọ',area:'mb',cat:'trip',dish:'Nghỉ mát mùa hè',seasons:['summer']},
+ {id:'t9',wiki:'Mù Cang Chải district',name:'Mù Cang Chải',addr:'Mù Cang Chải, Lào Cai',area:'mb',cat:'trip',dish:'Mùa lúa chín',seasons:['autumn']}
 ];
 const CATS={noodle:'Phở, bún, miến',hanoi:'Món Hà Nội',cafe:'Cà phê',veg:'Món chay',trip:'Đi chơi, đi xa'};
 const AREAS={hk:'Hoàn Kiếm',bd:'Ba Đình',hbt:'Hai Bà Trưng',th:'Tây Hồ',dd:'Đống Đa',cg:'Cầu Giấy',tx:'Thanh Xuân',hd:'Hà Đông',lb:'Long Biên',mb:'Ngoại thành & Miền Bắc'};
@@ -2569,7 +2569,7 @@ const closeSheet=()=>{$('#sheet').hidden=true};
 
 /* ================= KHÁM PHÁ ================= */
 const TL={self:'Tự chi trả',invited:'Được mời',sponsored:'Có tài trợ'};
-const big=(c,label,pid)=>{const a=ART[c]||ART.custom;return `<div class="pic" style="background:${a[0]}"${pid?` data-pid="${esc(pid)}"`:''}><svg viewBox="0 0 48 48">${a[2].replaceAll('CLR',a[1])}</svg>${label?`<span class="tag">${esc(label)}</span>`:''}</div>`};
+const big=(c,label,pid)=>{const a=ART[c]||ART.custom;const pl=pid&&findPlace(pid);const w=pl&&pl.wiki&&WIMG[pl.wiki];return `<div class="pic" style="background:${a[0]}"${pid?` data-pid="${esc(pid)}"`:''}>${w?`<img src="${esc(w.src)}" alt="" loading="lazy" onerror="this.remove()"><span class="by">${pl.cat==='trip'?'Ảnh':'Ảnh minh họa món'}: Wikipedia</span>`:''}<svg viewBox="0 0 48 48">${a[2].replaceAll('CLR',a[1])}</svg>${label?`<span class="tag">${esc(label)}</span>`:''}</div>`};
 const pcat=p=>p.cat==='custom'?'custom':p.cat;
 const inList=id=>S.lists.some(l=>l.ids.includes(id));
 const clipSrc=u=>/tiktok/i.test(u)?'TikTok':/instagram|instagr\.am/i.test(u)?'Instagram':/facebook|fb\.watch|fb\.com/i.test(u)?'Facebook':/youtu/i.test(u)?'YouTube':'Liên kết';
@@ -2617,7 +2617,7 @@ function placeSheet(id){const p=findPlace(id);if(!p)return;const notes=S.notes[i
  <div style="margin:12px 0 4px" class="mute">${esc(p.addr)}</div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:''}
  ${p.landmark?`<div class="kv"><span>Mốc tìm đường</span><span>${esc(p.landmark)}</span></div>`:''}
  ${p.tags&&p.tags.length?`<div class="kv"><span>Tiện ích bạn ghi nhận</span><span>${esc(p.tags.map(t=>(NEEDS.find(n=>n[0]===t)||[0,t])[1]).join(', '))}</span></div>`:''}
- <div class="stack" style="margin:12px 0"><a class="btn pri block" href="${gPlace(p)}" target="_blank" rel="noopener">Xem ảnh, giờ mở cửa và đánh giá trên Google Maps</a><div class="row"><a class="btn grow" href="${gDir(p)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn grow" data-act="newmeet" data-id="${esc(p.id)}">Hẹn nhóm tại đây</button></div><div class="row"><button class="btn grow" data-act="save" data-id="${esc(p.id)}">${inList(p.id)?'Đã lưu':'Lưu vào bộ sưu tập'}</button><button class="btn grow" data-act="clip" data-id="${esc(p.id)}">Ghim clip</button></div>${p.src?`<a class="btn ghost block" href="${p.src}" target="_blank" rel="noopener">Xem nguồn giới thiệu</a>`:''}</div>
+ <div class="stack" style="margin:12px 0"><a class="btn pri block" href="${gPlace(p)}" target="_blank" rel="noopener">Xem ảnh, giờ mở cửa và đánh giá trên Google Maps</a><div class="row"><a class="btn grow" href="${gDir(p)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn grow" data-act="newmeet" data-id="${esc(p.id)}">Hẹn nhóm tại đây</button></div><div class="row"><button class="btn grow" data-act="save" data-id="${esc(p.id)}">${inList(p.id)?'Đã lưu':'Lưu vào bộ sưu tập'}</button><button class="btn grow" data-act="clip" data-id="${esc(p.id)}">Ghim clip</button></div>${p.src?`<a class="btn ghost block" href="${p.src}" target="_blank" rel="noopener">Xem nguồn giới thiệu</a>`:''}${p.wiki&&WIMG[p.wiki]?`<a class="btn ghost block" href="https://en.wikipedia.org/wiki/File:${encodeURIComponent(WIMG[p.wiki].file)}" target="_blank" rel="noopener">Tác giả và giấy phép ảnh (Wikipedia)</a>`:''}</div>
  ${clips.length?`<h3>Clip đã ghim</h3>${clips.map(c=>`<div class="item"><div class="ico">${IC.play}</div><div class="grow"><b style="font-size:15px">${esc(c.note||'Clip '+clipSrc(c.url))}</b><div class="mute">${clipSrc(c.url)}</div></div><a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">Mở</a></div>`).join('')}<hr>`:''}
  <h3>Nhận xét của bạn</h3>
  ${notes.map((n,i)=>`<div class="card" style="padding:12px"><div class="row between"><span class="badge ${n.type==='self'?'pos':'acc'}">${TL[n.type]}</span><span class="mute">${fmtDate(n.date)}${n.bill?' · '+vnd(n.bill)+'/người':''}</span></div><p style="margin:8px 0 0;font-size:15px">${esc(n.text)}</p>${n.good?`<p style="margin:6px 0 0;font-size:14.5px"><b class="pos">Điểm cộng:</b> ${esc(n.good)}</p>`:''}${n.bad?`<p style="margin:4px 0 0;font-size:14.5px"><b class="neg">Cần lưu ý:</b> ${esc(n.bad)}</p>`:''}<button class="btn ghost sm danger" data-act="delnote" data-id="${esc(id)}" data-i="${i}" style="padding:0;margin-top:4px">Xóa nhận xét</button></div>`).join('')}
@@ -2749,13 +2749,23 @@ function profileSheet(){openSheet('Thông tin tài khoản',`
  <p class="mute">Thông tin chỉ lưu trên thiết bị này và chỉ dùng để tạo mã VietQR.</p>`,
  `<button class="btn" data-act="close">Hủy</button><button class="btn pri grow" data-act="saveProfile">Lưu</button>`)}
 
+
+/* ================= ẢNH TỰ DO TỪ WIKIPEDIA (không cần khóa API) ================= */
+const WKEY='vnquest_wimg_v1';let WIMG={};
+try{const c=JSON.parse(localStorage.getItem(WKEY)||'{}');if(c.t>Date.now()-7*864e5)WIMG=c.m||{}}catch(e){}
+async function loadWiki(){const need=[...new Set(PLACES.map(p=>p.wiki).filter(t=>t&&!(t in WIMG)))];if(!need.length)return;
+ try{const u='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=800&titles='+encodeURIComponent(need.join('|'));
+  const r=await fetch(u);if(!r.ok)return;const q=(await r.json()).query||{};
+  need.forEach(t=>{let x=t;const n=(q.normalized||[]).find(v=>v.from===x);if(n)x=n.to;const d=(q.redirects||[]).find(v=>v.from===x);if(d)x=d.to;const pg=(q.pages||[]).find(v=>v.title===x);WIMG[t]=pg&&pg.thumbnail&&/^https:\/\//.test(pg.thumbnail.source)?{src:pg.thumbnail.source,file:pg.pageimage||''}:null});
+  try{localStorage.setItem(WKEY,JSON.stringify({t:Date.now(),m:WIMG}))}catch(e){}render()}catch(e){}}
+
 /* ================= KẾT NỐI GOOGLE PLACES (khi chạy trên máy chủ có /api) ================= */
 let API=false;const PH={};let io=null;
 async function apiCheck(){try{const r=await fetch('/api/places?ping=1',{cache:'no-store'});if(r.ok){const d=await r.json();API=!!(d&&d.ok)}}catch(e){}if(API)render()}
 async function apiSearch(q,extra){const r=await fetch('/api/places?q='+encodeURIComponent(q)+(extra||''));const d=await r.json();if(!r.ok)throw new Error(d.error||'Lỗi tìm kiếm');return d.places||[]}
 const photoUrl=n=>'/api/photo?name='+encodeURIComponent(n);
 const stars=(r,c)=>r?`★ ${r.toFixed(1).replace('.',',')}${c?' · '+Number(c).toLocaleString('vi-VN')+' đánh giá':''}`:'';
-function applyPH(el){const d=PH[el.dataset.pid];if(!d||!d.photo||el.dataset.done)return;el.dataset.done=1;el.insertAdjacentHTML('afterbegin',`<img src="${photoUrl(d.photo)}" alt="" loading="lazy" onerror="this.remove()">`);if(d.rating)el.insertAdjacentHTML('beforeend',`<span class="rate">${stars(d.rating,d.count)}</span>`);el.insertAdjacentHTML('beforeend',`<span class="by">${d.photoBy?'Ảnh: '+esc(d.photoBy)+' · ':''}Google Maps</span>`)}
+function applyPH(el){const d=PH[el.dataset.pid];if(!d||!d.photo||el.dataset.done)return;el.dataset.done=1;el.querySelectorAll('img,.by').forEach(n=>n.remove());el.insertAdjacentHTML('afterbegin',`<img src="${photoUrl(d.photo)}" alt="" loading="lazy" onerror="this.remove()">`);if(d.rating)el.insertAdjacentHTML('beforeend',`<span class="rate">${stars(d.rating,d.count)}</span>`);el.insertAdjacentHTML('beforeend',`<span class="by">${d.photoBy?'Ảnh: '+esc(d.photoBy)+' · ':''}Google Maps</span>`)}
 async function loadPH(pid){if(PH[pid])return;PH[pid]={loading:1};const p=findPlace(pid);try{const l=await apiSearch(p.name+', '+p.addr,'&limit=1');const x=l[0];PH[pid]=x?{photo:x.photo,photoBy:x.photoBy,rating:x.rating,count:x.ratingCount}:{none:1}}catch(e){PH[pid]={none:1}}document.querySelectorAll(`.pic[data-pid="${CSS.escape(pid)}"]`).forEach(applyPH)}
 function hydrate(){if(!API)return;if(!io&&'IntersectionObserver' in window)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);loadPH(e.target.dataset.pid)}}),{rootMargin:'200px'});document.querySelectorAll('.pic[data-pid]').forEach(el=>{const d=PH[el.dataset.pid];if(d&&!d.loading)applyPH(el);else if(io)io.observe(el);else loadPH(el.dataset.pid)})}
 function getPos(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok(p.coords),()=>ok(null),{timeout:6000,maximumAge:300000})})}
@@ -2866,7 +2876,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||d.v!==1)throw 0;S=Object.assign(blank(),d);save();render();toast('Đã khôi phục dữ liệu')}catch(err){toast('Tệp sao lưu không hợp lệ')}};r.readAsText(t.files[0])}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.id==='q'&&API){e.preventDefault();runSearch()}});
-render();if(!S.welcomed)welcome();apiCheck();
+render();if(!S.welcomed)welcome();apiCheck();loadWiki();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
