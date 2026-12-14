@@ -48,7 +48,8 @@ nav.tabs .plus{color:#fff;background:none}nav.tabs .plus span.p{width:48px;heigh
 <div id="app">
 <header class="top">
   <div class="logo" aria-hidden="true">VQ</div>
-  <div class="brand"><b>VNQuest</b><span>Địa điểm thật · Hẹn nhóm · Chia tiền</span></div>
+  <div class="brand grow"><b>VNQuest</b><span>Ăn gì · Đi đâu · Hẹn ai</span></div>
+  <button class="hav" id="hav" data-act="tab" data-v="me" aria-label="Tài khoản">T</button>
 </header>
 <main id="main"><p style="color:var(--mute)">Đang tải ứng dụng…</p></main>
 <nav class="tabs" id="tabs" aria-label="Điều hướng chính"></nav>
@@ -154,6 +155,17 @@ nav.tabs .plus span.p{transition:transform .2s}nav.tabs .plus:active span.p{tran
 .refs{margin:14px 0 4px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.refs h3{margin-bottom:8px}
 .ref{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}.ref:nth-of-type(1){border-top:0}
 .ref .rt{color:var(--mute);font-size:13.5px}.ref a{color:var(--acc);font-weight:600;text-decoration:none}.soc{display:flex;gap:14px;flex-wrap:wrap}
+.hav{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--soft);font-weight:700;font-size:13px;flex:none}.hav[aria-current=true]{border-color:var(--acc);color:var(--acc)}
+.sect{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 2px 10px}.sect b{font-size:18px}.sect .mute{font-size:13px}
+.more{display:flex;justify-content:center;align-items:center;gap:10px;min-height:60px;margin-bottom:10px}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.mention{display:block;width:calc(100% - 28px);margin:10px 14px 0;text-align:left;border:0;border-radius:12px;background:var(--acc-soft);color:var(--ink);padding:9px 12px;font-size:14px}.mention b{color:var(--acc)}
+.composer{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:14px;text-align:left;min-height:60px}.composer svg{width:20px;height:20px;color:var(--mute)}
+.thrlist{padding:0 16px}.thr{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.thr:last-child{border-bottom:0}.thr.rise{opacity:1;transform:none}
+.ttext{margin:4px 0 8px;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tagchip{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:8px 10px;margin-bottom:6px}.tagchip svg{width:18px;height:18px;color:var(--acc);flex:none}.tagchip small{display:block;color:var(--mute);font-size:12.5px}.tagchip b{font-size:14.5px}
+.tacts{display:flex;gap:18px;margin-top:4px}.tacts button{border:0;background:none;display:flex;align-items:center;gap:5px;color:var(--mute);font-size:13.5px;font-weight:600;min-height:36px;padding:0}.tacts svg{width:19px;height:19px}.tacts [aria-pressed=true]{color:#E11D48}.tacts [aria-pressed=true] svg{animation:pop .35s ease}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--acc-soft);color:var(--acc);border-radius:99px;padding:5px 6px 5px 12px;font-size:14px;font-weight:600;margin:0 6px 6px 0}.chip button{border:0;background:rgb(0 0 0/.08);width:24px;height:24px;border-radius:50%;color:inherit}
 .filterbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .count{font-size:13px;font-weight:700;background:var(--acc);color:#fff;border-radius:99px;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px}
 .summary{font-size:13.5px;color:var(--mute);margin:-4px 0 12px}
@@ -2555,8 +2567,8 @@ const plain=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
 const curSeason=()=>{const m=new Date().getMonth()+1;return m===12||m<=2?'winter':m<=4?'spring':m<=8?'summer':'autumn'};
-const allPlaces=()=>[...S.custom,...PLACES];
-const findPlace=id=>allPlaces().find(p=>p.id===id);
+const allPlaces=()=>[...(typeof C!=='undefined'?C.places:[]),...S.custom,...PLACES];
+const findPlace=id=>allPlaces().find(p=>p.id===id)||(typeof GPL!=='undefined'&&GPL[id])||null;
 const gSearch=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const gDir=p=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.name+', '+p.addr);
 const socUrl=(k,p)=>{const q=p.name+(p.area==='mb'?'':' Hà Nội');return k==='tt'?'https://www.tiktok.com/search?q='+encodeURIComponent(q):k==='fb'?'https://www.facebook.com/search/top?q='+encodeURIComponent(q):'https://www.instagram.com/explore/tags/'+encodeURIComponent(plain(p.name).toLowerCase().replace(/[^a-z0-9]/g,''))+'/'};
@@ -2581,6 +2593,10 @@ const IC={
  leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8"/></svg>',
  star:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2.8l2.8 6 6.5.6-4.9 4.4 1.4 6.4L12 16.9 6.2 20.2l1.4-6.4L2.7 9.4l6.5-.6z"/></svg>',
  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+ social:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+ heartF:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+ reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
  pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 };
 const ART={
@@ -2601,16 +2617,16 @@ const closeSheet=()=>{$('#sheet').hidden=true};
 const TL={self:'Tự chi trả',invited:'Được mời',sponsored:'Có tài trợ'};
 const usp=u=>`https://images.unsplash.com/photo-${u}?auto=format&fit=crop&w=900&q=75`;
 const big=(c,label,pid)=>{const a=ART[c]||ART.custom;const pl=pid&&findPlace(pid);const w=pl&&pl.wiki&&WIMG[pl.wiki];let img='',by='';
- if(pl&&pl.ph){img=usp(pl.ph.u);by=(pl.cat==='trip'?'Ảnh: ':'Ảnh minh họa: ')+pl.ph.by+' / Unsplash'}else if(w){img=w.src;by=(pl.cat==='trip'?'Ảnh':'Ảnh minh họa món')+': Wikipedia'}
- return `<div class="pic${img?' ld':''}" style="background:${a[0]}"${pid?` data-pid="${esc(pid)}"`:''}><svg viewBox="0 0 48 48" class="ill">${a[2].replaceAll('CLR',a[1])}</svg>${img?`<img src="${esc(img)}" alt="" loading="lazy" onload="this.parentNode.classList.remove('ld');this.classList.add('on')" onerror="this.parentNode.classList.remove('ld');this.remove()"><span class="by">${esc(by)}</span>`:''}${label?`<span class="tag">${esc(label)}</span>`:''}</div>`};
-const pcat=p=>p.cat==='custom'?'custom':p.cat;
+ if(pl&&pl.photo){img=photoUrl(pl.photo);by=(pl.photoBy?'Ảnh: '+pl.photoBy+' · ':'')+'Google Maps'}else if(pl&&pl.ph){img=usp(pl.ph.u);by=(pl.cat==='trip'?'Ảnh: ':'Ảnh minh họa: ')+pl.ph.by+' / Unsplash'}else if(w){img=w.src;by=(pl.cat==='trip'?'Ảnh':'Ảnh minh họa món')+': Wikipedia'}
+ return `<div class="pic${img?' ld':''}" style="background:${a[0]}"${pid?` data-pid="${esc(pid)}"`:''}><svg viewBox="0 0 48 48" class="ill">${a[2].replaceAll('CLR',a[1])}</svg>${pl&&pl.rating?`<span class="rate">${stars(pl.rating,pl.count)}</span>`:''}${img?`<img src="${esc(img)}" alt="" loading="lazy" onload="this.parentNode.classList.remove('ld');this.classList.add('on')" onerror="this.parentNode.classList.remove('ld');this.remove()"><span class="by">${esc(by)}</span>`:''}${label?`<span class="tag">${esc(label)}</span>`:''}</div>`};
+const pcat=p=>ART[p.cat]?p.cat:GART[catGroup(p)]||'custom';
 const inList=id=>S.lists.some(l=>l.ids.includes(id));
 const clipSrc=u=>/tiktok/i.test(u)?'TikTok':/instagram|instagr\.am/i.test(u)?'Instagram':/facebook|fb\.watch|fb\.com/i.test(u)?'Facebook':/youtu/i.test(u)?'YouTube':'Liên kết';
 function postActs(p){const sv=inList(p.id);return `<div class="pacts"><button data-act="save" data-id="${esc(p.id)}" aria-pressed="${sv}" aria-label="Lưu">${sv?IC.saved:IC.save}<span>${sv?'Đã lưu':'Lưu'}</span></button><button data-act="newmeet" data-id="${esc(p.id)}">${IC.meet}<span>Hẹn nhóm</span></button><a href="${gDir(p)}" target="_blank" rel="noopener">${IC.pin}<span>Chỉ đường</span></a><button data-act="share" data-id="${esc(p.id)}">${IC.share}<span>Chia sẻ</span></button></div>`}
-function placeCard(p){if(isLow(p))return REPL[p.id]?replCard(REPL[p.id],p):'';const clips=S.clips.filter(c=>c.placeId===p.id).length;return `<article class="post"><header class="ph"><span class="av">${esc(ini(p.name))}</span><div class="grow"><b>${esc(p.name)}</b><div class="mute">${esc(p.addr)}</div></div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:p.cat==='custom'?'<span class="badge">Bạn đã thêm</span>':''}</header><button class="tap" data-act="place" data-id="${esc(p.id)}">${big(pcat(p),p.dish||CATS[p.ccat],p.id)}</button>${postActs(p)}<div class="pc">${p.src?`Được giới thiệu bởi <a href="${p.src}" target="_blank" rel="noopener">${p.award&&p.award.startsWith('Michelin')?'Michelin Guide':'nguồn báo chí'}</a>. `:''}${clips?`${clips} clip đã ghim. `:''}<button class="lnk" data-act="place" data-id="${esc(p.id)}">Xem chi tiết và nhận xét</button></div></article>`}
-function reviewCard(r){const p=findPlace(r.placeId);if(!p)return'';return `<article class="post"><header class="ph"><span class="av" style="background:var(--acc);color:#fff">${esc(ini(S.me.name||'Tôi'))}</span><div class="grow"><b>${esc(S.me.name||'Tôi')}</b><div class="mute">nhận xét <button class="lnk" data-act="place" data-id="${esc(p.id)}">${esc(p.name)}</button> · ${fmtDate(r.date)}</div></div><span class="badge ${r.type==='self'?'pos':'acc'}">${TL[r.type]}</span></header>${r.text?`<div class="pc" style="padding-top:12px;font-size:15.5px">${esc(r.text)}</div>`:''}${r.good||r.bad?`<div class="pros">${r.good?`<div><b class="pos">Điểm cộng</b><span>${esc(r.good)}</span></div>`:''}${r.bad?`<div><b class="neg">Cần lưu ý</b><span>${esc(r.bad)}</span></div>`:''}</div>`:''}${r.bill?`<div class="pc mute">Chi phí thực tế: ${vnd(r.bill)}/người</div>`:''}${r.clip?`<div class="pc"><a class="btn sm" href="${esc(r.clip)}" target="_blank" rel="noopener">Xem clip trên ${clipSrc(r.clip)}</a></div>`:''}${postActs(p)}</article>`}
-function feedItems(){const rv=Object.entries(S.notes).flatMap(([pid,arr])=>arr.map(n=>({...n,placeId:pid}))).filter(r=>{const p=findPlace(r.placeId);return p&&passF(p)}).sort((a,b)=>(b.ts||0)-(a.ts||0));return {rv,places:filteredPlaces()}}
-const passF=p=>{const f=UI.f;return (!f.cats.length||f.cats.includes(p.cat==='custom'?p.ccat:p.cat))&&(!f.areas.length||f.areas.includes(p.area))&&(!f.saved||inList(p.id))};
+function placeCard(p){if(isLow(p))return REPL[p.id]?replCard(REPL[p.id],p):'';const clips=S.clips.filter(c=>c.placeId===p.id).length;return `<article class="post"><header class="ph"><span class="av">${esc(ini(p.name))}</span><div class="grow"><b>${esc(p.name)}</b><div class="mute">${esc(p.addr)}</div></div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:p.cat==='custom'?`<span class="badge">${p.shared?'Cộng đồng thêm':'Bạn đã thêm'}</span>`:p.cat==='gplace'&&p.openNow!=null?`<span class="badge ${p.openNow?'pos':''}">${p.openNow?'Đang mở cửa':'Đang đóng cửa'}</span>`:''}</header><button class="tap" data-act="place" data-id="${esc(p.id)}">${big(pcat(p),p.dish||GROUPS[catGroup(p)],p.id)}</button>${(m=>m?`<button class="mention" data-act="thread" data-id="${esc(m.id)}"><b>Cộng đồng</b> · ${esc(m.text.slice(0,110))}${m.text.length>110?'…':''}</button>`:'')(mentions(p.id)[0])}${postActs(p)}<div class="pc">${p.src?`Được giới thiệu bởi <a href="${p.src}" target="_blank" rel="noopener">${p.award&&p.award.startsWith('Michelin')?'Michelin Guide':'nguồn báo chí'}</a>. `:''}${clips?`${clips} clip đã ghim. `:''}<button class="lnk" data-act="place" data-id="${esc(p.id)}">Xem chi tiết và nhận xét</button></div></article>`}
+function reviewCard(r){const p=findPlace(r.placeId);if(!p)return'';return `<article class="post"><header class="ph"><span class="av" style="background:var(--acc);color:#fff">${esc(ini(r.name||myName()))}</span><div class="grow"><b>${esc(r.name||myName())}</b><div class="mute">nhận xét <button class="lnk" data-act="place" data-id="${esc(p.id)}">${esc(p.name)}</button> · ${fmtDate(r.date)}</div></div><span class="badge ${r.type==='self'?'pos':'acc'}">${TL[r.type]}</span></header>${r.text?`<div class="pc" style="padding-top:12px;font-size:15.5px">${esc(r.text)}</div>`:''}${r.good||r.bad?`<div class="pros">${r.good?`<div><b class="pos">Điểm cộng</b><span>${esc(r.good)}</span></div>`:''}${r.bad?`<div><b class="neg">Cần lưu ý</b><span>${esc(r.bad)}</span></div>`:''}</div>`:''}${r.bill?`<div class="pc mute">Chi phí thực tế: ${vnd(r.bill)}/người</div>`:''}${r.clip?`<div class="pc"><a class="btn sm" href="${esc(r.clip)}" target="_blank" rel="noopener">Xem clip trên ${clipSrc(r.clip)}</a></div>`:''}${postActs(p)}</article>`}
+function feedItems(){const rv=(CLOUD()?C.reviews:Object.entries(S.notes).flatMap(([pid,arr])=>arr.map(n=>({...n,placeId:pid})))).filter(r=>{const p=findPlace(r.placeId);return p&&passF(p)}).sort((a,b)=>(b.ts||0)-(a.ts||0));return {rv,places:filteredPlaces()}}
+const passF=p=>{const f=UI.f;return (!f.cats.length||f.cats.includes(catGroup(p)))&&(!f.areas.length||p.cat==='gplace'||f.areas.includes(p.area))&&(!f.saved||inList(p.id))};
 function filteredPlaces(){return allPlaces().filter(passF)}
 function gQuery(){const kinds=UI.qKinds.map(k=>KINDS.find(x=>x[0]===k)[1].toLowerCase());const what=[UI.q.trim()||(kinds.length?'':'quán ăn'),kinds.join(' hoặc ')].filter(Boolean).join(' ');const need=UI.qNeeds.map(n=>NEEDS.find(x=>x[0]===n)[1]).join(', ');const where=UI.qArea==='near'?'gần đây':UI.qArea?AREAS[UI.qArea]+', Hà Nội':'Hà Nội';return [what,need,where].filter(Boolean).join(' ')}
 function renderExplore(){
@@ -2623,9 +2639,9 @@ function renderExplore(){
  const {rv,places}=feedItems();const ss=UI.season||curSeason();const sp=PLACES.filter(p=>(p.seasons||[]).includes(ss));
  const fsum=[...UI.f.cats.map(c=>CATS[c]),...UI.f.areas.map(a=>AREAS[a]),UI.f.saved?'Đã lưu':''].filter(Boolean).join(' · ');
  const season=`<article class="post"><header class="ph"><span class="av" style="background:${ART.trip[0]};color:${ART.trip[1]}">${IC.leaf}</span><div class="grow"><b>Gợi ý theo mùa</b><div class="mute">${esc(SEASONS[ss])}</div></div><select id="season" aria-label="Chọn mùa" style="min-height:38px;width:auto;font-size:14px">${Object.entries(SEASONS).map(([k,v])=>`<option value="${k}" ${k===ss?'selected':''}>${v.split(' (')[0]}</option>`).join('')}</select></header><div class="pc">${sp.map(p=>`<button class="srow" data-act="place" data-id="${p.id}"><b>${esc(p.name)}</b><span class="mute">${esc(p.dish)}</span></button>`).join('')}</div></article>`;
- const posts=[];let i=0;rv.forEach(r=>posts.push(reviewCard(r)));places.forEach((p,k)=>{posts.push(placeCard(p));if(k===1)posts.push(season)});if(places.length<2)posts.push(season);
+ const posts=[];let i=0;rv.forEach(r=>posts.push(reviewCard(r)));places.forEach((p,k)=>{posts.push(placeCard(p));if(k===1)posts.push(season)});if(places.length<2)posts.push(season);posts.unshift('<div class="sect"><b>Tuyển chọn</b><span class="mute">Michelin Guide, báo chí và cộng đồng</span></div>');
  const hidden=API?places.filter(isLow).length:0;
- return head+`<div class="row between" style="margin:0 2px 10px"><span class="mute">${places.length-hidden} địa điểm${rv.length?` · ${rv.length} nhận xét của bạn`:''}${fsum?' · '+esc(fsum):''}</span><button class="btn sm" data-act="fopts">${IC.filter} Bộ lọc ${nf?`<span class="count">${nf}</span>`:''}</button></div>`+(places.length||rv.length?posts.join(''):`<div class="card empty"><b>Không có địa điểm phù hợp</b>Vui lòng bỏ bớt tiêu chí trong Bộ lọc.</div>`)+`<button class="btn block" data-act="addplace" style="margin:4px 0 8px">Thêm địa điểm chưa có trên Google Maps</button>`}
+ return head+`<div class="row between" style="margin:0 2px 10px"><span class="mute">${places.length-hidden} địa điểm${rv.length?` · ${rv.length} nhận xét của bạn`:''}${fsum?' · '+esc(fsum):''}</span><button class="btn sm" data-act="fopts">${IC.filter} Bộ lọc ${nf?`<span class="count">${nf}</span>`:''}</button></div>`+(places.length||rv.length?posts.join(''):`<div class="card empty"><b>Không có địa điểm phù hợp</b>Vui lòng bỏ bớt tiêu chí trong Bộ lọc.</div>`)+gStreamHtml()+`<button class="btn block" data-act="addplace" style="margin:12px 0 8px">Thêm quán chưa có trên Google Maps</button>`}
 function renderSaved(){if(UI.listId){const l=S.lists.find(x=>x.id===UI.listId);if(l){const ps=l.ids.map(findPlace).filter(Boolean);return `<button class="btn ghost" data-act="listback" style="padding:0">‹ Bộ sưu tập</button><div class="row between"><h2 class="grow">${esc(l.name)}</h2><button class="btn sm" data-act="sharelist" data-id="${l.id}">Chia sẻ</button></div><p class="sub">${ps.length} địa điểm</p>${ps.length?ps.map(placeCard).join(''):`<div class="card empty"><b>Bộ sưu tập trống</b>Nhấn “Lưu” trên bài đăng bất kỳ để thêm vào đây.</div>`}${l.id!=='fav'?`<button class="btn ghost danger block" data-act="dellist" data-id="${l.id}">Xóa bộ sưu tập</button>`:''}`}UI.listId=null}
  return `<div class="grid2">${S.lists.map(l=>{const f=findPlace(l.ids[0]);return `<button class="coll" data-act="openlist" data-id="${l.id}">${f?big(pcat(f),'',f.id):`<div class="pic" style="background:var(--soft)"></div>`}<b>${esc(l.name)}</b><span class="mute">${l.ids.length} địa điểm</span></button>`}).join('')}<button class="coll new" data-act="newlist"><div class="pic" style="background:var(--soft);font-size:34px;color:var(--mute)">+</div><b>Bộ sưu tập mới</b><span class="mute">Ví dụ: Quán hẹn hò</span></button></div>
  <div class="row between" style="margin:18px 2px 8px"><h3 style="margin:0">Clip đã ghim</h3><button class="btn sm" data-act="clip">Ghim clip</button></div>
@@ -2643,34 +2659,37 @@ function qOptsSheet(){openSheet('Tiêu chí tìm kiếm',`
  <p class="mute" style="margin-top:12px">Google Maps hiển thị điểm đánh giá của từng địa điểm. Bản chính thức sẽ tự động ẩn địa điểm dưới 3,0 sao.</p>`,
  `<button class="btn" data-act="qreset">Đặt lại</button><button class="btn pri grow" data-act="qapply">Áp dụng</button>`)}
 function fOptsSheet(){openSheet('Bộ lọc địa điểm',`
- <div class="grp">Loại hình</div>${Object.entries(CATS).map(([k,v])=>`<label class="check"><input type="checkbox" name="fc" value="${k}" ${UI.f.cats.includes(k)?'checked':''}>${v}<span class="mute">${allPlaces().filter(p=>(p.cat==='custom'?p.ccat:p.cat)===k).length}</span></label>`).join('')}
- <div class="grp">Khu vực</div>${Object.entries(AREAS).filter(([k])=>allPlaces().some(p=>p.area===k)).map(([k,v])=>`<label class="check"><input type="checkbox" name="fa" value="${k}" ${UI.f.areas.includes(k)?'checked':''}>${v}<span class="mute">${allPlaces().filter(p=>p.area===k).length}</span></label>`).join('')}
+ <div class="grp">Loại hình</div>${Object.entries(GROUPS).map(([k,v])=>`<label class="check"><input type="checkbox" name="fc" value="${k}" ${UI.f.cats.includes(k)?'checked':''}>${v}</label>`).join('')}
+ <div class="grp">Khu vực</div>${Object.entries(AREAS).map(([k,v])=>`<label class="check"><input type="checkbox" name="fa" value="${k}" ${UI.f.areas.includes(k)?'checked':''}>${v}</label>`).join('')}
  <div class="grp">Điểm Google tối thiểu</div>${[3,3.5,4,4.5].map(v=>`<label class="check"><input type="radio" name="fmin" value="${v}" ${UI.minStar===v?'checked':''}>Từ ${v.toFixed(1).replace('.',',')} sao trở lên${v===3?'<span class="mute">Mặc định</span>':''}</label>`).join('')}
  <div class="grp">Khác</div><label class="check"><input type="checkbox" name="fs" ${UI.f.saved?'checked':''}>Chỉ địa điểm đã lưu<span class="mute">${S.saved.length}</span></label>`,
  `<button class="btn" data-act="freset">Đặt lại</button><button class="btn pri grow" data-act="fapply">Xem kết quả</button>`)}
-function placeSheet(id){const p=findPlace(id);if(!p)return;const notes=S.notes[id]||[];const clips=S.clips.filter(c=>c.placeId===id);
- openSheet(p.name,`${big(pcat(p),p.dish||CATS[p.ccat],p.id)}
+const RV={};
+function placeSheet(id){const p=findPlace(id);if(!p)return;if(CLOUD()&&!RV[id]){RV[id]=[];SBC.from('reviews').select('id,author,pay_type,text,good,bad,bill,clip,created_at,profiles(display_name)').eq('place_key',id).order('created_at',{ascending:false}).limit(50).then(({data})=>{RV[id]=(data||[]).map(x=>({id:x.id,author:x.author,name:x.profiles?.display_name||'Thành viên',type:x.pay_type,text:x.text,good:x.good,bad:x.bad,bill:x.bill,date:x.created_at.slice(0,10)}));if(!$('#sheet').hidden&&$('#sheetTitle').textContent===p.name)placeSheet(id)})}
+ const notes=CLOUD()?RV[id]:(S.notes[id]||[]);const posts=mentions(id);const clips=S.clips.filter(c=>c.placeId===id);
+ openSheet(p.name,`${big(pcat(p),p.dish||GROUPS[catGroup(p)],p.id)}
  <div style="margin:12px 0 4px" class="mute">${esc(p.addr)}</div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:''}
  ${p.landmark?`<div class="kv"><span>Mốc tìm đường</span><span>${esc(p.landmark)}</span></div>`:''}
  ${p.tags&&p.tags.length?`<div class="kv"><span>Tiện ích bạn ghi nhận</span><span>${esc(p.tags.map(t=>(NEEDS.find(n=>n[0]===t)||[0,t])[1]).join(', '))}</span></div>`:''}
  <div class="refs"><h3>Tham khảo trước khi đi</h3>
  <div class="ref"><div class="rt">Google Maps</div><div class="rv">${PH[p.id]&&PH[p.id].rating?`<b>${stars(PH[p.id].rating,PH[p.id].count)}</b>`:''}</div><a class="btn sm" href="${gPlace(p)}" target="_blank" rel="noopener">Xem đánh giá</a></div>
- <div class="ref"><div class="rt">Mạng xã hội</div><div class="rv soc"><a href="${socUrl('tt',p)}" target="_blank" rel="noopener">TikTok</a><a href="${socUrl('ig',p)}" target="_blank" rel="noopener">Instagram</a><a href="${socUrl('fb',p)}" target="_blank" rel="noopener">Facebook</a></div></div>
+ <div class="ref"><div class="rt">Mạng xã hội</div><div class="rv soc">${(L=>`<a href="${L.tt}" target="_blank" rel="noopener">TikTok</a><a href="${L.ig}" target="_blank" rel="noopener">Instagram</a><a href="${L.fb}" target="_blank" rel="noopener">Facebook</a><a href="${L.all}" target="_blank" rel="noopener">Tất cả video</a>`)(socLinks(p))}</div></div>
  ${clips.length?`<div class="ref"><div class="rt">Clip bạn đã ghim</div><div class="rv">${clips.map(c=>`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.note||clipSrc(c.url))}</a>`).join(' · ')}</div></div>`:''}
  <div class="ref"><div class="rt">Menu tham khảo</div><div class="rv">${p.menu?`<a href="${esc(p.menu)}" target="_blank" rel="noopener">Xem menu</a>`:''}</div></div></div><div class="minimap"><iframe title="Bản đồ ${esc(p.name)}" src="${esc(mapSrc(p.name+', '+p.addr))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><div class="stack" style="margin:12px 0"><a class="btn pri block" href="${gPlace(p)}" target="_blank" rel="noopener">Xem trên Google Maps</a><div class="row"><a class="btn grow" href="${gDir(p)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn grow" data-act="newmeet" data-id="${esc(p.id)}">Hẹn nhóm tại đây</button></div><div class="row"><button class="btn grow" data-act="save" data-id="${esc(p.id)}">${inList(p.id)?'Đã lưu':'Lưu vào bộ sưu tập'}</button><button class="btn grow" data-act="clip" data-id="${esc(p.id)}">Ghim clip</button></div>${p.src?`<a class="btn ghost block" href="${p.src}" target="_blank" rel="noopener">Xem nguồn giới thiệu</a>`:''}${p.wiki&&WIMG[p.wiki]?`<a class="btn ghost block" href="https://en.wikipedia.org/wiki/File:${encodeURIComponent(WIMG[p.wiki].file)}" target="_blank" rel="noopener">Tác giả và giấy phép ảnh (Wikipedia)</a>`:''}</div>
  
- <h3>Nhận xét của bạn</h3>
- ${notes.map((n,i)=>`<div class="card" style="padding:12px"><div class="row between"><span class="badge ${n.type==='self'?'pos':'acc'}">${TL[n.type]}</span><span class="mute">${fmtDate(n.date)}${n.bill?' · '+vnd(n.bill)+'/người':''}</span></div><p style="margin:8px 0 0;font-size:15px">${esc(n.text)}</p>${n.good?`<p style="margin:6px 0 0;font-size:14.5px"><b class="pos">Điểm cộng:</b> ${esc(n.good)}</p>`:''}${n.bad?`<p style="margin:4px 0 0;font-size:14.5px"><b class="neg">Cần lưu ý:</b> ${esc(n.bad)}</p>`:''}<button class="btn ghost sm danger" data-act="delnote" data-id="${esc(id)}" data-i="${i}" style="padding:0;margin-top:4px">Xóa nhận xét</button></div>`).join('')}
+${posts.length?`<h3 style="margin-top:16px">Cộng đồng nhắc đến quán này</h3><section class="card thrlist" style="padding:0 14px">${posts.slice(0,5).map(x=>postCard(x,true)).join('')}</section>`:''}
+ <h3 style="margin-top:16px">Nhận xét${CLOUD()?' của mọi người':' của bạn'}</h3>
+ ${notes.map((n,i)=>`<div class="card" style="padding:12px"><div class="row between"><span class="badge ${n.type==='self'?'pos':'acc'}">${TL[n.type]}</span><span class="mute">${n.name?esc(n.name)+' · ':''}${fmtDate(n.date)}${n.bill?' · '+vnd(n.bill)+'/người':''}</span></div><p style="margin:8px 0 0;font-size:15px">${esc(n.text)}</p>${n.good?`<p style="margin:6px 0 0;font-size:14.5px"><b class="pos">Điểm cộng:</b> ${esc(n.good)}</p>`:''}${n.bad?`<p style="margin:4px 0 0;font-size:14.5px"><b class="neg">Cần lưu ý:</b> ${esc(n.bad)}</p>`:''}${!CLOUD()||(SESS&&n.author===SESS.user.id)?`<button class="btn ghost sm danger" data-act="delnote" data-id="${esc(id)}" data-i="${i}" style="padding:0;margin-top:4px">Xóa nhận xét</button>`:''}</div>`).join('')}
  <input type="hidden" id="rPlace" value="${esc(id)}">${noteForm()}
  <button class="btn dark block" data-act="addnote">Đăng nhận xét</button>
  ${p.cat==='custom'?`<button class="btn ghost danger block" data-act="delplace" data-id="${esc(id)}" style="margin-top:8px">Xóa địa điểm này</button>`:''}`)}
 function addPlaceSheet(){openSheet('Thêm địa điểm',`
- <p class="mute" style="margin-top:0">Dành cho quán trong ngõ, quán vỉa hè chưa có trên Google Maps.</p>
+ <p class="mute" style="margin-top:0">Dành cho quán trong ngõ, quán vỉa hè, workshop chưa có trên Google Maps. ${CLOUD()?'Quán sẽ được chia sẻ cho mọi người sau khi kiểm duyệt.':'Quán được lưu trên thiết bị này.'}</p>
  <label class="field"><span>Tên địa điểm *</span><input type="text" id="apName" maxlength="80"></label>
  <label class="field"><span>Địa chỉ *</span><input type="text" id="apAddr" maxlength="120" placeholder="Ví dụ: Ngõ 45 Khương Thượng, Hà Nội"></label>
  <label class="field"><span>Mốc dễ tìm</span><input type="text" id="apMark" maxlength="120" placeholder="Ví dụ: cạnh hiệu thuốc, đầu ngõ"></label>
  <label class="field"><span>Đường dẫn menu (nếu có)</span><input type="text" id="apMenu" inputmode="url" placeholder="https://…"></label>
- <label class="field"><span>Loại hình</span><select id="apCat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+ <label class="field"><span>Loại hình</span><select id="apCat">${Object.entries(GROUPS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
  <label class="field"><span>Khu vực</span><select id="apArea">${Object.entries(AREAS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
  <div class="grp">Tiện ích bạn đã kiểm chứng</div>${NEEDS.map(([k,v])=>`<label class="check"><input type="checkbox" name="apt" value="${k}">${v[0].toUpperCase()+v.slice(1)}</label>`).join('')}`,
  `<button class="btn" data-act="close">Hủy</button><button class="btn pri grow" data-act="saveplace">Lưu địa điểm</button>`)}
@@ -2776,15 +2795,17 @@ function meetSheet(placeId){closeSheet();const opts=allPlaces().map(p=>`<option 
  <div class="step"><b>3</b>Ngân sách</div>
  <label class="field"><span>Ngân sách dự kiến mỗi người</span><input type="number" id="tBudget" inputmode="numeric" min="0" step="10000" placeholder="Ví dụ: 200000"><small id="tBudgetSum"></small></label>`,
  `<button class="btn" data-act="close">Hủy</button><button class="btn pri grow" data-act="saveMeet">Tạo lịch hẹn</button>`);
- MOPTS=opts;syncNames();addOpt(placeId||'');if(placeId){const p=findPlace(placeId);if(p)$('#tTitle').value='Hẹn tại '+p.name}}
+ MOPTS=opts;syncNames();addOpt(placeId||'');addOpt('');if(placeId){const p=findPlace(placeId);if(p)$('#tTitle').value='Hẹn tại '+p.name}}
 let MOPTS='';
 function syncNames(){const box=$('#tNames');if(!box)return;const n=Math.max(2,Math.min(30,+$('#tCount').value||2));const old=[...box.querySelectorAll('input')].map(i=>i.value);box.innerHTML=Array.from({length:n},(_,i)=>`<input type="text" class="tName" maxlength="40" value="${esc(i===0?(S.me.name||'Tôi'):(old[i]||''))}" placeholder="Thành viên ${i+1}" ${i===0?'readonly':''} style="margin-bottom:8px">`).join('');updBudget()}
-function addOpt(val){const box=$('#tOpts');const n=box.querySelectorAll('.optrow').length;if(n>=5){toast('Tối đa 5 phương án, vui lòng ghi thêm vào Ghi chú');return}box.insertAdjacentHTML('beforeend',`<div class="optrow field"><span style="font-weight:500">Phương án ${n+1}</span><select class="tOpt"><option value="">Chọn địa điểm</option>${MOPTS}<option value="__free">Nhập tên khác…</option></select><input type="text" class="tFree" maxlength="60" placeholder="Tên địa điểm" hidden style="margin-top:6px"></div>`);if(val)box.lastElementChild.querySelector('select').value=val;$('#addOptBtn').hidden=n+1>=5}
+function addOpt(val){const box=$('#tOpts');const n=box.querySelectorAll('.optrow').length;if(n>=5){toast('Tối đa 5 phương án, vui lòng ghi thêm vào Ghi chú');return}box.insertAdjacentHTML('beforeend',`<div class="optrow field"><span class="row between" style="font-weight:500"><span class="olbl">Phương án ${n+1}</span>${n>=2?'<button class="x sm2" data-act="rmOpt" aria-label="Xóa phương án">×</button>':''}</span><select class="tOpt"><option value="">Chọn địa điểm</option>${MOPTS}<option value="__free">Nhập tên khác…</option></select><input type="text" class="tFree" maxlength="60" placeholder="Tên địa điểm" hidden style="margin-top:6px"></div>`);if(val)box.lastElementChild.querySelector('select').value=val;$('#addOptBtn').hidden=n+1>=5}
+function rmOpt(btn){btn.closest('.optrow').remove();document.querySelectorAll('#tOpts .olbl').forEach((l,i)=>l.textContent='Phương án '+(i+1));$('#addOptBtn').hidden=false}
 function updBudget(){const b=+($('#tBudget')||{}).value||0;const n=document.querySelectorAll('.tName').length;const el=$('#tBudgetSum');if(el)el.textContent=b?`Tổng dự kiến cho ${n} người: ${vnd(b*n)}`:''}
 
 /* ================= TÀI KHOẢN ================= */
 function renderMe(){const done=S.meets.filter(m=>m.status==='done');const me=S.me.name||'Tôi';const att=done.filter(m=>m.attend[m.members[0]]).length;
- return `<h2>Tài khoản</h2><p class="sub">Thông tin được lưu trên thiết bị này.</p>
+ return `<h2>Tài khoản</h2><p class="sub">Lịch hẹn, chia tiền và tài khoản ngân hàng chỉ lưu trên thiết bị này.</p>
+ <section class="card"><h3>Tài khoản cộng đồng</h3>${CLOUD()?(SESS?`<div class="kv"><span>Tên hiển thị</span><b>${esc(myName())}</b></div><div class="kv"><span>Đăng nhập bằng</span><span>${esc(SESS.user.phone?'+'+SESS.user.phone.replace(/^\+/,''):SESS.user.email||'')}</span></div>${PROF&&PROF.banned?'<div class="kv"><span>Trạng thái</span><b class="neg">Đã khóa đăng bài</b></div>':''}<div class="row" style="margin-top:10px"><button class="btn grow" data-act="setName">Đổi tên hiển thị</button><button class="btn grow" data-act="logout">Đăng xuất</button></div>`:`<p class="mute" style="margin:0 0 10px">Đăng nhập để đăng bài, viết nhận xét và chia sẻ quán cho mọi người.</p><button class="btn pri block" data-act="login">Đăng nhập</button>`):`<p class="mute" style="margin:0">Ứng dụng đang chạy ở chế độ trên thiết bị: bài viết và nhận xét chỉ bạn thấy. Khi máy chủ dữ liệu chung (Supabase) được kết nối, mọi người sẽ cùng xem và đăng bài.</p>`}</section>
  <section class="card"><div class="row"><span class="av" style="width:52px;height:52px;font-size:17px;background:var(--acc);color:#fff">${esc(ini(me))}</span><div class="grow"><b style="font-size:18px">${esc(me)}</b><div class="mute">${S.me.phone?esc(S.me.phone):'Chưa có số điện thoại'}</div></div><button class="btn sm" data-act="profile">Chỉnh sửa</button></div></section>
  <section class="card"><h3>Mức độ tin cậy</h3><p class="mute" style="margin:0 0 10px">Tính tự động từ các lịch hẹn đã hoàn tất, không dựa trên nhận xét của người khác.</p><div class="stats"><div><b>${done.length}</b><span>Lịch hẹn hoàn tất</span></div><div><b>${done.length?Math.round(att/done.length*100)+'%':'—'}</b><span>Tỉ lệ có mặt</span></div><div><b>${S.saved.length}</b><span>Địa điểm đã lưu</span></div></div></section>
  <section class="card"><h3>Tài khoản nhận tiền</h3>${bankOf(S.me)?`<div class="kv"><span>Ngân hàng</span><b>${esc((BANKS.find(b=>b[0]===S.me.bin)||[0,''])[1])}</b></div><div class="kv"><span>Số tài khoản</span><b>${esc(S.me.acc)}</b></div>`:`<p class="mute" style="margin:0 0 10px">Khai báo để bạn bè quét mã VietQR khi trả tiền cho bạn.</p>`}<button class="btn block" data-act="profile" style="margin-top:8px">${bankOf(S.me)?'Cập nhật':'Khai báo tài khoản'}</button></section>
@@ -2820,10 +2841,10 @@ function applyPH(el){const d=PH[el.dataset.pid];if(!d||!d.photo||el.dataset.done
 const nrm=t=>plain(t).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const sameName=(a,b)=>{const x=nrm(a).split(' ').filter(w=>w.length>1),y=nrm(b);return x.filter(w=>y.includes(w)).length>=Math.min(2,x.length)};
 const REPL={};
-function isLow(p){if(!API||!p||p.cat==='trip'||p.cat==='custom')return false;const d=PH[p.id];return !!(d&&!d.loading&&(d.none||(d.rating||0)<UI.minStar))}
+function isLow(p){if(!API||!p||!PLACES.includes(p)||p.cat==='trip')return false;const d=PH[p.id];return !!(d&&!d.loading&&(d.none||(d.rating||0)<UI.minStar))}
 async function findRepl(p){if(REPL[p.id]!==undefined)return;REPL[p.id]=null;const shown=new Set(Object.values(REPL).filter(Boolean).map(x=>x.id));try{const l=await apiSearch(`${p.dish} ${AREAS[p.area]||''} Hà Nội`,`&limit=8&min=${UI.minStar}`);const x=l.find(v=>(v.rating||0)>=UI.minStar&&!shown.has(v.id)&&!PLACES.some(q=>sameName(q.name,v.name)));if(x){REPL[p.id]=x;render()}}catch(e){}}
 async function loadPH(pid){if(PH[pid])return;PH[pid]={loading:1};const p=findPlace(pid);try{const l=await apiSearch(p.name+', '+p.addr,'&limit=1&min=0');const x=l[0];PH[pid]=x&&sameName(p.name,x.name)?{photo:x.photo,photoBy:x.photoBy,rating:x.rating,count:x.ratingCount}:{none:1}}catch(e){PH[pid]={none:1,err:1}}if(PH[pid].err){PH[pid]={none:0};return}if(isLow(p)){await findRepl(p);render();return}document.querySelectorAll(`.pic[data-pid="${CSS.escape(pid)}"]`).forEach(applyPH)}
-function hydrate(){if(!API)return;if(!io&&'IntersectionObserver' in window)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);loadPH(e.target.dataset.pid)}}),{rootMargin:'200px'});document.querySelectorAll('.pic[data-pid]').forEach(el=>{const d=PH[el.dataset.pid];if(d&&!d.loading)applyPH(el);else if(io)io.observe(el);else loadPH(el.dataset.pid)})}
+function hydrate(){if(!API)return;if(!io&&'IntersectionObserver' in window)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);loadPH(e.target.dataset.pid)}}),{rootMargin:'200px'});document.querySelectorAll('.pic[data-pid]').forEach(el=>{if(!PLACES.some(q=>q.id===el.dataset.pid))return;const d=PH[el.dataset.pid];if(d&&!d.loading)applyPH(el);else if(io)io.observe(el);else loadPH(el.dataset.pid)})}
 function getPos(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok(p.coords),()=>ok(null),{timeout:6000,maximumAge:300000})})}
 async function runSearch(){const q=gQuery().replace(/ gần đây$/,'');UI.results={q,loading:true,list:[]};render();let extra='&min='+UI.minStar;if(UI.qArea==='near'){const c=await getPos();if(c)extra=`&lat=${c.latitude}&lng=${c.longitude}`}try{UI.results={q,list:await apiSearch(q,extra)}}catch(e){UI.results={q,list:[],error:e.message}}render()}
 const GOBJ={};
@@ -2832,6 +2853,116 @@ const replCard=(x,p)=>resultCard(x,0,`Thay cho ${p.name} (chưa đạt ${UI.minS
 function gToPlace(gid){const x=GOBJ[gid];const id='g_'+x.id;if(!findPlace(id))S.custom.unshift({id,name:x.name,addr:x.address,cat:'custom',ccat:'',area:'',gmaps:x.mapsUrl,src:''});save();return id}
 function renderResults(){const R=UI.results;if(!R)return'';return `<section style="margin-bottom:6px"><div class="row between" style="margin:0 2px 10px"><h3 style="margin:0">Kết quả cho “${esc(R.q)}”</h3><button class="btn sm" data-act="clearres">Đóng</button></div>${R.loading?'<div class="card empty"><b>Đang tìm trên Google Maps…</b></div>':R.error?`<div class="card empty"><b>Không tìm được</b>${esc(R.error)}</div>`:R.list.length?`<p class="mute" style="margin:-4px 2px 10px">${R.list.length} địa điểm từ ${UI.minStar.toFixed(1).replace('.',',')} sao trở lên, sắp xếp theo mức độ phù hợp.</p>`+R.list.map((x,i)=>resultCard(x,i)).join(''):'<div class="card empty"><b>Không có kết quả đạt mức sao đã chọn</b>Vui lòng thử từ khóa khác.</div>'}</section>`}
 
+
+/* ================= NHÓM DANH MỤC (dùng chung cho quán tuyển chọn, Google, quán tự thêm) ================= */
+const GROUPS={food:'Ăn uống',drink:'Đồ uống, cà phê',bakery:'Bánh ngọt, tráng miệng',play:'Vui chơi, giải trí',workshop:'Workshop',trip:'Đi xa, dã ngoại'};
+const OLDCAT={noodle:'food',hanoi:'food',veg:'food',cafe:'drink',trip:'trip'};
+const catGroup=p=>p.grp||(p.cat==='custom'?(OLDCAT[p.ccat]||p.ccat||'food'):OLDCAT[p.cat]||'food');
+const GART={food:'noodle',drink:'cafe',bakery:'hanoi',play:'trip',workshop:'custom',trip:'trip'};
+/* Từ khóa tìm trên Google Maps cho từng nhóm */
+const GQ={food:['nhà hàng','quán ăn ngon','phở','bún chả','bún bò','lẩu','đồ nướng','cơm','bánh mì','ăn vặt','hải sản','quán chay','bánh cuốn'],
+ drink:['quán cà phê','cà phê làm việc','trà sữa','quán trà','bar cocktail','bia hơi'],
+ bakery:['tiệm bánh ngọt','kem','chè'],
+ play:['khu vui chơi','karaoke','bowling','escape room','sân pickleball','bida','rạp chiếu phim'],
+ workshop:['workshop làm bánh','workshop làm gốm','workshop làm trang sức','workshop làm nến thơm','workshop đồ handmade','workshop vẽ tranh','workshop làm đồ lưu niệm','workshop cắm hoa']};
+const HN_AREAS=['hk','bd','th','dd','hbt','cg','tx','hd','lb'];
+
+/* ================= LUỒNG GOOGLE MAPS: tải dần toàn bộ quán ================= */
+const GPL={};const GS={items:[],ids:new Set(),queue:[],qi:0,token:null,loading:false,done:false,key:''};
+function gsKey(){return JSON.stringify([UI.f.cats,UI.f.areas,UI.minStar])}
+function gsReset(){const groups=(UI.f.cats.length?UI.f.cats:Object.keys(GQ)).filter(g=>GQ[g]);const areas=(UI.f.areas.length?UI.f.areas:HN_AREAS).filter(a=>a!=='mb');const q=[];
+ const lists=groups.map(g=>GQ[g].map(k=>[k,g]));const maxLen=Math.max(0,...lists.map(l=>l.length));
+ for(const a of areas)for(let i=0;i<maxLen;i++)for(const l of lists)if(l[i])q.push([l[i][0],a,l[i][1]]);
+ Object.assign(GS,{items:[],ids:new Set(),queue:q,qi:0,token:null,loading:false,done:!q.length,key:gsKey()})}
+function gToP(x,grp){const id='g_'+x.id;GPL[id]=GPL[id]||{id,name:x.name,addr:x.address,cat:'gplace',grp,area:'',rating:x.rating,count:x.ratingCount,photo:x.photo,photoBy:x.photoBy,gmaps:x.mapsUrl,dish:x.type||GROUPS[grp],openNow:x.openNow};return GPL[id]}
+async function gsMore(){if(!API||GS.loading||GS.done)return;if(GS.key!==gsKey())gsReset();GS.loading=true;updSentinel();let added=[];let guard=0;
+ while(!GS.done&&added.length<8&&guard++<6){const [kw,area,grp]=GS.queue[GS.qi];try{const r=await fetch(`/api/places?q=${encodeURIComponent(kw+' '+AREAS[area]+' Hà Nội')}&min=${UI.minStar}${GS.token?'&pageToken='+encodeURIComponent(GS.token):''}`);const d=await r.json();if(!r.ok)throw 0;
+  for(const x of d.places||[]){if(GS.ids.has(x.id)||PLACES.some(p=>sameName(p.name,x.name)))continue;GS.ids.add(x.id);const p=gToP(x,grp);GS.items.push(p.id);added.push(p)}
+  GS.token=d.nextPageToken||null}catch(e){GS.token=null}
+  if(!GS.token){GS.qi++;if(GS.qi>=GS.queue.length)GS.done=true}}
+ GS.loading=false;const box=$('#gstream');if(box){box.insertAdjacentHTML('beforeend',added.filter(passF).map(placeCard).join(''));hydrate();reveal()}updSentinel()}
+function updSentinel(){const s=$('#gsMore');if(!s)return;s.innerHTML=GS.done?`<span class="mute">Đã hiển thị toàn bộ ${GS.items.length} địa điểm phù hợp trên Google Maps</span>`:GS.loading?'<span class="spin"></span><span class="mute">Đang tải thêm quán từ Google Maps…</span>':'<button class="btn sm" data-act="gsmore">Tải thêm</button>'}
+let gsIO=null;function watchSentinel(){const s=$('#gsMore');if(!s||!API)return;if(GS.key!==gsKey())gsReset();if(!gsIO)gsIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)gsMore()}),{rootMargin:'600px'});gsIO.disconnect();gsIO.observe(s);updSentinel()}
+function gStreamHtml(){if(!API)return`<div class="card empty"><b>Danh sách đầy đủ từ Google Maps</b>Khi ứng dụng chạy trên máy chủ có kết nối Google Places, toàn bộ quán ăn, đồ uống, chỗ vui chơi và workshop tại Hà Nội sẽ hiển thị tại đây và tự tải thêm khi bạn cuộn xuống.</div>`;
+ if(GS.key!==gsKey())gsReset();return `<div class="sect"><b>Tất cả trên Google Maps</b><span class="mute">Tự tải thêm khi cuộn</span></div><div id="gstream">${GS.items.map(id=>GPL[id]).filter(p=>p&&passF(p)).map(placeCard).join('')}</div><div id="gsMore" class="more"></div>`}
+
+/* ================= MẠNG XÃ HỘI: liên kết video review ================= */
+function socLinks(p){const nm=p.name;const q=nm+(p.area==='mb'?'':' Hà Nội');return{
+ tt:'https://www.tiktok.com/search?q='+encodeURIComponent(q),
+ ig:'https://www.google.com/search?q='+encodeURIComponent(`site:instagram.com "${nm}"`),
+ fb:'https://www.google.com/search?q='+encodeURIComponent(`site:facebook.com "${nm}" review`),
+ all:'https://www.google.com/search?tbm=vid&q='+encodeURIComponent(`"${nm}" review`)}}
+
+/* ================= KIỂM DUYỆT PHÍA ỨNG DỤNG (giống máy chủ) ================= */
+const MOD_TOPIC=["an","uong","quan","mon","do an","do uong","ca phe","cafe","coffee","tra","tra sua","bia","cocktail","bar","pub","lau","nuong","pho","bun","mien","com","chao","xoi","banh","che","kem","nha hang","menu","thuc don","khuyen mai","giam gia","uu dai","voucher","review","ngon","an vat","hai san","chay","buffet","combo","dat ban","khai truong","di choi","du lich","dia diem","check in","checkin","view","homestay","resort","phuot","cam trai","picnic","workshop","lam banh","lam gom","trang suc","nen thom","handmade","karaoke","bowling","pickleball","vui choi","cuoi tuan","hen ho","rooftop","food","drink","restaurant","dessert","bakery"];
+const MOD_SEVERE=["ca do","casino","nha cai","danh bac","lo de","tai xiu","ma tuy","can sa","thuoc lac","sex","khieu dam","mai dam","ban dam","vay tien nhanh","vay nong","lua dao","hack tai khoan","mua ban tai khoan","vu khi","sung dan","phan dong","khung bo","lam gia giay to","the tin dung gia","nhi phan","forex"];
+const MOD_LINK=/(tiktok\.com|instagram\.com|facebook\.com|fb\.watch|google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|youtube\.com|youtu\.be|shopeefood\.vn|grab\.com|foody\.vn)/i;
+function modCheck(text,hasTags){const t=' '+plain(text).toLowerCase()+' ';if(MOD_SEVERE.some(w=>t.includes(' '+w)||t.includes(w+' ')))return{ok:false,severe:true,reason:'Nội dung vi phạm tiêu chuẩn cộng đồng'};
+ const links=String(text).match(/https?:\/\/\S+/gi)||[];if(links.some(l=>!MOD_LINK.test(l)))return{ok:false,reason:'Chỉ được chèn liên kết Google Maps hoặc mạng xã hội'};
+ if(!hasTags&&!MOD_TOPIC.some(w=>t.includes(' '+w)))return{ok:false,reason:'Bài viết chưa liên quan đến ăn uống hoặc đi chơi. Vui lòng gắn quán hoặc viết đúng chủ đề'};return{ok:true}}
+
+/* ================= MÁY CHỦ DỮ LIỆU CHUNG (Supabase) ================= */
+let SBC=null,SESS=null,PROF=null;const C={posts:[],reviews:[],places:[],loaded:false};
+const CLOUD=()=>!!SBC;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function cloudInit(){try{const r=await fetch('/api/config',{cache:'no-store'});if(!r.ok)return;const c=await r.json();if(!c.supabaseUrl||!c.supabaseAnonKey)return;
+ await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');SBC=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey);
+ SESS=(await SBC.auth.getSession()).data.session;SBC.auth.onAuthStateChange((_,s)=>{SESS=s;loadProfile().then(render)});await loadProfile();await cloudSync();render()}catch(e){}}
+async function loadProfile(){PROF=null;if(!SBC||!SESS)return;const {data}=await SBC.from('profiles').select('display_name,banned,violations').eq('id',SESS.user.id).maybeSingle();PROF=data}
+async function cloudSync(){if(!SBC)return;const [p,r,pl]=await Promise.all([
+ SBC.from('posts').select('id,author,text,topic,tags,like_count,reply_count,created_at,profiles(display_name)').is('parent_id',null).order('created_at',{ascending:false}).limit(60),
+ SBC.from('reviews').select('id,author,place_key,place_name,pay_type,text,good,bad,bill,clip,created_at,profiles(display_name)').order('created_at',{ascending:false}).limit(60),
+ SBC.from('places_custom').select('*').order('created_at',{ascending:false}).limit(500)]);
+ C.posts=(p.data||[]).map(normPost);C.reviews=(r.data||[]).map(x=>({id:x.id,author:x.author,name:x.profiles?.display_name||'Thành viên',placeId:x.place_key,placeName:x.place_name,type:x.pay_type,text:x.text,good:x.good,bad:x.bad,bill:x.bill,clip:x.clip,ts:Date.parse(x.created_at),date:x.created_at.slice(0,10)}));
+ C.places=(pl.data||[]).map(x=>({id:'cc_'+x.id,name:x.name,addr:x.addr,landmark:x.landmark,menu:x.menu,cat:'custom',ccat:x.grp,grp:x.grp,area:x.area,tags:x.tags||[],shared:true,author:x.author}));
+ if(SESS){const {data}=await SBC.from('likes').select('post_id').eq('user_id',SESS.user.id);LIKED=new Set((data||[]).map(x=>x.post_id))}C.loaded=true}
+let LIKED=new Set();
+const normPost=x=>({id:x.id,author:x.author,name:x.profiles?.display_name||'Thành viên',text:x.text,topic:x.topic,tags:x.tags||[],likes:x.like_count||0,replies:x.reply_count||0,ts:Date.parse(x.created_at)});
+async function apiPost(kind,data){const r=await fetch('/api/post',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(SESS?.access_token||'')},body:JSON.stringify({kind,data})});const d=await r.json().catch(()=>({}));if(!r.ok){if(d.banned&&PROF)PROF.banned=true;throw new Error(d.error||'Không gửi được')}return d}
+const myName=()=>CLOUD()?(PROF?.display_name||'Thành viên'):(S.me.name||'Tôi');
+function needLogin(){if(CLOUD()&&!SESS){authSheet();return true}return false}
+function isBanned(){return CLOUD()?!!PROF?.banned:!!S.banned}
+function localStrike(v){S.violations=(S.violations||0)+1;if(v.severe||S.violations>=3)S.banned=true;save()}
+
+/* ================= ĐĂNG NHẬP (số điện thoại hoặc email, mã OTP) ================= */
+function authSheet(){openSheet('Đăng nhập VNQuest',`<p class="mute" style="margin-top:0">Đăng nhập để đăng bài, viết nhận xét và chia sẻ quán. VNQuest không thu thập ảnh CCCD.</p>
+ <div class="seg"><button data-act="authMode" data-v="phone" aria-pressed="true" id="amP">Số điện thoại</button><button data-act="authMode" data-v="email" aria-pressed="false" id="amE">Email</button></div>
+ <label class="field" id="fPhone"><span>Số điện thoại</span><input type="tel" id="aPhone" placeholder="0912345678"></label>
+ <label class="field" id="fEmail" hidden><span>Email</span><input type="text" id="aEmail" inputmode="email" placeholder="ten@email.com"></label>
+ <button class="btn pri block" data-act="sendOtp">Gửi mã xác thực</button>
+ <label class="field" style="margin-top:12px"><span>Mã xác thực</span><input type="text" id="aCode" inputmode="numeric" maxlength="8" placeholder="Nhập mã đã nhận"></label>
+ <button class="btn dark block" data-act="verifyOtp">Đăng nhập</button>`)}
+const vnPhone=v=>{v=String(v).replace(/\D/g,'');return v.startsWith('84')?'+'+v:v.startsWith('0')?'+84'+v.slice(1):'+84'+v};
+
+/* ================= CỘNG ĐỒNG (kiểu Threads, chỉ về ăn uống & đi chơi) ================= */
+const TOPICS={promo:'Khuyến mãi',review:'Nhận xét',new:'Món mới, quán mới',ask:'Hỏi gợi ý',event:'Sự kiện, workshop',trip:'Đi chơi'};
+function allPosts(){return CLOUD()?C.posts:(S.social||[])}
+function mentions(key){return allPosts().filter(x=>(x.tags||[]).some(t=>t.key===key))}
+function ago(ts){const m=Math.round((Date.now()-ts)/60000);return m<1?'Vừa xong':m<60?m+' phút':m<1440?Math.round(m/60)+' giờ':Math.round(m/1440)+' ngày'}
+function postCard(x,full){const mine=CLOUD()?SESS&&x.author===SESS.user.id:x.mine;const liked=CLOUD()?LIKED.has(x.id):x.liked;
+ return `<article class="thr${full?'':' rise'}"><span class="av">${esc(ini(x.name))}</span><div class="grow"><div class="row between"><b>${esc(x.name)}</b><span class="mute" style="font-size:13px">${ago(x.ts)}</span></div>${x.topic&&TOPICS[x.topic]?`<span class="badge acc" style="margin:4px 0 2px">${TOPICS[x.topic]}</span>`:''}
+ <p class="ttext">${esc(x.text)}</p>${(x.tags||[]).map(t=>`<button class="tagchip" data-act="tagopen" data-key="${esc(t.key)}" data-name="${esc(t.name)}" data-addr="${esc(t.addr||'')}">${IC.pin}<span><b>${esc(t.name)}</b>${t.addr?`<small>${esc(t.addr)}</small>`:''}</span></button>`).join('')}
+ <div class="tacts"><button data-act="like" data-id="${esc(x.id)}" aria-pressed="${!!liked}">${liked?IC.heartF:IC.heart}<span>${x.likes||0}</span></button><button data-act="thread" data-id="${esc(x.id)}">${IC.reply}<span>${CLOUD()?x.replies:(x.replyList||[]).length}</span></button><button data-act="sharepost" data-id="${esc(x.id)}">${IC.share}</button>${mine?`<button data-act="delpost" data-id="${esc(x.id)}" class="neg">Xóa</button>`:`<button data-act="report" data-id="${esc(x.id)}">Báo cáo</button>`}</div></div></article>`}
+function renderSocial(){const ps=allPosts().filter(x=>!UI.ctopic||x.topic===UI.ctopic);const nt=UI.ctopic?1:0;
+ return `<div class="greet"><span class="mute">Cộng đồng VNQuest</span><b>Chỉ bàn chuyện ăn uống và đi chơi</b></div>
+ <button class="composer" data-act="compose"><span class="av" style="background:var(--acc);color:#fff">${esc(ini(myName()))}</span><span class="mute grow">Quán nào đang khuyến mãi? Món nào mới? Chia sẻ ngay…</span>${IC.edit}</button>
+ <div class="row between" style="margin:0 2px 10px"><span class="mute">${ps.length} bài viết${UI.ctopic?' · '+TOPICS[UI.ctopic]:''}</span><button class="btn sm" data-act="ctopics">${IC.filter} Chủ đề ${nt?'<span class="count">1</span>':''}</button></div>
+ ${isBanned()?'<div class="card" style="background:var(--neg-soft);border:0;color:var(--neg)">Tài khoản đã bị khóa đăng bài do vi phạm tiêu chuẩn cộng đồng.</div>':''}
+ ${ps.length?`<section class="card thrlist">${ps.map(x=>postCard(x)).join('')}</section>`:`<div class="card empty"><b>Chưa có bài viết</b>Hãy là người đầu tiên chia sẻ một quán ngon, một chương trình khuyến mãi hay một workshop thú vị.</div>`}
+ <details class="fold"><summary>Tiêu chuẩn cộng đồng</summary><div class="in"><p style="margin-top:0">Chỉ đăng nội dung về ăn uống, đồ uống, quán xá, khuyến mãi, địa điểm vui chơi và workshop.</p><p>Bài lạc chủ đề sẽ bị từ chối ngay. Sau 3 lần vi phạm, tài khoản bị khóa đăng bài. Nội dung cờ bạc, ma túy, tình dục, lừa đảo hoặc vi phạm pháp luật sẽ bị khóa tài khoản ngay lập tức.</p><p style="margin-bottom:0">Bài bị 5 người báo cáo sẽ tự động ẩn để kiểm tra.</p></div></details>`}
+function composeSheet(parent){if(needLogin())return;if(isBanned()){toast('Tài khoản đã bị khóa đăng bài');return}UI.draft={text:'',topic:parent?'':'promo',tags:[],parent:parent||null};
+ openSheet(parent?'Trả lời':'Bài viết mới',`${parent?'':`<label class="field"><span>Chủ đề</span><select id="dTopic">${Object.entries(TOPICS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>`}
+ <label class="field"><span>Nội dung *</span><textarea id="dText" maxlength="600" placeholder="Ví dụ: Quán ABC đang giảm 20% món lẩu tới hết tuần…"></textarea><small id="dCount">0/600</small></label>
+ ${parent?'':`<div class="field"><span>Gắn quán (tối đa 5)</span><div id="dTags"></div><div class="sbox" style="margin-top:6px">${IC.explore}<input type="search" id="tagQ" placeholder="Tìm quán để gắn…" aria-label="Tìm quán để gắn"></div><div id="tagRes"></div></div>`}
+ <p class="mute" style="font-size:13px">Chỉ đăng nội dung về ăn uống và đi chơi. Bài lạc chủ đề sẽ bị từ chối.</p>`,
+ `<button class="btn" data-act="close">Hủy</button><button class="btn pri grow" data-act="publish">Đăng</button>`);if(!parent)tagSearch('')}
+function tagRow(p){return `<button class="listbtn" data-act="addtag" data-key="${esc(p.id)}" style="min-height:52px;padding:10px 12px"><span class="ico" style="color:var(--acc)">${IC.pin}</span><span class="grow"><b style="font-size:15px">${esc(p.name)}</b><span class="mute" style="display:block">${esc(p.addr)}</span></span></button>`}
+let tagT;async function tagSearch(q){const box=$('#tagRes');if(!box)return;const nq=plain(q).toLowerCase().trim();const loc=[...allPlaces(),...Object.values(GPL)].filter(p=>!nq||plain(p.name+' '+p.addr).toLowerCase().includes(nq)).slice(0,6);
+ box.innerHTML=loc.map(tagRow).join('')||(nq?'':'');if(API&&nq.length>=2){clearTimeout(tagT);tagT=setTimeout(async()=>{try{const l=await apiSearch(q+' Hà Nội','&limit=6&min=3');const extra=l.map(x=>gToP(x,'food')).filter(p=>!loc.some(o=>o.id===p.id));if($('#tagQ')&&$('#tagQ').value===q)box.insertAdjacentHTML('beforeend',extra.map(tagRow).join(''))}catch(e){}},400)}}
+function drawTags(){const b=$('#dTags');if(b)b.innerHTML=UI.draft.tags.map((t,i)=>`<span class="chip">${esc(t.name)}<button data-act="rmtag" data-i="${i}" aria-label="Bỏ gắn">×</button></span>`).join('')}
+async function threadSheet(id){const x=allPosts().find(p=>p.id===id);if(!x)return;let reps=[];
+ if(CLOUD()){const {data}=await SBC.from('posts').select('id,author,text,topic,tags,like_count,reply_count,created_at,profiles(display_name)').eq('parent_id',id).order('created_at');reps=(data||[]).map(normPost)}else reps=x.replyList||[];
+ openSheet('Chủ đề',`${postCard(x,true)}<div class="grp" style="margin-top:12px">${reps.length} trả lời</div>${reps.map(r=>postCard(r,true)).join('')}`,`<button class="btn pri grow" data-act="reply" data-id="${esc(id)}">Viết trả lời</button>`)}
 
 /* ================= SINH ĐỘNG: LỜI CHÀO, NỔI BẬT, BẢN ĐỒ ================= */
 function greet(){const h=new Date().getHours();const t=h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';return `<div class="greet"><span class="mute">${t}${S.me.name&&S.me.name!=='Tôi'?', '+esc(S.me.name):''}</span><b>${h<10?'Bữa sáng nay ăn gì?':h<14?'Trưa nay ăn ở đâu?':h<17?'Chiều nay cà phê ở đâu?':'Tối nay đi đâu?'}</b></div>`}
@@ -2848,15 +2979,15 @@ function reveal(){const els=document.querySelectorAll('#main .post');if(!('Inter
 let heroTimer;function heroAuto(){clearInterval(heroTimer);heroTimer=setInterval(()=>{const t=$('#heroTrack');if(!t||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const end=t.scrollLeft+t.clientWidth>=t.scrollWidth-5;t.scrollTo({left:end?0:t.scrollLeft+t.clientWidth*0.86,behavior:'smooth'})},4500)}
 
 /* ================= KHỞI ĐỘNG & HIỂN THỊ ================= */
-const TABS=[['explore','Khám phá'],['meet','Lịch hẹn'],['split','Chia tiền'],['me','Tài khoản']];
-function render(){const tb=k=>{const v=TABS.find(t=>t[0]===k)[1];return `<button data-act="tab" data-v="${k}" aria-current="${UI.tab===k}">${IC[k]}<span>${v}</span></button>`};$('#tabs').innerHTML=tb('explore')+tb('meet')+`<button class="plus" data-act="create" aria-label="Tạo lịch hẹn"><span class="p">+</span></button>`+tb('split')+tb('me');
- $('#main').innerHTML=UI.tab==='explore'?renderExplore():UI.tab==='meet'?renderMeet():UI.tab==='split'?renderSplit():renderMe();hydrate();reveal();heroAuto();$('#main').classList.remove('fade');void $('#main').offsetWidth;$('#main').classList.add('fade')}
+const TABS=[['explore','Khám phá'],['social','Cộng đồng'],['meet','Lịch hẹn'],['split','Chia tiền'],['me','Tài khoản']];
+function render(){const tb=k=>{const v=TABS.find(t=>t[0]===k)[1];return `<button data-act="tab" data-v="${k}" aria-current="${UI.tab===k}">${IC[k]}<span>${v}</span></button>`};$('#hav').textContent=ini(myName());$('#hav').setAttribute('aria-current',UI.tab==='me');$('#tabs').innerHTML=tb('explore')+tb('social')+`<button class="plus" data-act="create" aria-label="Tạo lịch hẹn"><span class="p">+</span></button>`+tb('meet')+tb('split');
+ $('#main').innerHTML=UI.tab==='social'?renderSocial():UI.tab==='explore'?renderExplore():UI.tab==='meet'?renderMeet():UI.tab==='split'?renderSplit():renderMe();hydrate();reveal();heroAuto();if(UI.tab==='explore'&&UI.feed==='feed'&&!UI.results)watchSentinel();$('#main').classList.remove('fade');void $('#main').offsetWidth;$('#main').classList.add('fade')}
 function welcome(){openSheet('Chào mừng đến với VNQuest',`
  <p style="margin-top:0">Ba việc chính bạn có thể làm ngay:</p>
  <div class="item"><div class="ico" style="color:var(--acc)">${IC.explore}</div><div><b>Tìm địa điểm</b><div class="mute">Nhập món ăn hoặc nhu cầu, xem kết quả thật trên Google Maps.</div></div></div>
  <div class="item"><div class="ico" style="color:var(--acc)">${IC.meet}</div><div><b>Hẹn nhóm</b><div class="mute">Gửi lời mời qua Zalo và bình chọn địa điểm.</div></div></div>
  <div class="item"><div class="ico" style="color:var(--acc)">${IC.split}</div><div><b>Chia tiền</b><div class="mute">Ghi khoản chi, xem ai nợ ai, thanh toán bằng VietQR.</div></div></div>
- <p class="mute">Nút “+” ở giữa thanh điều hướng dùng để viết nhận xét, ghim clip TikTok/Instagram, thêm địa điểm hoặc ghi khoản chi. Các tính năng khác sẽ xuất hiện dần khi bạn cần.</p>`,`<button class="btn pri grow" data-act="close">Bắt đầu</button>`);S.welcomed=true;save()}
+ <div class="item"><div class="ico" style="color:var(--acc)">${IC.social}</div><div><b>Cộng đồng</b><div class="mute">Chia sẻ quán ngon, khuyến mãi, workshop và gắn quán vào bài viết.</div></div></div><p class="mute">Nút “+” ở giữa dùng để tạo lịch hẹn nhanh.</p>`,`<button class="btn pri grow" data-act="close">Bắt đầu</button>`);S.welcomed=true;save()}
 
 document.addEventListener('click',async e=>{
  if(e.target.id==='sheet'){closeSheet();return}
@@ -2886,6 +3017,32 @@ document.addEventListener('click',async e=>{
 Xem trên Google Maps: ${gPlace(p)}
 (Gửi từ VNQuest)`,'Đã sao chép, có thể dán vào Zalo');break}
  case'create':meetSheet();break;
+ case'rmOpt':rmOpt(el);break;
+ case'gsmore':gsMore();break;
+ case'compose':composeSheet();break;
+ case'reply':composeSheet(id);break;
+ case'ctopics':openSheet('Chủ đề',`<label class="check"><input type="radio" name="ct" value="" ${!UI.ctopic?'checked':''}>Tất cả</label>${Object.entries(TOPICS).map(([k,v])=>`<label class="check"><input type="radio" name="ct" value="${k}" ${UI.ctopic===k?'checked':''}>${v}</label>`).join('')}`,`<button class="btn pri grow" data-act="ctapply">Xem</button>`);break;
+ case'ctapply':UI.ctopic=(document.querySelector('[name=ct]:checked')||{}).value||'';closeSheet();render();break;
+ case'addtag':{const p=findPlace(el.dataset.key);if(!p)break;if(UI.draft.tags.length>=5){toast('Tối đa 5 quán');break}if(!UI.draft.tags.some(t=>t.key===p.id))UI.draft.tags.push({key:p.id,name:p.name,addr:p.addr});drawTags();$('#tagQ').value='';tagSearch('');break}
+ case'rmtag':UI.draft.tags.splice(+el.dataset.i,1);drawTags();break;
+ case'tagopen':{const k=el.dataset.key;if(!findPlace(k)&&k.startsWith('g_'))GPL[k]={id:k,name:el.dataset.name,addr:el.dataset.addr,cat:'gplace',grp:'food',area:''};if(findPlace(k)){closeSheet();placeSheet(k)}else toast('Không tìm thấy thông tin quán');break}
+ case'publish':{const d=UI.draft;const text=$('#dText').value.trim();if(!text){toast('Vui lòng nhập nội dung');break}const topic=$('#dTopic')?$('#dTopic').value:'';const v=modCheck(text,d.tags.length>0||!!d.parent);
+  if(!v.ok){if(!CLOUD())localStrike(v);toast(v.reason+(isBanned()?'. Tài khoản đã bị khóa đăng bài':''));if(isBanned()){closeSheet();render()}break}
+  if(CLOUD()){el.disabled=true;try{await apiPost('post',{text,topic,tags:d.tags,parent_id:d.parent});await cloudSync();closeSheet();UI.tab='social';render();if(d.parent)threadSheet(d.parent);toast('Đã đăng')}catch(e){el.disabled=false;toast(e.message);if(isBanned()){closeSheet();render()}}break}
+  const post={id:uid('s'),name:myName(),text,topic,tags:d.tags,ts:Date.now(),likes:0,liked:false,mine:true,replyList:[]};S.social=S.social||[];if(d.parent){const par=S.social.find(x=>x.id===d.parent);if(par)par.replyList.push(post);save();UI.tab='social';render();threadSheet(d.parent)}else{S.social.unshift(post);save();closeSheet();UI.tab='social';render();$('#main').scrollTop=0}toast('Đã đăng');break}
+ case'thread':UI.thread=id;threadSheet(id);break;
+ case'like':{if(CLOUD()){if(needLogin())break;const x=C.posts.find(p=>p.id===id);if(LIKED.has(id)){LIKED.delete(id);if(x)x.likes--;await SBC.from('likes').delete().eq('post_id',id).eq('user_id',SESS.user.id)}else{LIKED.add(id);if(x)x.likes++;await SBC.from('likes').insert({post_id:id})}}else{const x=(S.social||[]).find(p=>p.id===id);if(x){x.liked=!x.liked;x.likes+=x.liked?1:-1;save()}}if(!$('#sheet').hidden&&$('#sheetTitle').textContent==='Chủ đề')threadSheet(UI.thread||id);render();break}
+ case'report':openSheet('Báo cáo bài viết',`<label class="check"><input type="radio" name="rp" value="Lạc chủ đề" checked>Không liên quan ăn uống, đi chơi</label><label class="check"><input type="radio" name="rp" value="Quảng cáo trá hình">Quảng cáo trá hình</label><label class="check"><input type="radio" name="rp" value="Thông tin sai">Thông tin sai sự thật</label><label class="check"><input type="radio" name="rp" value="Xúc phạm">Xúc phạm, bôi nhọ</label>`,`<button class="btn" data-act="close">Hủy</button><button class="btn pri grow" data-act="doreport" data-id="${esc(id)}">Gửi báo cáo</button>`);break;
+ case'doreport':{const reason=(document.querySelector('[name=rp]:checked')||{}).value;if(CLOUD()){if(needLogin())break;await SBC.from('reports').insert({post_id:id,reason})}else{S.social=(S.social||[]).filter(x=>x.id!==id);save()}closeSheet();render();toast('Đã gửi báo cáo. Cảm ơn bạn');break}
+ case'delpost':{if(el.dataset.c){if(CLOUD()){await SBC.from('posts').delete().eq('id',id);await cloudSync()}else{S.social=(S.social||[]).filter(x=>x.id!==id);(S.social||[]).forEach(x=>x.replyList=(x.replyList||[]).filter(r=>r.id!==id));save()}closeSheet();render();toast('Đã xóa bài viết')}else{el.dataset.c=1;el.textContent='Xác nhận xóa'}break}
+ case'sharepost':{const x=allPosts().find(p=>p.id===id)||(S.social||[]).flatMap(p=>p.replyList||[]).find(p=>p.id===id);if(x)copy(`${x.text}\n${(x.tags||[]).map(t=>'📍 '+t.name+(t.addr?' – '+t.addr:'')).join('\n')}\n(Chia sẻ từ VNQuest)`,'Đã sao chép bài viết');break}
+ case'login':authSheet();break;
+ case'authMode':{const ph=el.dataset.v==='phone';$('#fPhone').hidden=!ph;$('#fEmail').hidden=ph;$('#amP').setAttribute('aria-pressed',ph);$('#amE').setAttribute('aria-pressed',!ph);break}
+ case'sendOtp':{try{const ph=!$('#fPhone').hidden;const r=ph?await SBC.auth.signInWithOtp({phone:vnPhone($('#aPhone').value)}):await SBC.auth.signInWithOtp({email:$('#aEmail').value.trim()});if(r.error)throw r.error;toast('Đã gửi mã, vui lòng kiểm tra '+(ph?'tin nhắn':'email'))}catch(e){toast('Không gửi được mã: '+(e.message||''))}break}
+ case'verifyOtp':{try{const ph=!$('#fPhone').hidden;const token=$('#aCode').value.trim();const r=ph?await SBC.auth.verifyOtp({phone:vnPhone($('#aPhone').value),token,type:'sms'}):await SBC.auth.verifyOtp({email:$('#aEmail').value.trim(),token,type:'email'});if(r.error)throw r.error;SESS=r.data.session;await loadProfile();await cloudSync();closeSheet();render();toast('Đăng nhập thành công')}catch(e){toast('Mã không đúng hoặc đã hết hạn')}break}
+ case'logout':await SBC.auth.signOut();SESS=null;PROF=null;LIKED=new Set();render();break;
+ case'setName':openSheet('Tên hiển thị',`<label class="field"><span>Tên hiển thị</span><input type="text" id="snName" maxlength="40" value="${esc(myName())}"></label>`,`<button class="btn" data-act="close">Hủy</button><button class="btn pri grow" data-act="saveName">Lưu</button>`);break;
+ case'saveName':{const n=$('#snName').value.trim();if(!n)break;const {error}=await SBC.from('profiles').update({display_name:n}).eq('id',SESS.user.id);if(error){toast('Không lưu được');break}await loadProfile();await cloudSync();closeSheet();render();toast('Đã đổi tên');break}
  case'gsearch':runSearch();break;
  case'clearres':UI.results=null;render();break;
  case'gsave':saveSheet(gToPlace(el.dataset.gid));break;
@@ -2900,10 +3057,16 @@ Xem trên Google Maps: ${gPlace(p)}
  case'delclip':S.clips=S.clips.filter(c=>c.id!==id);save();render();break;
  case'quickexp':closeSheet();UI.tab='split';UI.groupId=null;render();if(S.groups.length){openSheet('Thêm khoản chi vào nhóm',S.groups.map(g=>`<button class="listbtn" data-act="expin" data-id="${g.id}"><span class="av">${esc(ini(g.name))}</span><b class="grow">${esc(g.name)}</b></button>`).join('')+`<button class="btn block" data-act="newdebt">Ghi nợ nhanh với một người</button>`)}else groupSheet(false);break;
  case'expin':UI.groupId=id;UI.groupView='items';render();expSheet();break;
- case'addnote':{const pid=$('#rPlace').value;const t=$('#nText').value.trim();const cl=$('#nClip').value.trim();if(!t){toast('Vui lòng nhập nhận xét chung');break}if(cl&&!/^https:\/\//i.test(cl)){toast('Đường dẫn clip cần bắt đầu bằng https://');break}(S.notes[pid]=S.notes[pid]||[]).unshift({type:$('#nType').value,bill:+$('#nBill').value||0,text:t,good:$('#nGood').value.trim(),bad:$('#nBad').value.trim(),clip:cl,date:today(),ts:Date.now()});save();closeSheet();UI.tab='explore';UI.feed='feed';render();$('#main').scrollTop=0;toast('Đã đăng nhận xét');break}
- case'delnote':S.notes[id].splice(+el.dataset.i,1);save();placeSheet(id);render();break;
+ case'addnote':{const pid=$('#rPlace').value;const p=findPlace(pid);const t=$('#nText').value.trim();const cl=$('#nClip').value.trim();if(!t){toast('Vui lòng nhập nhận xét chung');break}if(cl&&!/^https:\/\//i.test(cl)){toast('Đường dẫn clip cần bắt đầu bằng https://');break}
+ const row={type:$('#nType').value,bill:+$('#nBill').value||0,text:t,good:$('#nGood').value.trim(),bad:$('#nBad').value.trim(),clip:cl};
+ if(CLOUD()){if(needLogin())break;if(isBanned()){toast('Tài khoản đã bị khóa đăng bài');break}el.disabled=true;try{await apiPost('review',{place_key:pid,place_name:p?p.name:'',pay_type:row.type,text:row.text,good:row.good,bad:row.bad,bill:row.bill,clip:row.clip});await cloudSync();delete RV[pid];closeSheet();UI.tab='explore';UI.feed='feed';render();toast('Đã đăng nhận xét')}catch(e){el.disabled=false;toast(e.message)}break}
+ const v=modCheck([row.text,row.good,row.bad].join('. '),true);if(!v.ok){localStrike(v);toast(v.reason);break}
+ (S.notes[pid]=S.notes[pid]||[]).unshift({...row,date:today(),ts:Date.now()});save();closeSheet();UI.tab='explore';UI.feed='feed';render();$('#main').scrollTop=0;toast('Đã đăng nhận xét');break}
+ case'delnote':if(CLOUD()){const n=RV[id][+el.dataset.i];await SBC.from('reviews').delete().eq('id',n.id);delete RV[id];await cloudSync();placeSheet(id);render();break}S.notes[id].splice(+el.dataset.i,1);save();placeSheet(id);render();break;
  case'addplace':addPlaceSheet();break;
- case'saveplace':{const n=$('#apName').value.trim(),ad=$('#apAddr').value.trim();if(!n||!ad){toast('Vui lòng nhập tên và địa chỉ');break}S.custom.unshift({id:uid('c'),name:n,addr:ad,landmark:$('#apMark').value.trim(),menu:/^https:\/\//i.test($('#apMenu').value.trim())?$('#apMenu').value.trim():'',cat:'custom',ccat:$('#apCat').value,area:$('#apArea').value,tags:[...document.querySelectorAll('[name=apt]:checked')].map(i=>i.value)});save();closeSheet();render();toast('Đã thêm địa điểm');break}
+ case'saveplace':{const n=$('#apName').value.trim(),ad=$('#apAddr').value.trim();if(!n||!ad){toast('Vui lòng nhập tên và địa chỉ');break}const row={name:n,addr:ad,landmark:$('#apMark').value.trim(),menu:/^https:\/\//i.test($('#apMenu').value.trim())?$('#apMenu').value.trim():'',grp:$('#apCat').value,area:$('#apArea').value,tags:[...document.querySelectorAll('[name=apt]:checked')].map(i=>i.value)};
+ if(CLOUD()){if(needLogin())break;el.disabled=true;try{await apiPost('place',row);await cloudSync();closeSheet();render();toast('Đã chia sẻ quán cho cộng đồng')}catch(e){el.disabled=false;toast(e.message)}break}
+ const v=modCheck(row.name+'. '+row.addr+'. '+row.landmark,true);if(!v.ok){localStrike(v);toast(v.reason);break}S.custom.unshift({id:uid('c'),...row,cat:'custom',ccat:row.grp});save();closeSheet();render();toast('Đã thêm địa điểm');break}
  case'delplace':S.custom=S.custom.filter(p=>p.id!==id);S.lists.forEach(l=>l.ids=l.ids.filter(x=>x!==id));S.saved=S.saved.filter(x=>x!==id);S.clips=S.clips.filter(c=>c.placeId!==id);delete S.notes[id];save();closeSheet();render();break;
  case'newmeet':closeSheet();meetSheet(id);break;
  case'addOpt':addOpt('');break;
@@ -2945,7 +3108,7 @@ Xem trên Google Maps: ${gPlace(p)}
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='q'){UI.q=t.value;const g=$('#gbtn');if(g)g.href=gSearch(gQuery());const p=$('#qprev');if(p)p.firstChild&&(p.firstChild.textContent=`Từ khóa: “${gQuery()}”. `)}
  if(t.id==='eAmt'||t.classList.contains('eV'))updExp();
- if(t.id==='tCount')syncNames();if(t.id==='tBudget')updBudget();
+ if(t.id==='tCount')syncNames();if(t.id==='tagQ')tagSearch(t.value);if(t.id==='dText'){const c=$('#dCount');if(c)c.textContent=t.value.length+'/600'}if(t.id==='tBudget')updBudget();
 });
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='season'){UI.season=t.value;render()}
@@ -2954,7 +3117,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||d.v!==1)throw 0;S=Object.assign(blank(),d);save();render();toast('Đã khôi phục dữ liệu')}catch(err){toast('Tệp sao lưu không hợp lệ')}};r.readAsText(t.files[0])}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.id==='q'&&API){e.preventDefault();runSearch()}});
-render();if(!S.welcomed)welcome();apiCheck();loadWiki();
+render();if(!S.welcomed)welcome();apiCheck();loadWiki();cloudInit();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
