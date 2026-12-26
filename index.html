@@ -119,6 +119,10 @@ details.fold .in{padding:0 16px 14px;font-size:14.5px}
 .pic{isolation:isolate;position:relative;aspect-ratio:4/3;display:grid;place-items:center;width:100%;overflow:hidden}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic .rate{position:absolute;right:12px;top:12px;background:rgb(0 0 0/.72);color:#fff;font-size:13px;font-weight:700;padding:5px 10px;border-radius:99px}.pic .by{position:absolute;right:10px;bottom:8px;color:#fff;font-size:11px;text-shadow:0 1px 3px rgb(0 0 0/.8);max-width:60%;text-align:right}.pic svg{width:42%;height:auto}
 .pic .tag{position:absolute;left:12px;bottom:12px;background:rgb(255 255 255/.92);color:#1A1918;font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px}
 .sheet .pic{border-radius:16px;aspect-ratio:16/9}
+.dishes{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 12px;scrollbar-width:none;scroll-snap-type:x proximity}.dishes::-webkit-scrollbar{display:none}.sheet .dishes{padding:0 0 10px}
+.dish{position:relative;flex:0 0 92px;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;scroll-snap-align:start;transition:transform .2s}.dish:active{transform:scale(.96)}.dish img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--soft)}.dish span{display:block;font-size:12.5px;font-weight:600;line-height:1.25;margin-top:5px}
+.dishes.big .dish{flex-basis:138px}.dish a{display:block;font-size:11px;color:var(--mute);line-height:1.3;margin-top:2px;text-decoration:none}.dish .x{position:absolute;right:6px;top:6px;background:rgb(0 0 0/.6);color:#fff}
+.dish.add{cursor:pointer}.dish.add i{display:grid;place-items:center;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:12px;font:400 30px/1 inherit;font-style:normal;color:var(--mute)}.dish.add input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}
 .post .tap{display:block;border:0;padding:0;background:none;width:100%}
 .pacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
 .pacts>*{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;min-height:56px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none}
@@ -160,7 +164,7 @@ nav.tabs .plus span.p{transition:transform .2s}nav.tabs .plus:active span.p{tran
 .more{display:flex;justify-content:center;align-items:center;gap:10px;min-height:60px;margin-bottom:10px}
 .spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .mention{display:block;width:calc(100% - 28px);margin:10px 14px 0;text-align:left;border:0;border-radius:12px;background:var(--acc-soft);color:var(--ink);padding:9px 12px;font-size:14px}.mention b{color:var(--acc)}
-.composer{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:14px;text-align:left;min-height:60px}.composer svg{width:20px;height:20px;color:var(--mute)}
+.composer .av svg{color:#fff}.composer{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:14px;text-align:left;min-height:60px}.composer svg{width:20px;height:20px;color:var(--mute)}
 .thrlist{padding:0 16px}.thr{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.thr:last-child{border-bottom:0}.thr.rise{opacity:1;transform:none}
 .ttext{margin:4px 0 8px;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .tagchip{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:8px 10px;margin-bottom:6px}.tagchip svg{width:18px;height:18px;color:var(--acc);flex:none}.tagchip small{display:block;color:var(--mute);font-size:12.5px}.tagchip b{font-size:14.5px}
@@ -2516,20 +2520,20 @@ var qrcode = function() {
 const SRC_MICH='https://guide.michelin.com/sg/en/article/dining-out/michelin-street-food-in-hanoi';
 const SRC_MICH25='https://e.vnexpress.net/photo/food-recipes/michelin-guide-names-5-new-hanoi-bib-gourmand-eateries-4896461.html';
 const PLACES=[
- {id:'p1',ph:{u:'1503764654157-72d979d9af2f',by:'Sharon Chen'},wiki:'Pho',name:'Phở Gà Nguyệt',addr:'5B Phủ Doãn, Hà Nội',area:'hk',cat:'noodle',dish:'Phở gà',award:'Michelin Bib Gourmand',src:'https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/pho-ga-nguyet'},
+ {id:'p1',wiki:'Pho',name:'Phở Gà Nguyệt',addr:'5B Phủ Doãn, Hà Nội',area:'hk',cat:'noodle',dish:'Phở gà',award:'Michelin Bib Gourmand',src:'https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/pho-ga-nguyet'},
  {id:'p2',ph:{u:'1533787761082-492a5b83e614',by:'Lightscape'},wiki:'Pho',name:'Phở Khôi Hói',addr:'50 Hàng Vải, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
  {id:'p3',ph:{u:'1503764654157-72d979d9af2f',by:'Sharon Chen'},wiki:'Pho',name:'Phở Bò Lâm',addr:'48 Hàng Vải, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
  {id:'p4',ph:{u:'1533787761082-492a5b83e614',by:'Lightscape'},wiki:'Pho',name:'Phở Gia Truyền Bát Đàn',addr:'49 Bát Đàn, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
  {id:'p5',ph:{u:'1503764654157-72d979d9af2f',by:'Sharon Chen'},wiki:'Pho',name:'Phở Bò Ấu Triệu',addr:'34 Ấu Triệu, Hà Nội',area:'hk',cat:'noodle',dish:'Phở bò',award:'Michelin Bib Gourmand',src:SRC_MICH},
  {id:'p6',ph:{u:'1583316175701-0bc5f25a0a44',by:'Markus Winkler'},wiki:'Bún chả',name:'Tuyết Bún Chả 34',addr:'34 Hàng Than, Hà Nội',area:'bd',cat:'noodle',dish:'Bún chả',award:'Michelin Bib Gourmand',src:SRC_MICH},
  {id:'p7',ph:{u:'1583316175701-0bc5f25a0a44',by:'Markus Winkler'},wiki:'Bún chả',name:'Bún Chả Đắc Kim',addr:'1 Hàng Mành, Hà Nội',area:'hk',cat:'noodle',dish:'Bún chả',award:'Michelin Selected',src:SRC_MICH},
- {id:'p8',ph:{u:'1583316175701-0bc5f25a0a44',by:'Markus Winkler'},wiki:'Bún chả',name:'Bún Chả Hương Liên',addr:'24 Lê Văn Hưu, Hà Nội',area:'hbt',cat:'noodle',dish:'Bún chả',award:'Michelin Selected',src:SRC_MICH},
+ {id:'p8',dishes:['buncha','nemran','bia'],ph:{u:'1583316175701-0bc5f25a0a44',by:'Markus Winkler'},wiki:'Bún chả',name:'Bún Chả Hương Liên',addr:'24 Lê Văn Hưu, Hà Nội',area:'hbt',cat:'noodle',dish:'Bún chả',award:'Michelin Selected',src:SRC_MICH},
  {id:'p9',wiki:'Bánh cuốn',name:'Bánh Cuốn Bà Xuân',addr:'16 Hòe Nhai, Hà Nội',area:'bd',cat:'hanoi',dish:'Bánh cuốn',award:'Michelin Selected',src:SRC_MICH},
- {id:'p10',ph:{u:'1583316175701-0bc5f25a0a44',by:'Markus Winkler'},wiki:'Bánh cuốn',name:'Bánh Cuốn Bà Hoành',addr:'66 Tô Hiến Thành, Hà Nội',area:'hbt',cat:'hanoi',dish:'Bánh cuốn, bún chả',award:'Michelin Selected',src:SRC_MICH},
- {id:'p11',ph:{u:'1543355890-20bc0a26fda1',by:'Josh Stewart'},wiki:'Vietnamese cuisine',name:'Mậu Dịch Số 37',addr:'136 Trần Vũ, Hà Nội',area:'bd',cat:'hanoi',dish:'Món Hà Nội truyền thống',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
- {id:'p12',ph:{u:'1543355890-20bc0a26fda1',by:'Josh Stewart'},wiki:'Vietnamese cuisine',name:'Hà Thành Mansion',addr:'14 Ngô Văn Sở, Hà Nội',area:'hk',cat:'hanoi',dish:'Món Việt',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
+ {id:'p10',wiki:'Bánh cuốn',name:'Bánh Cuốn Bà Hoành',addr:'66 Tô Hiến Thành, Hà Nội',area:'hbt',cat:'hanoi',dish:'Bánh cuốn, bún chả',award:'Michelin Selected',src:SRC_MICH},
+ {id:'p11',dishes:['nemran','mamcom'],ph:{u:'1543355890-20bc0a26fda1',by:'Josh Stewart'},wiki:'Vietnamese cuisine',name:'Mậu Dịch Số 37',addr:'136 Trần Vũ, Hà Nội',area:'bd',cat:'hanoi',dish:'Món Hà Nội truyền thống',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
+ {id:'p12',dishes:['chaca','nemran','bunthang'],ph:{u:'1543355890-20bc0a26fda1',by:'Josh Stewart'},wiki:'Vietnamese cuisine',name:'Hà Thành Mansion',addr:'14 Ngô Văn Sở, Hà Nội',area:'hk',cat:'hanoi',dish:'Món Việt',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
  {id:'p13',wiki:'Cellophane noodles',name:'Miến Lươn Chân Cầm',addr:'1 Chân Cầm, Hà Nội',area:'hk',cat:'noodle',dish:'Miến lươn',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
- {id:'p14',wiki:'Buddhist cuisine',name:'Ưu Đàm Chay',addr:'55 Nguyễn Du, Hà Nội',area:'hk',cat:'veg',dish:'Món chay',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
+ {id:'p14',dishes:['chay','chaydau','chaycuon'],wiki:'Buddhist cuisine',name:'Ưu Đàm Chay',addr:'55 Nguyễn Du, Hà Nội',area:'hk',cat:'veg',dish:'Món chay',award:'Michelin Bib Gourmand 2025',src:SRC_MICH25},
  {id:'p15',ph:{u:'1643786661474-fb8d10ceb44f',by:'Elena Leya'},wiki:'Egg coffee',name:'Cà Phê Giảng',addr:'39 Nguyễn Hữu Huân, Hà Nội',area:'hk',cat:'cafe',dish:'Cà phê trứng, từ năm 1946',award:'Quán lâu đời',src:'https://vietnamnews.vn/life-style/717886/wake-up-and-smell-the-egg-coffee.html'},
  {id:'p16',ph:{u:'1647169953827-a7c85f324caf',by:'Vu Nguyen'},wiki:'Bánh mì',name:'Bánh Mì 25',addr:'25 Hàng Cá, Hà Nội',area:'hk',cat:'hanoi',dish:'Bánh mì',award:'Được giới thiệu trên báo',src:'https://baolamdong.vn/banh-mi-ha-noi-cam-nang-cac-hang-ngon-nuc-tieng-thu-do-399543.html'},
  {id:'t1',ph:{u:'1631972637651-e4bb609b9185',by:'Elliot Andrews'},wiki:'Hanoi',name:'Phố Phan Đình Phùng',addr:'Phan Đình Phùng, Hà Nội',area:'bd',cat:'trip',dish:'Dạo phố, chụp ảnh mùa thu',seasons:['autumn']},
@@ -2609,6 +2613,107 @@ const ART={
 };
 const art=c=>{const a=ART[c]||ART.custom;return `<div class="art" style="background:${a[0]}"><svg viewBox="0 0 48 48">${a[2].replaceAll('CLR',a[1])}</svg></div>`};
 
+/* ================= ẢNH MÓN MẪU (Wikimedia Commons, giấy phép mở) ================= */
+const DISH=Object.fromEntries([["phoga","Phở gà","8/81/Vietnamsk%C3%A1_ku%C5%99ec%C3%AD_pol%C3%A9vka_%E2%80%9Cph%E1%BB%9F_g%C3%A0%E2%80%9C_se_%C5%A1irok%C3%BDmi_r%C3%BD%C5%BEov%C3%BDmi_nudlemi_02.JPG","Horakvlado","CC BY-SA 4.0","phở gà",0],
+["phoxao","Phở xào","9/90/Ph%E1%BB%9F_x%C3%A0o_b%C3%B2.jpg","Codename5281","CC BY-SA 3.0","phở xào",0],
+["phobo","Phở bò","9/99/Ph%E1%BB%9F_b%C3%B2%2C_C%E1%BA%A7u_Gi%E1%BA%A5y%2C_H%C3%A0_N%E1%BB%99i.jpg","Codename5281","CC BY-SA 3.0","phở bò|phở",0],
+["buncha","Bún chả","b/b7/B%C3%BAn_ch%E1%BA%A3_H%C3%A0_N%E1%BB%99i_%28th%E1%BB%8Bt_n%C6%B0%E1%BB%9Bng%29_t%E1%BA%A1i_Nguy%E1%BB%85n_S%C6%A1n%2C_T%C3%A2n_Ph%C3%BA_%282%29.jpg","Phương Huy","Phạm vi công cộng","bún chả",0],
+["bundau","Bún đậu mắm tôm","5/5a/B%C3%BAn_%C4%91%E1%BA%ADu_m%E1%BA%AFm_t%C3%B4m.jpg","trungnguyen299","CC BY-SA 2.0","bún đậu mắm tôm|bún đậu",0],
+["bunrieu","Bún riêu","3/3b/B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg","TarnishedPath","CC BY-SA 4.0","bún riêu cua|bún riêu",0],
+["bunoc","Bún ốc","a/a7/Bun_oc_Hoe_Nhai.JPG","Rungbachduong","CC BY-SA 3.0","bún ốc",0],
+["bunthang","Bún thang","6/64/B%C3%BAn_thang.JPG","Nguyễn Thanh Quang","CC BY-SA 3.0","bún thang",0],
+["bunbo","Bún bò Huế","0/04/B%C3%BAn_b%C3%B2_Hu%E1%BA%BF_-_Ch%E1%BB%A3_%C4%90%C3%B4ng_Ba_%282024%29_-_img_02.jpg","Chainwit.","CC BY 4.0","bún bò huế",0],
+["bunthit","Bún thịt nướng","4/47/Bun_thit_nuong.jpg","Lưu Ly","Phạm vi công cộng","bún thịt nướng",0],
+["mien","Miến lươn","d/d7/Mien_luon_Hang_Dieu.JPG","Rungbachduong","CC BY-SA 3.0","miến lươn",0],
+["luon","Lươn xào","0/02/Vinh_-_dish_of_eel_and_green_banana_Mar_2024.jpg","Dominic Nelson","CC BY-SA 4.0","lươn xào|lươn",0],
+["miquang","Mì Quảng","5/57/M%C3%AC_Qu%E1%BA%A3ng%2C_Da_Nang%2C_Vietnam.jpg","Christopher Crouzet","CC BY-SA 4.0","mì quảng",0],
+["hutieu","Hủ tiếu","2/2a/Hu_Tieu_Nam_Vang.jpg","Dianne Flor Reyno","CC BY 2.0","hủ tiếu|hủ tíu",0],
+["banhcanh","Bánh canh","c/c4/Banh-Canh-Noodle-Soup.jpg","Kham Tran","CC BY 3.0","bánh canh",0],
+["banhcuon","Bánh cuốn","b/b2/B%C3%A1nh_cu%E1%BB%91n_Thanh_Tr%C3%AC.jpg","Casablanca1911","Phạm vi công cộng","bánh cuốn",0],
+["banhmi","Bánh mì","6/6c/B%C3%A1nh_m%C3%AC_th%E1%BB%8Bt_ngu%E1%BB%99i.jpg","Minh Nguyen","CC BY-SA 4.0","bánh mì|bánh mỳ",0],
+["banhxeo","Bánh xèo","5/59/Banh_Xeo_with_fish_sauce_and_vegetables.jpg","HungryHuy","CC BY 2.0","bánh xèo",0],
+["banhtom","Bánh tôm","2/27/L%E1%BB%85_h%E1%BB%99i_%E1%BA%A9m_th%E1%BB%B1c_C%E1%BB%ADa_Vi%E1%BB%87t_th4n2023_%C4%91%E1%BA%B7c_s%E1%BA%A3n_b%C3%A1nh_t%C3%B4m_H%E1%BB%93_T%C3%A2y_%282%29.jpg","Phương Huy","CC BY-SA 4.0","bánh tôm",0],
+["banhgio","Bánh giò","9/91/B%C3%A1nh_gi%C3%B2.jpg","Thang Nguyen","CC BY-SA 2.0","bánh giò",0],
+["botloc","Bánh bột lọc","9/91/B%C3%A1nh_b%E1%BB%99t_l%E1%BB%8Dc_saigonnais.jpg","Vietcuongdao","CC BY-SA 4.0","bánh bột lọc|bột lọc",0],
+["nemran","Nem rán","0/0d/Nem_r%C3%A1n_gi%C3%B2n%2C_ng23th9n2022_%282%29.jpg","Phương Huy","CC BY-SA 4.0","nem rán|nem cua bể|nem hải sản|nem cua|chả giò|nem",0],
+["nemchua","Nem chua","3/3c/Nem_Chua.jpg","Joshua Rappeneker","CC BY-SA 2.0","nem chua",0],
+["goicuon","Gỏi cuốn","0/03/Summer_roll.jpg","Wikimedia Commons","CC BY 2.0","gỏi cuốn|nem cuốn",0],
+["chaca","Chả cá","8/8a/Ch%E1%BA%A3_c%C3%A1_L%C3%A3_V%E1%BB%8Dng_H%C3%A0_N%E1%BB%99i.jpg","Phương Huy","Phạm vi công cộng","chả cá lã vọng|chả cá",0],
+["comtam","Cơm tấm","b/b0/C%C6%A1m_T%E1%BA%A5m%2C_Da_Nang%2C_Vietnam.jpg","Christopher Crouzet","CC BY-SA 4.0","cơm tấm",0],
+["comga","Cơm gà","2/29/C%C6%A1m_g%C3%A0_s%C6%B0%E1%BB%9Dn_n%C6%B0%E1%BB%9Bng%2C_ng23th8n2022_%28%C4%90%C3%B9i_g%C3%A0_n%C6%B0%E1%BB%9Bng%29_%285%29.jpg","Phương Huy","CC0","cơm gà",0],
+["comrang","Cơm rang","c/c3/Koh_Mak%2C_Thailand%2C_Fried_rice_with_seafood%2C_Thai_fried_rice.jpg","Vyacheslav Argenberg","CC BY 4.0","cơm rang|cơm chiên",0],
+["xoicom","Xôi cốm","4/41/X%C3%B4i_C%E1%BB%91m_H%C3%A0_N%E1%BB%99i%2C_Vi%E1%BB%87t_Nam.jpg","Hoang.thu02091989","CC BY-SA 4.0","xôi cốm",0],
+["xoi","Xôi","9/9f/X%C3%B4i_gi%C3%B2_tr%E1%BB%A9ng.jpg","Viethavvh","CC BY-SA 4.0","xôi",0],
+["chao","Cháo","5/58/Chinese_rice_congee.jpg","Daiju Azuma","CC BY-SA 2.5","cháo",0],
+["lau","Lẩu","9/91/Hot_Pot.jpg","Praneeth Thalla","CC BY-SA 4.0","lẩu|hotpot|hot pot",0],
+["nuong","Đồ nướng","6/63/Korean_BBQ_Seoul.jpg","kallerna","CC BY-SA 4.0","đồ nướng|bbq|nướng",0],
+["thitnuong","Thịt nướng","9/92/M%C3%B3n_th%E1%BB%8Bt_n%C6%B0%E1%BB%9Bng%2C_ng4th1n2022_%281%29.jpg","Phương Huy","CC BY-SA 4.0","thịt nướng|thịt xiên",0],
+["haisan","Hải sản","a/ae/Plateau_van_zeevruchten.jpg","Frits Hoogesteger","CC BY-SA 3.0","hải sản|seafood",0],
+["vit","Vịt quay","b/bb/Vit-quay-bac-kinh-by-vit-quay-to-thi.jpg","Vitquaytothi","CC BY-SA 4.0","vịt quay",1],
+["changa","Chân gà nướng","9/96/SG_th1n2023_%28ch%C3%A2n_g%C3%A0_v%C3%A0_c%C3%A1nh_g%C3%A0_n%C6%B0%E1%BB%9Bng%29_%282%29.jpg","Phương Huy","CC BY-SA 4.0","chân gà nướng|chân gà",0],
+["bone","Bò né","f/fd/B%C3%B2_n%C3%A9_%28b%C3%B2_Gia_Lai%29_ng8th2n2021_%283%29.jpg","Phương Huy","CC0","bò né",0],
+["garan","Gà rán","2/2c/Fried-Chicken-Set.jpg","Evan-Amos","CC0","gà rán|fried chicken",0],
+["chay","Món chay","b/b7/M%C3%B3n_%C4%83n_T%E1%BA%BFt_2023_%28b%E1%BB%AFa_c%C6%A1m_gia_%C4%91%C3%ACnh%2C_m%C3%A2m_c%C6%A1m%2C_m%C3%B3n_chay%29_%282%29.jpg","Phương Huy","CC BY-SA 4.0","món chay|cơm chay|quán chay|nhà hàng chay|lẩu chay|chay",0],
+["chaydau","Đậu phụ, nấm","9/94/House_Special_Tofu_%26_Mushroom_-_The_Big_Bowl_2023-10-25.jpg","Andy Li","CC0","đậu phụ|nấm",0],
+["chaycuon","Nem cuốn chay","0/02/G%E1%BB%8Fi_Cu%E1%BB%91n_Chay_Vietnamese_Fresh_Vegetarian_Spring_Roll_2019-1599.jpg","Paul R. Burley","CC BY-SA 4.0","nem chay|cuốn chay",0],
+["trangnuong","Bánh tráng nướng","d/d8/Pizzabanhtrangnuong1.jpg","Huutai11791","CC BY-SA 3.0","bánh tráng nướng|bánh tráng",0],
+["sushi","Sushi","6/60/Sushi_platter.jpg","chidorian","CC BY-SA 2.0","sushi|sashimi",0],
+["ramen","Ramen","c/c3/Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg","Quercus acuta","CC BY-SA 4.0","ramen",0],
+["tteok","Tteokbokki","5/56/Korean.snacks-Tteokbokki-08.jpg","jetalone","CC BY 2.0","tteokbokki|tokbokki|bánh gạo cay",0],
+["gimbap","Gimbap","0/0e/Gimbap_%28pixabay%29.jpg","changupn","CC0","gimbap|kimbap|kimpap",0],
+["dimsum","Dimsum","8/81/Chinese_DimSum_%289023590541%29.jpg","LeonardKong","CC BY 2.0","dimsum|dim sum|há cảo",0],
+["pizza","Pizza","9/91/Pizza-3007395.jpg","igorovsyannykov","CC0","pizza",0],
+["burger","Burger","0/0b/RedDot_Burger.jpg","Hongreddotbrewhouse","CC BY-SA 3.0","burger|hamburger",0],
+["steak","Bít tết","f/f4/Steak_with_shitaki_mushrooms.jpg","Jon Sullivan","Phạm vi công cộng","bít tết|beefsteak|steak",0],
+["mamcom","Mâm cơm Việt","4/46/2023-07-28_Cuisine_of_Hanoi_%E4%B8%80%E8%88%AC%E5%AE%B6%E5%BA%AD%E3%83%99%E3%83%88%E3%83%8A%E3%83%A0%E6%96%99%E7%90%86DSCF0706.jpg","Matsuoka.A","CC BY-SA 4.0","mâm cơm|cơm nhà|món việt|món hà nội|cơm quê|cơm niêu",0],
+["cftrung","Cà phê trứng","7/7f/C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng_%28egg_coffee%29.jpg","Baoothersks","CC BY-SA 4.0","cà phê trứng|egg coffee",0],
+["cfsua","Cà phê phin","b/b7/Viet-coffee.jpg","Mike Verdone","Phạm vi công cộng","cà phê sữa|cà phê phin|nâu đá|cà phê nâu",0],
+["bacxiu","Bạc xỉu","3/3d/B%E1%BA%A1c_x%E1%BB%89u_%C4%91%C3%A1.png","Dương Vinh Hoàng","CC BY-SA 4.0","bạc xỉu",0],
+["latte","Cà phê","e/e4/Latte_and_dark_coffee.jpg","Bex Walton","CC BY 2.0","cà phê|cafe|café|coffee|cà fê|latte",0],
+["trasua","Trà sữa","5/53/Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg","Battlesnake1","CC0","trà sữa",0],
+["tra","Trà","d/d3/Longjing_tea_steeping_in_gaiwan.jpg","Difference engine","CC BY-SA 4.0","trà",0],
+["sinhto","Sinh tố","0/0c/Kiwi_Smoothie.jpg","rawpixel.com","CC0","sinh tố|smoothie",0],
+["bia","Bia hơi","0/0a/Bia_hoi.jpg","Wikimedia Commons","CC BY-SA 2.0","bia hơi|bia",0],
+["cocktail","Cocktail","8/80/15-09-26-RalfR-WLC-0084.jpg","Ralf Roletschek","CC BY-SA 3.0","cocktail",0],
+["banhngot","Bánh ngọt","e/ef/Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg","Daria Yakovleva","CC0","bánh ngọt|bánh kem|cake|tiramisu",0],
+["croissant","Croissant","2/2a/Croissant-Petr_Kratochvil.jpg","Petr Kratochvil","CC0","croissant|bánh sừng bò",0],
+["kemtt","Kem Tràng Tiền","f/f5/Kem_Tr%C3%A0ng_Ti%E1%BB%81n_%E1%BB%90c_Qu%E1%BA%BF.jpg","Min Trang","CC BY-SA 4.0","kem tràng tiền",0],
+["kem","Kem","f/f3/Vanilla_Ice_Cream_Cone_at_Camp_Manitoulin.jpg","Steven Depolo","CC BY 2.0","kem|gelato",1],
+["chexoai","Chè xoài","2/2a/Ch%C3%A8_xo%C3%A0i.jpg","Mạnh An","CC BY-SA 3.0","chè xoài",0],
+["che","Chè","0/06/Ch%C3%A8_h%E1%BA%A1t_sen_%C4%90%C3%B4ng_H%C3%A0_nh%C3%A0_l%C3%A0m_v%C3%A0o_n%C4%83m_2016.jpg","Phương Huy","CC BY-SA 4.0","chè",330],
+["taupho","Tào phớ","3/3b/%E8%B1%86%E8%85%90%E8%8A%B1.jpg","Pauloleong2002","CC BY-SA 4.0","tào phớ|tàu hũ|tàu hủ",0],
+["gom","Làm gốm","1/1d/Japanese_wheel_pottery_workshop_02.jpg","Lodz Design","CC BY 2.0","làm gốm|gốm|pottery",0],
+["ve","Vẽ tranh","a/a9/Painting_Class_in_Sanur_with_Noella_Roos.JPG","Noella Roos","CC BY-SA 3.0","vẽ tranh|tô tượng|vẽ",0],
+["bac","Làm trang sức bạc","0/03/Making_a_silver_chain%2C_22_%2825%29.jpg","W.carter","CC BY-SA 4.0","làm bạc|nhẫn bạc|trang sức bạc",0],
+["hoa","Cắm hoa","f/fe/Florist_putting_a_bouquet_together.jpg","direct2Florist","CC BY 2.0","cắm hoa",0],
+["len","Móc len","f/f9/Leftie_crochet.jpg","Kravk","CC0","móc len|đan len",0],
+["bida","Bi-a","c/cf/Billiards_table_3.jpg","Kurt Kaiser","CC0","bi a|bida|billiards|billiard",0],
+["rap","Rạp chiếu phim","7/75/Auditorium_at_Maxim_in_May_2024.jpg","JIP","CC BY-SA 4.0","rạp chiếu phim|rạp|cinema|cgv|lotte cinema",0],
+["game","Khu trò chơi","6/6a/American_Classic_Arcade_Museum_Interior.jpg","Funspotarcade","CC BY-SA 4.0","khu trò chơi|game center|arcade",0],
+["board","Board game","8/88/Table_Taft_Board_Game_Caf%C3%A9_interior.jpg","Crumpylicious Blog","CC BY 2.0","board game|boardgame",0],
+["escape","Phòng giải mã","5/5f/Escape_Quest_-_The_Black_Widow_1.jpg","Hudson Bloom","CC BY-SA 4.0","escape room|phòng giải mã|phòng thoát hiểm",0],
+["pickle","Pickleball","b/b6/Pickle_Pro_Tour_2025_2.jpg","CarVeFe","CC0","pickleball",0]].map(([k,n,f,by,lic,t,w])=>[k,{n,f,by,lic,t:t.split('|'),w}]));
+// Cụm từ không có ảnh đúng món: bỏ qua thay vì gán nhầm sang món gần giống.
+const NODISH=['phở cuốn','bún chả cá','bún cá','bánh trà','trà chanh','trà đá','bánh mì chảo','xôi chè','cháo lươn','miến trộn','bún nem','nem nướng'];
+const dNorm=s=>' '+String(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
+const DTERMS=[...Object.entries(DISH).flatMap(([k,d])=>d.t.map(t=>[t,k])),...NODISH.map(t=>[t,null])].sort((a,b)=>b[0].length-a[0].length);
+function dishFind(text){let t=dNorm(text);const bare=plain(t)===t;const hit=[];for(const [w,k] of DTERMS){const q=' '+(bare?plain(w):w)+' ';let i;while((i=t.indexOf(q))>=0){if(k)hit.push([i,k]);t=t.slice(0,i+1)+'\u0001'.repeat(q.length-2)+t.slice(i+q.length-1)}}return [...new Set(hit.sort((a,b)=>a[0]-b[0]).map(x=>x[1]))]}
+const DC={};
+function dishesOf(p){if(!p||p.cat==='trip')return [];const key=p.id+'|'+p.name+'|'+(p.dish||'');return DC[key]||(DC[key]=(p.dishes||[...new Set([...dishFind(p.dish),...dishFind(p.name)])]).slice(0,6))}
+const dishUrl=(k,w)=>{const d=DISH[k];return d.w===1?`https://upload.wikimedia.org/wikipedia/commons/${d.f}`:`https://thumb.wikimedia.org/wikipedia/commons/thumb/${d.f}/${d.w||w}px-${d.f.split('/')[2]}`};
+const dishSrc=k=>'https://commons.wikimedia.org/wiki/File:'+DISH[k].f.split('/')[2];
+const GCOVER={food:'mamcom',drink:'latte',bakery:'banhngot'};
+const myPics=id=>(S.photos||{})[id]||[];
+function dishStrip(p){const m=myPics(p.id),d=dishesOf(p);if(m.length+d.length<2)return'';return `<div class="dishes" aria-label="Ảnh món">${m.map(x=>`<button class="dish" data-act="place" data-id="${esc(p.id)}"><img src="${x}" alt=""><span>Ảnh bạn chụp</span></button>`).join('')}${d.map(k=>`<button class="dish" data-act="place" data-id="${esc(p.id)}"><img src="${dishUrl(k,250)}" alt="" loading="lazy" onerror="this.remove()"><span>${esc(DISH[k].n)}</span></button>`).join('')}</div>`}
+function dishBlock(p){if(p.cat==='trip')return'';const m=myPics(p.id),d=dishesOf(p);return `<h3 style="margin:16px 0 8px">Ảnh món</h3><div class="dishes big">${m.map((x,i)=>`<div class="dish"><img src="${x}" alt="Ảnh bạn chụp"><button class="x sm2" data-act="delpic" data-id="${esc(p.id)}" data-i="${i}" aria-label="Xóa ảnh">×</button><span>Ảnh bạn chụp</span></div>`).join('')}${d.map(k=>`<div class="dish"><img src="${dishUrl(k,500)}" alt="${esc(DISH[k].n)}" loading="lazy" onerror="this.remove()"><span>${esc(DISH[k].n)}</span><a href="${dishSrc(k)}" target="_blank" rel="noopener">${esc(DISH[k].by)} · ${DISH[k].lic}</a></div>`).join('')}${m.length<4?`<label class="dish add"><input type="file" accept="image/*" data-pic="${esc(p.id)}"><i>+</i><span>Thêm ảnh món tại quán</span></label>`:''}</div>${d.length?'<p class="mute" style="font-size:13px;margin:6px 0 0">Ảnh có ghi tên tác giả là ảnh minh họa món, không phải ảnh chụp tại quán.</p>':''}`}
+async function addPic(id,file){if(!file||!/^image\//.test(file.type)){toast('Vui lòng chọn một ảnh');return}
+ let src;try{const u=URL.createObjectURL(file);const im=new Image();im.src=u;await im.decode();const k=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);src=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(u)}catch(e){toast('Không đọc được ảnh này');return}
+ S.photos=S.photos||{};const old=myPics(id);S.photos[id]=[...old,src].slice(0,4);
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(old.length)S.photos[id]=old;else delete S.photos[id];save();toast('Bộ nhớ đã đầy, vui lòng xóa bớt ảnh cũ');return}
+ placeSheet(id);render();toast('Đã thêm ảnh món')}
+const dishPrev=t=>{const d=dishFind(t).slice(0,6);return d.length?`<div class="dishes">${d.map(k=>`<div class="dish"><img src="${dishUrl(k,250)}" alt="" onerror="this.remove()"><span>${esc(DISH[k].n)}</span></div>`).join('')}</div>`:''};
+const dishField=(id,v)=>`<label class="field"><span>Món chính</span><input type="text" id="${id}" data-dish maxlength="120" value="${esc(v||'')}" placeholder="Ví dụ: bún chả, nem rán"><small>Ảnh minh họa món sẽ tự hiện theo tên món.</small></label><div id="dishPrev">${dishPrev(v)}</div>`;
+
 /* ================= SHEET ================= */
 function openSheet(title,body,foot){$('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=body;$('#sheetFoot').innerHTML=foot||'';$('#sheetFoot').style.display=foot?'flex':'none';$('#sheet').hidden=false;$('#sheetBody').scrollTop=0;if(typeof hydrate==='function')hydrate()}
 const closeSheet=()=>{$('#sheet').hidden=true};
@@ -2616,14 +2721,14 @@ const closeSheet=()=>{$('#sheet').hidden=true};
 /* ================= KHÁM PHÁ ================= */
 const TL={self:'Tự chi trả',invited:'Được mời',sponsored:'Có tài trợ'};
 const usp=u=>`https://images.unsplash.com/photo-${u}?auto=format&fit=crop&w=900&q=75`;
-const big=(c,label,pid)=>{const a=ART[c]||ART.custom;const pl=pid&&findPlace(pid);const w=pl&&pl.wiki&&WIMG[pl.wiki];let img='',by='';
- if(pl&&pl.photo){img=photoUrl(pl.photo);by=(pl.photoBy?'Ảnh: '+pl.photoBy+' · ':'')+'Google Maps'}else if(pl&&pl.ph){img=usp(pl.ph.u);by=(pl.cat==='trip'?'Ảnh: ':'Ảnh minh họa: ')+pl.ph.by+' / Unsplash'}else if(w){img=w.src;by=(pl.cat==='trip'?'Ảnh':'Ảnh minh họa món')+': Wikipedia'}
+const big=(c,label,pid)=>{const a=ART[c]||ART.custom;const pl=pid&&findPlace(pid);const w=pl&&pl.wiki&&WIMG[pl.wiki];let img='',by='';const mine=pl?myPics(pl.id)[0]:'';const dk=pl&&pl.cat!=='trip'?dishesOf(pl)[0]:'';const gk=pl&&pl.cat==='custom'&&!dk?GCOVER[catGroup(pl)]:'';
+ if(mine){img=mine;by='Ảnh bạn chụp'}else if(pl&&pl.photo){img=photoUrl(pl.photo);by=(pl.photoBy?'Ảnh: '+pl.photoBy+' · ':'')+'Google Maps'}else if(pl&&pl.ph){img=usp(pl.ph.u);by=(pl.cat==='trip'?'Ảnh: ':'Ảnh minh họa: ')+pl.ph.by+' / Unsplash'}else if(dk){img=dishUrl(dk,960);by='Ảnh minh họa món: '+DISH[dk].by+' / Wikimedia'}else if(gk){img=dishUrl(gk,960);by='Ảnh minh họa loại hình: '+DISH[gk].by+' / Wikimedia'}else if(w){img=w.src;by=(pl.cat==='trip'?'Ảnh':'Ảnh minh họa món')+': Wikipedia'}
  return `<div class="pic${img?' ld':''}" style="background:${a[0]}"${pid?` data-pid="${esc(pid)}"`:''}><svg viewBox="0 0 48 48" class="ill">${a[2].replaceAll('CLR',a[1])}</svg>${pl&&pl.rating?`<span class="rate">${stars(pl.rating,pl.count)}</span>`:''}${img?`<img src="${esc(img)}" alt="" loading="lazy" onload="this.parentNode.classList.remove('ld');this.classList.add('on')" onerror="this.parentNode.classList.remove('ld');this.remove()"><span class="by">${esc(by)}</span>`:''}${label?`<span class="tag">${esc(label)}</span>`:''}</div>`};
 const pcat=p=>ART[p.cat]?p.cat:GART[catGroup(p)]||'custom';
 const inList=id=>S.lists.some(l=>l.ids.includes(id));
 const clipSrc=u=>/tiktok/i.test(u)?'TikTok':/instagram|instagr\.am/i.test(u)?'Instagram':/facebook|fb\.watch|fb\.com/i.test(u)?'Facebook':/youtu/i.test(u)?'YouTube':'Liên kết';
 function postActs(p){const sv=inList(p.id);return `<div class="pacts"><button data-act="save" data-id="${esc(p.id)}" aria-pressed="${sv}" aria-label="Lưu">${sv?IC.saved:IC.save}<span>${sv?'Đã lưu':'Lưu'}</span></button><button data-act="newmeet" data-id="${esc(p.id)}">${IC.meet}<span>Hẹn nhóm</span></button><a href="${gDir(p)}" target="_blank" rel="noopener">${IC.pin}<span>Chỉ đường</span></a><button data-act="share" data-id="${esc(p.id)}">${IC.share}<span>Chia sẻ</span></button></div>`}
-function placeCard(p){if(isLow(p))return REPL[p.id]?replCard(REPL[p.id],p):'';const clips=S.clips.filter(c=>c.placeId===p.id).length;return `<article class="post"><header class="ph"><span class="av">${esc(ini(p.name))}</span><div class="grow"><b>${esc(p.name)}</b><div class="mute">${esc(p.addr)}</div></div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:p.cat==='custom'?`<span class="badge">${p.shared?'Cộng đồng thêm':'Bạn đã thêm'}</span>`:p.cat==='gplace'&&p.openNow!=null?`<span class="badge ${p.openNow?'pos':''}">${p.openNow?'Đang mở cửa':'Đang đóng cửa'}</span>`:''}</header><button class="tap" data-act="place" data-id="${esc(p.id)}">${big(pcat(p),p.dish||GROUPS[catGroup(p)],p.id)}</button>${(m=>m?`<button class="mention" data-act="thread" data-id="${esc(m.id)}"><b>Cộng đồng</b> · ${esc(m.text.slice(0,110))}${m.text.length>110?'…':''}</button>`:'')(mentions(p.id)[0])}${postActs(p)}<div class="pc">${p.src?`Được giới thiệu bởi <a href="${p.src}" target="_blank" rel="noopener">${p.award&&p.award.startsWith('Michelin')?'Michelin Guide':'nguồn báo chí'}</a>. `:''}${clips?`${clips} clip đã ghim. `:''}<button class="lnk" data-act="place" data-id="${esc(p.id)}">Xem chi tiết và nhận xét</button></div></article>`}
+function placeCard(p){if(isLow(p))return REPL[p.id]?replCard(REPL[p.id],p):'';const clips=S.clips.filter(c=>c.placeId===p.id).length;return `<article class="post"><header class="ph"><span class="av">${esc(ini(p.name))}</span><div class="grow"><b>${esc(p.name)}</b><div class="mute">${esc(p.addr)}</div></div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:p.cat==='custom'?`<span class="badge">${p.gmaps?'Google Maps':p.shared?'Cộng đồng thêm':'Bạn đã thêm'}</span>`:p.cat==='gplace'&&p.openNow!=null?`<span class="badge ${p.openNow?'pos':''}">${p.openNow?'Đang mở cửa':'Đang đóng cửa'}</span>`:''}</header><button class="tap" data-act="place" data-id="${esc(p.id)}">${big(pcat(p),p.dish||GROUPS[catGroup(p)],p.id)}</button>${dishStrip(p)}${(m=>m?`<button class="mention" data-act="thread" data-id="${esc(m.id)}"><b>Cộng đồng</b> · ${esc(m.text.slice(0,110))}${m.text.length>110?'…':''}</button>`:'')(mentions(p.id)[0])}${postActs(p)}<div class="pc">${p.src?`Được giới thiệu bởi <a href="${p.src}" target="_blank" rel="noopener">${p.award&&p.award.startsWith('Michelin')?'Michelin Guide':'nguồn báo chí'}</a>. `:''}${clips?`${clips} clip đã ghim. `:''}<button class="lnk" data-act="place" data-id="${esc(p.id)}">Xem chi tiết và nhận xét</button></div></article>`}
 function reviewCard(r){const p=findPlace(r.placeId);if(!p)return'';return `<article class="post"><header class="ph"><span class="av" style="background:var(--acc);color:#fff">${esc(ini(r.name||myName()))}</span><div class="grow"><b>${esc(r.name||myName())}</b><div class="mute">nhận xét <button class="lnk" data-act="place" data-id="${esc(p.id)}">${esc(p.name)}</button> · ${fmtDate(r.date)}</div></div><span class="badge ${r.type==='self'?'pos':'acc'}">${TL[r.type]}</span></header>${r.text?`<div class="pc" style="padding-top:12px;font-size:15.5px">${esc(r.text)}</div>`:''}${r.good||r.bad?`<div class="pros">${r.good?`<div><b class="pos">Điểm cộng</b><span>${esc(r.good)}</span></div>`:''}${r.bad?`<div><b class="neg">Cần lưu ý</b><span>${esc(r.bad)}</span></div>`:''}</div>`:''}${r.bill?`<div class="pc mute">Chi phí thực tế: ${vnd(r.bill)}/người</div>`:''}${r.clip?`<div class="pc"><a class="btn sm" href="${esc(r.clip)}" target="_blank" rel="noopener">Xem clip trên ${clipSrc(r.clip)}</a></div>`:''}${postActs(p)}</article>`}
 function feedItems(){const rv=(CLOUD()?C.reviews:Object.entries(S.notes).flatMap(([pid,arr])=>arr.map(n=>({...n,placeId:pid})))).filter(r=>{const p=findPlace(r.placeId);return p&&passF(p)}).sort((a,b)=>(b.ts||0)-(a.ts||0));return {rv,places:filteredPlaces()}}
 const passF=p=>{const f=UI.f;return (!f.cats.length||f.cats.includes(catGroup(p)))&&(!f.areas.length||p.cat==='gplace'||f.areas.includes(p.area))&&(!f.saved||inList(p.id))};
@@ -2639,9 +2744,9 @@ function renderExplore(){
  const {rv,places}=feedItems();const ss=UI.season||curSeason();const sp=PLACES.filter(p=>(p.seasons||[]).includes(ss));
  const fsum=[...UI.f.cats.map(c=>CATS[c]),...UI.f.areas.map(a=>AREAS[a]),UI.f.saved?'Đã lưu':''].filter(Boolean).join(' · ');
  const season=`<article class="post"><header class="ph"><span class="av" style="background:${ART.trip[0]};color:${ART.trip[1]}">${IC.leaf}</span><div class="grow"><b>Gợi ý theo mùa</b><div class="mute">${esc(SEASONS[ss])}</div></div><select id="season" aria-label="Chọn mùa" style="min-height:38px;width:auto;font-size:14px">${Object.entries(SEASONS).map(([k,v])=>`<option value="${k}" ${k===ss?'selected':''}>${v.split(' (')[0]}</option>`).join('')}</select></header><div class="pc">${sp.map(p=>`<button class="srow" data-act="place" data-id="${p.id}"><b>${esc(p.name)}</b><span class="mute">${esc(p.dish)}</span></button>`).join('')}</div></article>`;
- const posts=[];let i=0;rv.forEach(r=>posts.push(reviewCard(r)));places.forEach((p,k)=>{posts.push(placeCard(p));if(k===1)posts.push(season)});if(places.length<2)posts.push(season);posts.unshift('<div class="sect"><b>Tuyển chọn</b><span class="mute">Michelin Guide, báo chí và cộng đồng</span></div>');
+ const posts=[];const added=places.filter(p=>p.cat==='custom');rv.forEach(r=>posts.push(reviewCard(r)));places.forEach((p,k)=>{if(p.cat==='custom')return;posts.push(placeCard(p));if(k===added.length+1)posts.push(season)});if(places.length-added.length<2)posts.push(season);if(places.length>added.length)posts.unshift('<div class="sect"><b>Tuyển chọn</b><span class="mute">Michelin Guide và báo chí</span></div>');if(added.length)posts.unshift('<div class="sect" id="newTop"><b>Quán mới thêm</b><span class="mute">'+added.length+' quán</span></div>',...added.map(placeCard));
  const hidden=API?places.filter(isLow).length:0;
- return head+`<div class="row between" style="margin:0 2px 10px"><span class="mute">${places.length-hidden} địa điểm${rv.length?` · ${rv.length} nhận xét của bạn`:''}${fsum?' · '+esc(fsum):''}</span><button class="btn sm" data-act="fopts">${IC.filter} Bộ lọc ${nf?`<span class="count">${nf}</span>`:''}</button></div>`+(places.length||rv.length?posts.join(''):`<div class="card empty"><b>Không có địa điểm phù hợp</b>Vui lòng bỏ bớt tiêu chí trong Bộ lọc.</div>`)+gStreamHtml()+`<button class="btn block" data-act="addplace" style="margin:12px 0 8px">Thêm quán chưa có trên Google Maps</button>`}
+ return head+`<button class="composer" data-act="import"><span class="av" style="background:var(--acc);color:#fff">${IC.pin}</span><span class="grow"><b style="display:block;font-size:15px">Thấy quán hay trên Google Maps?</b><span class="mute">Chia sẻ hoặc dán link để đưa vào bảng tin</span></span></button><div class="row between" style="margin:0 2px 10px"><span class="mute">${places.length-hidden} địa điểm${rv.length?` · ${rv.length} nhận xét của bạn`:''}${fsum?' · '+esc(fsum):''}</span><button class="btn sm" data-act="fopts">${IC.filter} Bộ lọc ${nf?`<span class="count">${nf}</span>`:''}</button></div>`+(places.length||rv.length?posts.join(''):`<div class="card empty"><b>Không có địa điểm phù hợp</b>Vui lòng bỏ bớt tiêu chí trong Bộ lọc.</div>`)+gStreamHtml()+`<button class="btn block" data-act="addplace" style="margin:12px 0 8px">Thêm quán chưa có trên Google Maps</button>`}
 function renderSaved(){if(UI.listId){const l=S.lists.find(x=>x.id===UI.listId);if(l){const ps=l.ids.map(findPlace).filter(Boolean);return `<button class="btn ghost" data-act="listback" style="padding:0">‹ Bộ sưu tập</button><div class="row between"><h2 class="grow">${esc(l.name)}</h2><button class="btn sm" data-act="sharelist" data-id="${l.id}">Chia sẻ</button></div><p class="sub">${ps.length} địa điểm</p>${ps.length?ps.map(placeCard).join(''):`<div class="card empty"><b>Bộ sưu tập trống</b>Nhấn “Lưu” trên bài đăng bất kỳ để thêm vào đây.</div>`}${l.id!=='fav'?`<button class="btn ghost danger block" data-act="dellist" data-id="${l.id}">Xóa bộ sưu tập</button>`:''}`}UI.listId=null}
  return `<div class="grid2">${S.lists.map(l=>{const f=findPlace(l.ids[0]);return `<button class="coll" data-act="openlist" data-id="${l.id}">${f?big(pcat(f),'',f.id):`<div class="pic" style="background:var(--soft)"></div>`}<b>${esc(l.name)}</b><span class="mute">${l.ids.length} địa điểm</span></button>`}).join('')}<button class="coll new" data-act="newlist"><div class="pic" style="background:var(--soft);font-size:34px;color:var(--mute)">+</div><b>Bộ sưu tập mới</b><span class="mute">Ví dụ: Quán hẹn hò</span></button></div>
  <div class="row between" style="margin:18px 2px 8px"><h3 style="margin:0">Clip đã ghim</h3><button class="btn sm" data-act="clip">Ghim clip</button></div>
@@ -2656,12 +2761,11 @@ function qOptsSheet(){openSheet('Tiêu chí tìm kiếm',`
  <div class="grp">Loại hình</div>${KINDS.map(([k,v])=>`<label class="check"><input type="checkbox" name="qk" value="${k}" ${UI.qKinds.includes(k)?'checked':''}>${v}</label>`).join('')}
  <div class="grp">Yêu cầu</div>${NEEDS.map(([k,v])=>`<label class="check"><input type="checkbox" name="qn" value="${k}" ${UI.qNeeds.includes(k)?'checked':''}>${v[0].toUpperCase()+v.slice(1)}</label>`).join('')}
  <div class="grp">Khu vực</div><label class="check"><input type="radio" name="qa" value="" ${!UI.qArea?'checked':''}>Toàn Hà Nội</label><label class="check"><input type="radio" name="qa" value="near" ${UI.qArea==='near'?'checked':''}>Gần vị trí của tôi</label>${Object.entries(AREAS).filter(([k])=>k!=='mb').map(([k,v])=>`<label class="check"><input type="radio" name="qa" value="${k}" ${UI.qArea===k?'checked':''}>${v}</label>`).join('')}
- <p class="mute" style="margin-top:12px">Google Maps hiển thị điểm đánh giá của từng địa điểm. Bản chính thức sẽ tự động ẩn địa điểm dưới 3,0 sao.</p>`,
+ <p class="mute" style="margin-top:12px">Điểm đánh giá của từng địa điểm hiển thị trên Google Maps.</p>`,
  `<button class="btn" data-act="qreset">Đặt lại</button><button class="btn pri grow" data-act="qapply">Áp dụng</button>`)}
 function fOptsSheet(){openSheet('Bộ lọc địa điểm',`
  <div class="grp">Loại hình</div>${Object.entries(GROUPS).map(([k,v])=>`<label class="check"><input type="checkbox" name="fc" value="${k}" ${UI.f.cats.includes(k)?'checked':''}>${v}</label>`).join('')}
  <div class="grp">Khu vực</div>${Object.entries(AREAS).map(([k,v])=>`<label class="check"><input type="checkbox" name="fa" value="${k}" ${UI.f.areas.includes(k)?'checked':''}>${v}</label>`).join('')}
- <div class="grp">Điểm Google tối thiểu</div>${[3,3.5,4,4.5].map(v=>`<label class="check"><input type="radio" name="fmin" value="${v}" ${UI.minStar===v?'checked':''}>Từ ${v.toFixed(1).replace('.',',')} sao trở lên${v===3?'<span class="mute">Mặc định</span>':''}</label>`).join('')}
  <div class="grp">Khác</div><label class="check"><input type="checkbox" name="fs" ${UI.f.saved?'checked':''}>Chỉ địa điểm đã lưu<span class="mute">${S.saved.length}</span></label>`,
  `<button class="btn" data-act="freset">Đặt lại</button><button class="btn pri grow" data-act="fapply">Xem kết quả</button>`)}
 const RV={};
@@ -2671,11 +2775,12 @@ function placeSheet(id){const p=findPlace(id);if(!p)return;if(CLOUD()&&!RV[id]){
  <div style="margin:12px 0 4px" class="mute">${esc(p.addr)}</div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:''}
  ${p.landmark?`<div class="kv"><span>Mốc tìm đường</span><span>${esc(p.landmark)}</span></div>`:''}
  ${p.tags&&p.tags.length?`<div class="kv"><span>Tiện ích bạn ghi nhận</span><span>${esc(p.tags.map(t=>(NEEDS.find(n=>n[0]===t)||[0,t])[1]).join(', '))}</span></div>`:''}
+ ${dishBlock(p)}
  <div class="refs"><h3>Tham khảo trước khi đi</h3>
  <div class="ref"><div class="rt">Google Maps</div><div class="rv">${PH[p.id]&&PH[p.id].rating?`<b>${stars(PH[p.id].rating,PH[p.id].count)}</b>`:''}</div><a class="btn sm" href="${gPlace(p)}" target="_blank" rel="noopener">Xem đánh giá</a></div>
  <div class="ref"><div class="rt">Mạng xã hội</div><div class="rv soc">${(L=>`<a href="${L.tt}" target="_blank" rel="noopener">TikTok</a><a href="${L.ig}" target="_blank" rel="noopener">Instagram</a><a href="${L.fb}" target="_blank" rel="noopener">Facebook</a><a href="${L.all}" target="_blank" rel="noopener">Tất cả video</a>`)(socLinks(p))}</div></div>
  ${clips.length?`<div class="ref"><div class="rt">Clip bạn đã ghim</div><div class="rv">${clips.map(c=>`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.note||clipSrc(c.url))}</a>`).join(' · ')}</div></div>`:''}
- <div class="ref"><div class="rt">Menu tham khảo</div><div class="rv">${p.menu?`<a href="${esc(p.menu)}" target="_blank" rel="noopener">Xem menu</a>`:''}</div></div></div><div class="minimap"><iframe title="Bản đồ ${esc(p.name)}" src="${esc(mapSrc(p.name+', '+p.addr))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><div class="stack" style="margin:12px 0"><a class="btn pri block" href="${gPlace(p)}" target="_blank" rel="noopener">Xem trên Google Maps</a><div class="row"><a class="btn grow" href="${gDir(p)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn grow" data-act="newmeet" data-id="${esc(p.id)}">Hẹn nhóm tại đây</button></div><div class="row"><button class="btn grow" data-act="save" data-id="${esc(p.id)}">${inList(p.id)?'Đã lưu':'Lưu vào bộ sưu tập'}</button><button class="btn grow" data-act="clip" data-id="${esc(p.id)}">Ghim clip</button></div>${p.src?`<a class="btn ghost block" href="${p.src}" target="_blank" rel="noopener">Xem nguồn giới thiệu</a>`:''}${p.wiki&&WIMG[p.wiki]?`<a class="btn ghost block" href="https://en.wikipedia.org/wiki/File:${encodeURIComponent(WIMG[p.wiki].file)}" target="_blank" rel="noopener">Tác giả và giấy phép ảnh (Wikipedia)</a>`:''}</div>
+ <div class="ref"><div class="rt">Menu tham khảo</div><div class="rv">${p.menu?`<a href="${esc(p.menu)}" target="_blank" rel="noopener">Xem menu</a>`:''}</div></div></div><div class="minimap"><iframe title="Bản đồ ${esc(p.name)}" src="${esc(mapSrc(p.name+', '+p.addr))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><div class="stack" style="margin:12px 0"><a class="btn pri block" href="${gPlace(p)}" target="_blank" rel="noopener">Xem trên Google Maps</a><div class="row"><a class="btn grow" href="${gDir(p)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn grow" data-act="newmeet" data-id="${esc(p.id)}">Hẹn nhóm tại đây</button></div><div class="row"><button class="btn grow" data-act="save" data-id="${esc(p.id)}">${inList(p.id)?'Đã lưu':'Lưu vào bộ sưu tập'}</button><button class="btn grow" data-act="clip" data-id="${esc(p.id)}">Ghim clip</button></div>${p.src?`<a class="btn ghost block" href="${p.src}" target="_blank" rel="noopener">Xem nguồn giới thiệu</a>`:''}${p.cat==='trip'&&!p.ph&&p.wiki&&WIMG[p.wiki]?`<a class="btn ghost block" href="https://en.wikipedia.org/wiki/File:${encodeURIComponent(WIMG[p.wiki].file)}" target="_blank" rel="noopener">Tác giả và giấy phép ảnh (Wikipedia)</a>`:''}</div>
  
 ${posts.length?`<h3 style="margin-top:16px">Cộng đồng nhắc đến quán này</h3><section class="card thrlist" style="padding:0 14px">${posts.slice(0,5).map(x=>postCard(x,true)).join('')}</section>`:''}
  <h3 style="margin-top:16px">Nhận xét${CLOUD()?' của mọi người':' của bạn'}</h3>
@@ -2689,6 +2794,7 @@ function addPlaceSheet(){openSheet('Thêm địa điểm',`
  <label class="field"><span>Địa chỉ *</span><input type="text" id="apAddr" maxlength="120" placeholder="Ví dụ: Ngõ 45 Khương Thượng, Hà Nội"></label>
  <label class="field"><span>Mốc dễ tìm</span><input type="text" id="apMark" maxlength="120" placeholder="Ví dụ: cạnh hiệu thuốc, đầu ngõ"></label>
  <label class="field"><span>Đường dẫn menu (nếu có)</span><input type="text" id="apMenu" inputmode="url" placeholder="https://…"></label>
+ ${dishField('apDish')}
  <label class="field"><span>Loại hình</span><select id="apCat">${Object.entries(GROUPS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
  <label class="field"><span>Khu vực</span><select id="apArea">${Object.entries(AREAS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
  <div class="grp">Tiện ích bạn đã kiểm chứng</div>${NEEDS.map(([k,v])=>`<label class="check"><input type="checkbox" name="apt" value="${k}">${v[0].toUpperCase()+v.slice(1)}</label>`).join('')}`,
@@ -2825,7 +2931,7 @@ function profileSheet(){openSheet('Thông tin tài khoản',`
 /* ================= ẢNH TỰ DO TỪ WIKIPEDIA (không cần khóa API) ================= */
 const WKEY='vnquest_wimg_v1';let WIMG={};
 try{const c=JSON.parse(localStorage.getItem(WKEY)||'{}');if(c.t>Date.now()-7*864e5)WIMG=c.m||{}}catch(e){}
-async function loadWiki(){const need=[...new Set(PLACES.map(p=>p.wiki).filter(t=>t&&!(t in WIMG)))];if(!need.length)return;
+async function loadWiki(){const need=[...new Set(PLACES.filter(p=>p.cat==='trip').map(p=>p.wiki).filter(t=>t&&!(t in WIMG)))];if(!need.length)return;
  try{const u='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=800&titles='+encodeURIComponent(need.join('|'));
   const r=await fetch(u);if(!r.ok)return;const q=(await r.json()).query||{};
   need.forEach(t=>{let x=t;const n=(q.normalized||[]).find(v=>v.from===x);if(n)x=n.to;const d=(q.redirects||[]).find(v=>v.from===x);if(d)x=d.to;const pg=(q.pages||[]).find(v=>v.title===x);WIMG[t]=pg&&pg.thumbnail&&/^https:\/\//.test(pg.thumbnail.source)?{src:pg.thumbnail.source,file:pg.pageimage||''}:null});
@@ -2833,7 +2939,7 @@ async function loadWiki(){const need=[...new Set(PLACES.map(p=>p.wiki).filter(t=
 
 /* ================= KẾT NỐI GOOGLE PLACES (khi chạy trên máy chủ có /api) ================= */
 let API=false;const PH={};let io=null;
-async function apiCheck(){try{const r=await fetch('/api/places?ping=1',{cache:'no-store'});if(r.ok){const d=await r.json();API=!!(d&&d.ok)}}catch(e){}if(API)render()}
+try{localStorage.removeItem('vnquest_gkey')}catch(e){}
 async function apiSearch(q,extra){const r=await fetch('/api/places?q='+encodeURIComponent(q)+(extra||''));const d=await r.json();if(!r.ok)throw new Error(d.error||'Lỗi tìm kiếm');return d.places||[]}
 const photoUrl=n=>'/api/photo?name='+encodeURIComponent(n);
 const stars=(r,c)=>r?`★ ${r.toFixed(1).replace('.',',')}${c?' · '+Number(c).toLocaleString('vi-VN')+' đánh giá':''}`:'';
@@ -2883,8 +2989,7 @@ async function gsMore(){if(!API||GS.loading||GS.done)return;if(GS.key!==gsKey())
  GS.loading=false;const box=$('#gstream');if(box){box.insertAdjacentHTML('beforeend',added.filter(passF).map(placeCard).join(''));hydrate();reveal()}updSentinel()}
 function updSentinel(){const s=$('#gsMore');if(!s)return;s.innerHTML=GS.done?`<span class="mute">Đã hiển thị toàn bộ ${GS.items.length} địa điểm phù hợp trên Google Maps</span>`:GS.loading?'<span class="spin"></span><span class="mute">Đang tải thêm quán từ Google Maps…</span>':'<button class="btn sm" data-act="gsmore">Tải thêm</button>'}
 let gsIO=null;function watchSentinel(){const s=$('#gsMore');if(!s||!API)return;if(GS.key!==gsKey())gsReset();if(!gsIO)gsIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)gsMore()}),{rootMargin:'600px'});gsIO.disconnect();gsIO.observe(s);updSentinel()}
-function gStreamHtml(){if(!API)return`<div class="card empty"><b>Danh sách đầy đủ từ Google Maps</b>Khi ứng dụng chạy trên máy chủ có kết nối Google Places, toàn bộ quán ăn, đồ uống, chỗ vui chơi và workshop tại Hà Nội sẽ hiển thị tại đây và tự tải thêm khi bạn cuộn xuống.</div>`;
- if(GS.key!==gsKey())gsReset();return `<div class="sect"><b>Tất cả trên Google Maps</b><span class="mute">Tự tải thêm khi cuộn</span></div><div id="gstream">${GS.items.map(id=>GPL[id]).filter(p=>p&&passF(p)).map(placeCard).join('')}</div><div id="gsMore" class="more"></div>`}
+function gStreamHtml(){return ''}
 
 /* ================= MẠNG XÃ HỘI: liên kết video review ================= */
 function socLinks(p){const nm=p.name;const q=nm+(p.area==='mb'?'':' Hà Nội');return{
@@ -2914,7 +3019,7 @@ async function cloudSync(){if(!SBC)return;const [p,r,pl]=await Promise.all([
  SBC.from('reviews').select('id,author,place_key,place_name,pay_type,text,good,bad,bill,clip,created_at,profiles(display_name)').order('created_at',{ascending:false}).limit(60),
  SBC.from('places_custom').select('*').order('created_at',{ascending:false}).limit(500)]);
  C.posts=(p.data||[]).map(normPost);C.reviews=(r.data||[]).map(x=>({id:x.id,author:x.author,name:x.profiles?.display_name||'Thành viên',placeId:x.place_key,placeName:x.place_name,type:x.pay_type,text:x.text,good:x.good,bad:x.bad,bill:x.bill,clip:x.clip,ts:Date.parse(x.created_at),date:x.created_at.slice(0,10)}));
- C.places=(pl.data||[]).map(x=>({id:'cc_'+x.id,name:x.name,addr:x.addr,landmark:x.landmark,menu:x.menu,cat:'custom',ccat:x.grp,grp:x.grp,area:x.area,tags:x.tags||[],shared:true,author:x.author}));
+ C.places=(pl.data||[]).map(x=>({id:'cc_'+x.id,name:x.name,addr:x.addr,landmark:x.landmark,menu:x.menu,dish:x.dish||'',cat:'custom',ccat:x.grp,grp:x.grp,area:x.area,gmaps:gmLink(x.gmaps),tags:x.tags||[],shared:true,author:x.author}));
  if(SESS){const {data}=await SBC.from('likes').select('post_id').eq('user_id',SESS.user.id);LIKED=new Set((data||[]).map(x=>x.post_id))}C.loaded=true}
 let LIKED=new Set();
 const normPost=x=>({id:x.id,author:x.author,name:x.profiles?.display_name||'Thành viên',text:x.text,topic:x.topic,tags:x.tags||[],likes:x.like_count||0,replies:x.reply_count||0,ts:Date.parse(x.created_at)});
@@ -2964,9 +3069,35 @@ async function threadSheet(id){const x=allPosts().find(p=>p.id===id);if(!x)retur
  if(CLOUD()){const {data}=await SBC.from('posts').select('id,author,text,topic,tags,like_count,reply_count,created_at,profiles(display_name)').eq('parent_id',id).order('created_at');reps=(data||[]).map(normPost)}else reps=x.replyList||[];
  openSheet('Chủ đề',`${postCard(x,true)}<div class="grp" style="margin-top:12px">${reps.length} trả lời</div>${reps.map(r=>postCard(r,true)).join('')}`,`<button class="btn pri grow" data-act="reply" data-id="${esc(id)}">Viết trả lời</button>`)}
 
+
+/* ================= ĐƯA QUÁN TỪ GOOGLE MAPS VÀO BẢNG TIN (người dùng chia sẻ link) ================= */
+function gmLink(t){for(const m of String(t||'').match(/https?:\/\/[^\s"'<>]+/gi)||[]){try{const u=new URL(m.replace(/[),.;]+$/,''));const h=u.hostname.toLowerCase();
+ if(h==='maps.app.goo.gl'||h==='share.google'||(h==='goo.gl'&&u.pathname.startsWith('/maps'))||/^maps\.google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(h)||(/^(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(h)&&u.pathname.startsWith('/maps'))){u.protocol='https:';return u.href.slice(0,600)}}catch(e){}}return''}
+function gmParse(t){const url=gmLink(t);let name='',addr='';if(url){const m=url.match(/\/maps\/place\/([^/@?]+)/);if(m){try{name=decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){}}}
+ const ls=String(t||'').replace(/https?:\/\/\S+/gi,'\n').split('\n').map(x=>x.trim()).filter(x=>x&&!/^(google maps|see this place|xem địa điểm này)/i.test(x));
+ if(!name&&ls.length)name=ls[0];addr=ls.filter(x=>x!==name).join(', ');
+ if(!addr&&name.includes(',')){const i=name.indexOf(',');addr=name.slice(i+1).trim();name=name.slice(0,i).trim()}
+ const low=plain(name+' '+addr).toLowerCase();const area=Object.keys(AREAS).find(k=>k!=='mb'&&low.includes(plain(AREAS[k]).toLowerCase()))||'';
+ const G=[['workshop',/workshop|lam gom|nen thom|handmade/],['play',/karaoke|bowling|escape|pickleball|bida|billiard|cinema|cgv|khu vui choi/],['bakery',/bakery|banh ngot|\bkem\b|\bche\b|patisserie/],['drink',/cafe|ca phe|coffee|tra sua|\btea\b|\bbar\b|\bpub\b|bia hoi|beer|cocktail/]];
+ return{url,name:name.slice(0,80),addr:addr.slice(0,160),area,grp:(G.find(g=>g[1].test(low))||['food'])[0]}}
+function importSheet(t){const d=gmParse(t);openSheet('Đưa quán vào bảng tin',`
+ ${t?'':`<p style="margin-top:0">Mở quán trên Google Maps, bấm <b>Chia sẻ</b> → <b>Sao chép đường liên kết</b>, rồi dán vào đây.</p>`}
+ <label class="field"><span>Đường dẫn Google Maps *</span><textarea id="imUrl" rows="2" style="min-height:64px" placeholder="https://maps.app.goo.gl/…">${esc(d.url||t||'')}</textarea></label>
+ <button class="btn sm" data-act="impaste" style="margin-bottom:12px">Dán từ bộ nhớ tạm</button>
+ <label class="field"><span>Tên quán *</span><input type="text" id="imName" maxlength="80" value="${esc(d.name)}" placeholder="Ví dụ: Phở Thìn Lò Đúc"></label>
+ ${dishField('imDish',dishFind(d.name).map(k=>DISH[k].n).join(', '))}
+ <label class="field"><span>Loại hình</span><select id="imGrp">${Object.entries(GROUPS).map(([k,v])=>`<option value="${k}" ${d.grp===k?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="field"><span>Khu vực</span><select id="imArea"><option value="">Chưa rõ</option>${Object.entries(AREAS).map(([k,v])=>`<option value="${k}" ${d.area===k?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="field"><span>Địa chỉ (không bắt buộc)</span><input type="text" id="imAddr" maxlength="160" value="${esc(d.addr)}"></label>
+ <p class="mute" style="font-size:13px;margin:0">Giờ mở cửa, ảnh thật và đánh giá của quán xem trực tiếp trên Google Maps. ${CLOUD()?'Quán sẽ hiện cho mọi người sau khi kiểm duyệt.':'Quán được lưu trên thiết bị này.'}</p>`,
+ `<button class="btn" data-act="close">Hủy</button><button class="btn pri grow" data-act="imsave">Đưa vào bảng tin</button>`)}
+function imFill(t){const d=gmParse(t);if(d.url)$('#imUrl').value=d.url;if(d.name&&!$('#imName').value)$('#imName').value=d.name;if(d.name&&!$('#imDish').value){$('#imDish').value=dishFind(d.name).map(k=>DISH[k].n).join(', ');$('#dishPrev').innerHTML=dishPrev($('#imDish').value)}if(d.addr&&!$('#imAddr').value)$('#imAddr').value=d.addr;if(d.area&&!$('#imArea').value)$('#imArea').value=d.area;if(d.name&&d.grp!=='food')$('#imGrp').value=d.grp;if(d.url&&!$('#imName').value){$('#imName').focus();toast('Đã nhận link. Vui lòng nhập tên quán')}}
+/* Nhận từ menu Chia sẻ của điện thoại (Android, khi đã cài VNQuest lên màn hình chính) */
+function takeShare(){const q=new URLSearchParams(location.search);const t=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join('\n');if(!t)return false;try{history.replaceState(null,'',location.pathname)}catch(e){}importSheet(t);return true}
+
 /* ================= SINH ĐỘNG: LỜI CHÀO, NỔI BẬT, BẢN ĐỒ ================= */
 function greet(){const h=new Date().getHours();const t=h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';return `<div class="greet"><span class="mute">${t}${S.me.name&&S.me.name!=='Tôi'?', '+esc(S.me.name):''}</span><b>${h<10?'Bữa sáng nay ăn gì?':h<14?'Trưa nay ăn ở đâu?':h<17?'Chiều nay cà phê ở đâu?':'Tối nay đi đâu?'}</b></div>`}
-function hero(){const ss=UI.season||curSeason();const items=[...PLACES.filter(p=>(p.seasons||[]).includes(ss)&&(p.ph||(p.wiki&&WIMG[p.wiki]))),...PLACES.filter(p=>p.ph&&p.cat!=='trip'&&!isLow(p))].filter((p,i,a)=>a.indexOf(p)===i).slice(0,6);if(!items.length)return'';
+function hero(){const ss=UI.season||curSeason();const items=[...PLACES.filter(p=>(p.seasons||[]).includes(ss)&&(p.ph||(p.wiki&&WIMG[p.wiki]))),...PLACES.filter(p=>(p.ph||dishesOf(p).length)&&p.cat!=='trip'&&!isLow(p))].filter((p,i,a)=>a.indexOf(p)===i).slice(0,6);if(!items.length)return'';
  return `<section class="hero2" aria-label="Nổi bật"><div class="row between" style="margin:0 2px 8px"><b>Nổi bật ${esc(SEASONS[ss].split(' (')[0].toLowerCase())}</b><span class="row" style="gap:6px"><button class="x sm2" data-act="hero" data-d="-1" aria-label="Trước">‹</button><button class="x sm2" data-act="hero" data-d="1" aria-label="Sau">›</button></span></div><div class="track" id="heroTrack">${items.map(p=>`<button class="slide" data-act="place" data-id="${p.id}">${big(pcat(p),'',p.id)}<span class="cap"><b>${esc(p.name)}</b><span>${esc(p.dish||'')}</span></span></button>`).join('')}</div></section>`}
 const mapSrc=q=>'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=15&hl=vi&output=embed';
 function renderMap(){const list=filteredPlaces().filter(p=>!isLow(p));const q=UI.mapQ||(UI.q.trim()?gQuery():'Phố cổ Hà Nội');const cur=list.find(p=>UI.mapQ===p.name+', '+p.addr);
@@ -2984,7 +3115,7 @@ function render(){const tb=k=>{const v=TABS.find(t=>t[0]===k)[1];return `<button
  $('#main').innerHTML=UI.tab==='social'?renderSocial():UI.tab==='explore'?renderExplore():UI.tab==='meet'?renderMeet():UI.tab==='split'?renderSplit():renderMe();hydrate();reveal();heroAuto();if(UI.tab==='explore'&&UI.feed==='feed'&&!UI.results)watchSentinel();$('#main').classList.remove('fade');void $('#main').offsetWidth;$('#main').classList.add('fade')}
 function welcome(){openSheet('Chào mừng đến với VNQuest',`
  <p style="margin-top:0">Ba việc chính bạn có thể làm ngay:</p>
- <div class="item"><div class="ico" style="color:var(--acc)">${IC.explore}</div><div><b>Tìm địa điểm</b><div class="mute">Nhập món ăn hoặc nhu cầu, xem kết quả thật trên Google Maps.</div></div></div>
+ <div class="item"><div class="ico" style="color:var(--acc)">${IC.explore}</div><div><b>Tìm địa điểm</b><div class="mute">Tìm trên Google Maps, thấy quán ưng ý thì bấm Chia sẻ để đưa vào bảng tin.</div></div></div>
  <div class="item"><div class="ico" style="color:var(--acc)">${IC.meet}</div><div><b>Hẹn nhóm</b><div class="mute">Gửi lời mời qua Zalo và bình chọn địa điểm.</div></div></div>
  <div class="item"><div class="ico" style="color:var(--acc)">${IC.split}</div><div><b>Chia tiền</b><div class="mute">Ghi khoản chi, xem ai nợ ai, thanh toán bằng VietQR.</div></div></div>
  <div class="item"><div class="ico" style="color:var(--acc)">${IC.social}</div><div><b>Cộng đồng</b><div class="mute">Chia sẻ quán ngon, khuyến mãi, workshop và gắn quán vào bài viết.</div></div></div><p class="mute">Nút “+” ở giữa dùng để tạo lịch hẹn nhanh.</p>`,`<button class="btn pri grow" data-act="close">Bắt đầu</button>`);S.welcomed=true;save()}
@@ -3017,6 +3148,14 @@ document.addEventListener('click',async e=>{
 Xem trên Google Maps: ${gPlace(p)}
 (Gửi từ VNQuest)`,'Đã sao chép, có thể dán vào Zalo');break}
  case'create':meetSheet();break;
+ case'import':importSheet('');break;
+ case'impaste':try{const t=await navigator.clipboard.readText();if(gmLink(t))imFill(t);else toast('Chưa thấy link Google Maps trong bộ nhớ tạm')}catch(e){toast('Vui lòng nhấn giữ vào ô bên trên và chọn Dán')}break;
+ case'imsave':{const url=gmLink($('#imUrl').value),n=$('#imName').value.trim();if(!url){toast('Đường dẫn chưa phải link Google Maps');break}if(!n){toast('Vui lòng nhập tên quán');$('#imName').focus();break}
+  const old=allPlaces().find(p=>p.gmaps===url||nrm(p.name)===nrm(n)&&(!p.gmaps||p.addr===$('#imAddr').value.trim()));if(old){closeSheet();placeSheet(old.id);toast('Quán này đã có trên bảng tin');break}
+  const area=$('#imArea').value;const row={name:n,addr:$('#imAddr').value.trim()||(area?AREAS[area]+(area==='mb'?'':', Hà Nội'):'Xem vị trí trên Google Maps'),landmark:'',menu:'',dish:$('#imDish').value.trim(),grp:$('#imGrp').value,area,tags:[],gmaps:url};
+  const done=()=>{closeSheet();UI.tab='explore';UI.feed='feed';UI.results=null;UI.f={cats:[],areas:[],saved:false};render();toast('Đã đưa quán vào bảng tin');setTimeout(()=>{const x=$('#newTop');if(x)x.scrollIntoView({behavior:'smooth'})},250)};
+  if(CLOUD()){if(needLogin())break;el.disabled=true;try{await apiPost('place',row);await cloudSync();done()}catch(e){el.disabled=false;toast(e.message)}break}
+  const v=modCheck(n+'. '+row.addr,true);if(!v.ok){localStrike(v);toast(v.reason);break}S.custom.unshift({id:uid('c'),...row,cat:'custom',ccat:row.grp});save();done();break}
  case'rmOpt':rmOpt(el);break;
  case'gsmore':gsMore();break;
  case'compose':composeSheet();break;
@@ -3062,12 +3201,13 @@ Xem trên Google Maps: ${gPlace(p)}
  if(CLOUD()){if(needLogin())break;if(isBanned()){toast('Tài khoản đã bị khóa đăng bài');break}el.disabled=true;try{await apiPost('review',{place_key:pid,place_name:p?p.name:'',pay_type:row.type,text:row.text,good:row.good,bad:row.bad,bill:row.bill,clip:row.clip});await cloudSync();delete RV[pid];closeSheet();UI.tab='explore';UI.feed='feed';render();toast('Đã đăng nhận xét')}catch(e){el.disabled=false;toast(e.message)}break}
  const v=modCheck([row.text,row.good,row.bad].join('. '),true);if(!v.ok){localStrike(v);toast(v.reason);break}
  (S.notes[pid]=S.notes[pid]||[]).unshift({...row,date:today(),ts:Date.now()});save();closeSheet();UI.tab='explore';UI.feed='feed';render();$('#main').scrollTop=0;toast('Đã đăng nhận xét');break}
+ case'delpic':S.photos[id].splice(+el.dataset.i,1);if(!S.photos[id].length)delete S.photos[id];save();placeSheet(id);render();break;
  case'delnote':if(CLOUD()){const n=RV[id][+el.dataset.i];await SBC.from('reviews').delete().eq('id',n.id);delete RV[id];await cloudSync();placeSheet(id);render();break}S.notes[id].splice(+el.dataset.i,1);save();placeSheet(id);render();break;
  case'addplace':addPlaceSheet();break;
- case'saveplace':{const n=$('#apName').value.trim(),ad=$('#apAddr').value.trim();if(!n||!ad){toast('Vui lòng nhập tên và địa chỉ');break}const row={name:n,addr:ad,landmark:$('#apMark').value.trim(),menu:/^https:\/\//i.test($('#apMenu').value.trim())?$('#apMenu').value.trim():'',grp:$('#apCat').value,area:$('#apArea').value,tags:[...document.querySelectorAll('[name=apt]:checked')].map(i=>i.value)};
+ case'saveplace':{const n=$('#apName').value.trim(),ad=$('#apAddr').value.trim();if(!n||!ad){toast('Vui lòng nhập tên và địa chỉ');break}const row={name:n,addr:ad,landmark:$('#apMark').value.trim(),dish:$('#apDish').value.trim(),menu:/^https:\/\//i.test($('#apMenu').value.trim())?$('#apMenu').value.trim():'',grp:$('#apCat').value,area:$('#apArea').value,tags:[...document.querySelectorAll('[name=apt]:checked')].map(i=>i.value)};
  if(CLOUD()){if(needLogin())break;el.disabled=true;try{await apiPost('place',row);await cloudSync();closeSheet();render();toast('Đã chia sẻ quán cho cộng đồng')}catch(e){el.disabled=false;toast(e.message)}break}
- const v=modCheck(row.name+'. '+row.addr+'. '+row.landmark,true);if(!v.ok){localStrike(v);toast(v.reason);break}S.custom.unshift({id:uid('c'),...row,cat:'custom',ccat:row.grp});save();closeSheet();render();toast('Đã thêm địa điểm');break}
- case'delplace':S.custom=S.custom.filter(p=>p.id!==id);S.lists.forEach(l=>l.ids=l.ids.filter(x=>x!==id));S.saved=S.saved.filter(x=>x!==id);S.clips=S.clips.filter(c=>c.placeId!==id);delete S.notes[id];save();closeSheet();render();break;
+ const v=modCheck(row.name+'. '+row.dish+'. '+row.addr+'. '+row.landmark,true);if(!v.ok){localStrike(v);toast(v.reason);break}S.custom.unshift({id:uid('c'),...row,cat:'custom',ccat:row.grp});save();closeSheet();render();toast('Đã thêm địa điểm');break}
+ case'delplace':S.custom=S.custom.filter(p=>p.id!==id);S.lists.forEach(l=>l.ids=l.ids.filter(x=>x!==id));S.saved=S.saved.filter(x=>x!==id);S.clips=S.clips.filter(c=>c.placeId!==id);delete S.notes[id];if(S.photos)delete S.photos[id];save();closeSheet();render();break;
  case'newmeet':closeSheet();meetSheet(id);break;
  case'addOpt':addOpt('');break;
  case'saveMeet':{const title=$('#tTitle').value.trim();const names=[...document.querySelectorAll('.tName')].map(i=>i.value.trim());if(names.some(n=>!n)){toast('Vui lòng nhập đủ tên thành viên');break}const mem=[...new Set(names)];if(mem.length<names.length){toast('Tên thành viên đang bị trùng');break}const opts=[];document.querySelectorAll('.tOpt').forEach((s,i)=>{const free=document.querySelectorAll('.tFree')[i].value.trim();if(s.value==='__free'&&free)opts.push({label:free,votes:0});else if(s.value&&s.value!=='__free'){const p=findPlace(s.value);if(p&&!opts.some(o=>o.placeId===p.id))opts.push({label:p.name,placeId:p.id,votes:0})}});if(!title||!opts.length||mem.length<2){toast(!title?'Vui lòng nhập tên lịch hẹn':!opts.length?'Vui lòng chọn ít nhất một địa điểm':'Cần ít nhất 2 thành viên');break}const m={id:uid('t'),title,date:$('#tDate').value,time:$('#tTime').value,members:mem,note:$('#tNote').value.trim(),budget:+$('#tBudget').value||0,options:opts,chosen:opts.length===1?0:null,attend:{},status:'planned'};S.meets.unshift(m);save();closeSheet();UI.tab='meet';UI.meetId=m.id;render();toast('Đã tạo lịch hẹn');break}
@@ -3110,14 +3250,16 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='eAmt'||t.classList.contains('eV'))updExp();
  if(t.id==='tCount')syncNames();if(t.id==='tagQ')tagSearch(t.value);if(t.id==='dText'){const c=$('#dCount');if(c)c.textContent=t.value.length+'/600'}if(t.id==='tBudget')updBudget();
 });
-document.addEventListener('change',e=>{const t=e.target;
+document.addEventListener('input',e=>{if(e.target.dataset&&'dish' in e.target.dataset){const b=$('#dishPrev');if(b)b.innerHTML=dishPrev(e.target.value)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pic){addPic(t.dataset.pic,t.files&&t.files[0]);return}
+ if(t.id==='imUrl')imFill(t.value);
  if(t.id==='season'){UI.season=t.value;render()}
  if(t.classList.contains('eIn'))updExp();
  if(t.classList.contains('tOpt')){const f=t.parentElement.querySelector('.tFree');f.hidden=t.value!=='__free';if(!f.hidden)f.focus()}
  if(t.id==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||d.v!==1)throw 0;S=Object.assign(blank(),d);save();render();toast('Đã khôi phục dữ liệu')}catch(err){toast('Tệp sao lưu không hợp lệ')}};r.readAsText(t.files[0])}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.id==='q'&&API){e.preventDefault();runSearch()}});
-render();if(!S.welcomed)welcome();apiCheck();loadWiki();cloudInit();
+render();if(!takeShare()&&!S.welcomed)welcome();loadWiki();cloudInit();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
