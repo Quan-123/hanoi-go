@@ -9,6 +9,10 @@
 
 Điểm đánh giá, giờ mở cửa và ảnh thật của quán xem trực tiếp trên Google Maps.
 
+## Danh bạ quán theo khu vực
+
+Thư mục `data/` có 33.449 quán ăn, cà phê, bar, tiệm bánh, điểm vui chơi ở Hà Nội, mỗi tệp một khu vực (`hk.json` là Hoàn Kiếm…). Nguồn: Overture Maps Foundation, bản 16/12/2026, giấy phép CDLA-Permissive 2.0 (phần Foursquare: Apache 2.0). Đây không phải dữ liệu của Google.
+
 ## Ảnh món
 
 - Nhập *Món chính* (ví dụ: bún chả, nem rán), app tự hiện ảnh minh họa từng món. Ảnh từ Wikimedia Commons, có ghi tác giả và giấy phép.
