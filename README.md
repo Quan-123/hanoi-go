@@ -13,6 +13,10 @@
 
 Thư mục `data/` có 33.449 quán ăn, cà phê, bar, tiệm bánh, điểm vui chơi ở Hà Nội, mỗi tệp một khu vực (`hk.json` là Hoàn Kiếm…). Nguồn: Overture Maps Foundation, bản 16/12/2026, giấy phép CDLA-Permissive 2.0 (phần Foursquare: Apache 2.0). Đây không phải dữ liệu của Google.
 
+`extra.json` (giờ mở cửa, tiện ích) và `landmarks.json` (địa danh) lấy từ OpenStreetMap, © những người đóng góp OpenStreetMap, giấy phép ODbL.
+
+Ảnh bìa, logo và lời giới thiệu của quán hiện qua khung trang chính thức của Facebook, không lưu trong repo.
+
 ## Ảnh món
 
 - Nhập *Món chính* (ví dụ: bún chả, nem rán), app tự hiện ảnh minh họa từng món. Ảnh từ Wikimedia Commons, có ghi tác giả và giấy phép.

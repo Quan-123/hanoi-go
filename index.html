@@ -122,6 +122,8 @@ details.fold .in{padding:0 16px 14px;font-size:14.5px}
 .dishes{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 12px;scrollbar-width:none;scroll-snap-type:x proximity}.dishes::-webkit-scrollbar{display:none}.sheet .dishes{padding:0 0 10px}
 .dish{position:relative;flex:0 0 92px;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;scroll-snap-align:start;transition:transform .2s}.dish:active{transform:scale(.96)}.dish img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--soft)}.dish span{display:block;font-size:12.5px;font-weight:600;line-height:1.25;margin-top:5px}
 .dishes.big .dish{flex-basis:138px}.dish a{display:block;font-size:11px;color:var(--mute);line-height:1.3;margin-top:2px;text-decoration:none}.dish .x{position:absolute;right:6px;top:6px;background:rgb(0 0 0/.6);color:#fff}
+.fbx{overflow:hidden}.fbx .fb-page,.fbx .fb-page span,.fbx iframe{display:block!important;max-width:100%!important}.fbx.on{border-top:1px solid var(--line)}.fbw.full .tap,.fbw.full>.pic{display:none}.fbw.full .fbx{min-height:300px;border:0;background:var(--soft)}.fbw.full .fb-page span,.fbw.full .fbx iframe{min-height:300px}.sheet .fbw{border-radius:16px;overflow:hidden}
+.desc{padding:12px 14px 2px;font-size:15px;line-height:1.5}.desc p{margin:0}.desc.big{padding:14px 0 0}.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.dchips span{background:var(--soft);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600}
 .psrc{font-size:12.5px;color:var(--mute);text-align:center}.psrc summary{cursor:pointer;padding:8px;list-style:none}.psrc summary::-webkit-details-marker{display:none}.psrc a,.psrc span{display:block;color:inherit;padding:3px 0}
 .dish.add{cursor:pointer}.dish.add i{display:grid;place-items:center;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:12px;font:400 30px/1 inherit;font-style:normal;color:var(--mute)}.dish.add input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}
 .post .tap{display:block;border:0;padding:0;background:none;width:100%}
@@ -2732,7 +2734,7 @@ const pcat=p=>ART[p.cat]?p.cat:GART[catGroup(p)]||'custom';
 const inList=id=>S.lists.some(l=>l.ids.includes(id));
 const clipSrc=u=>/tiktok/i.test(u)?'TikTok':/instagram|instagr\.am/i.test(u)?'Instagram':/facebook|fb\.watch|fb\.com/i.test(u)?'Facebook':/youtu/i.test(u)?'YouTube':'Liên kết';
 function postActs(p){const sv=inList(p.id);return `<div class="pacts"><button data-act="save" data-id="${esc(p.id)}" aria-pressed="${sv}" aria-label="Lưu">${sv?IC.saved:IC.save}<span>${sv?'Đã lưu':'Lưu'}</span></button><button data-act="newmeet" data-id="${esc(p.id)}">${IC.meet}<span>Hẹn nhóm</span></button><a href="${gDir(p)}" target="_blank" rel="noopener">${IC.pin}<span>Chỉ đường</span></a><button data-act="share" data-id="${esc(p.id)}">${IC.share}<span>Chia sẻ</span></button></div>`}
-function placeCard(p){if(isLow(p))return REPL[p.id]?replCard(REPL[p.id],p):'';const clips=S.clips.filter(c=>c.placeId===p.id).length;return `<article class="post"><header class="ph"><span class="av">${esc(ini(p.name))}</span><div class="grow"><b>${esc(p.name)}</b><div class="mute">${esc(p.addr+(p.cat==='od'&&AREAS[p.area]&&p.area!=='mb'&&!plain(p.addr).includes(plain(AREAS[p.area]))?', '+AREAS[p.area]:''))}</div></div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:p.cat==='custom'?`<span class="badge">${p.gmaps?'Google Maps':p.shared?'Cộng đồng thêm':'Bạn đã thêm'}</span>`:p.cat==='gplace'&&p.openNow!=null?`<span class="badge ${p.openNow?'pos':''}">${p.openNow?'Đang mở cửa':'Đang đóng cửa'}</span>`:''}</header><button class="tap" data-act="place" data-id="${esc(p.id)}">${big(pcat(p),p.dish||p.kind||GROUPS[catGroup(p)],p.id)}</button>${dishStrip(p)}${(m=>m?`<button class="mention" data-act="thread" data-id="${esc(m.id)}"><b>Cộng đồng</b> · ${esc(m.text.slice(0,110))}${m.text.length>110?'…':''}</button>`:'')(mentions(p.id)[0])}${postActs(p)}<div class="pc">${p.src?`Được giới thiệu bởi <a href="${p.src}" target="_blank" rel="noopener">${p.award&&p.award.startsWith('Michelin')?'Michelin Guide':'nguồn báo chí'}</a>. `:p.cat==='od'?`<a href="${gPlace(p)}" target="_blank" rel="noopener">Xem đánh giá trên Google Maps</a>. `:''}${clips?`${clips} clip đã ghim. `:''}<button class="lnk" data-act="place" data-id="${esc(p.id)}">Xem chi tiết và nhận xét</button></div></article>`}
+function placeCard(p){if(isLow(p))return REPL[p.id]?replCard(REPL[p.id],p):'';const clips=S.clips.filter(c=>c.placeId===p.id).length;return `<article class="post"><header class="ph"><span class="av">${esc(ini(p.name))}</span><div class="grow"><b>${esc(p.name)}</b><div class="mute">${esc(p.addr+(p.cat==='od'&&AREAS[p.area]&&p.area!=='mb'&&!plain(p.addr).includes(plain(AREAS[p.area]))?', '+AREAS[p.area]:''))}</div></div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:p.cat==='custom'?`<span class="badge">${p.gmaps?'Google Maps':p.shared?'Cộng đồng thêm':'Bạn đã thêm'}</span>`:p.cat==='gplace'&&p.openNow!=null?`<span class="badge ${p.openNow?'pos':''}">${p.openNow?'Đang mở cửa':'Đang đóng cửa'}</span>`:''}</header><div class="fbw${FBQ.st[p.fbid]==='f'&&fbId(p)?' full':''}"><button class="tap" data-act="place" data-id="${esc(p.id)}">${big(pcat(p),p.dish||p.kind||GROUPS[catGroup(p)],p.id)}</button>${fbBox(p)}</div>${dishStrip(p)}${descBlock(p)}${(m=>m?`<button class="mention" data-act="thread" data-id="${esc(m.id)}"><b>Cộng đồng</b> · ${esc(m.text.slice(0,110))}${m.text.length>110?'…':''}</button>`:'')(mentions(p.id)[0])}${postActs(p)}<div class="pc">${p.src?`Được giới thiệu bởi <a href="${p.src}" target="_blank" rel="noopener">${p.award&&p.award.startsWith('Michelin')?'Michelin Guide':'nguồn báo chí'}</a>. `:p.cat==='od'?`<a href="${gPlace(p)}" target="_blank" rel="noopener">Xem đánh giá trên Google Maps</a>. `:''}${clips?`${clips} clip đã ghim. `:''}<button class="lnk" data-act="place" data-id="${esc(p.id)}">Xem chi tiết và nhận xét</button></div></article>`}
 function reviewCard(r){const p=findPlace(r.placeId);if(!p)return'';return `<article class="post"><header class="ph"><span class="av" style="background:var(--acc);color:#fff">${esc(ini(r.name||myName()))}</span><div class="grow"><b>${esc(r.name||myName())}</b><div class="mute">nhận xét <button class="lnk" data-act="place" data-id="${esc(p.id)}">${esc(p.name)}</button> · ${fmtDate(r.date)}</div></div><span class="badge ${r.type==='self'?'pos':'acc'}">${TL[r.type]}</span></header>${r.text?`<div class="pc" style="padding-top:12px;font-size:15.5px">${esc(r.text)}</div>`:''}${r.good||r.bad?`<div class="pros">${r.good?`<div><b class="pos">Điểm cộng</b><span>${esc(r.good)}</span></div>`:''}${r.bad?`<div><b class="neg">Cần lưu ý</b><span>${esc(r.bad)}</span></div>`:''}</div>`:''}${r.bill?`<div class="pc mute">Chi phí thực tế: ${vnd(r.bill)}/người</div>`:''}${r.clip?`<div class="pc"><a class="btn sm" href="${esc(r.clip)}" target="_blank" rel="noopener">Xem clip trên ${clipSrc(r.clip)}</a></div>`:''}${postActs(p)}</article>`}
 function feedItems(){const rv=(CLOUD()?C.reviews:Object.entries(S.notes).flatMap(([pid,arr])=>arr.map(n=>({...n,placeId:pid})))).filter(r=>{const p=findPlace(r.placeId);return p&&passF(p)}).sort((a,b)=>(b.ts||0)-(a.ts||0));return {rv,places:filteredPlaces()}}
 const passF=p=>{const f=UI.f;return (!f.cats.length||f.cats.includes(catGroup(p)))&&(!f.areas.length||p.cat==='gplace'||f.areas.includes(p.area))&&(!f.saved||inList(p.id))};
@@ -2775,12 +2777,14 @@ function fOptsSheet(){openSheet('Bộ lọc địa điểm',`
 const RV={};
 function placeSheet(id){const p=findPlace(id);if(!p)return;if(CLOUD()&&!RV[id]){RV[id]=[];SBC.from('reviews').select('id,author,pay_type,text,good,bad,bill,clip,created_at,profiles(display_name)').eq('place_key',id).order('created_at',{ascending:false}).limit(50).then(({data})=>{RV[id]=(data||[]).map(x=>({id:x.id,author:x.author,name:x.profiles?.display_name||'Thành viên',type:x.pay_type,text:x.text,good:x.good,bad:x.bad,bill:x.bill,date:x.created_at.slice(0,10)}));if(!$('#sheet').hidden&&$('#sheetTitle').textContent===p.name)placeSheet(id)})}
  const notes=CLOUD()?RV[id]:(S.notes[id]||[]);const posts=mentions(id);const clips=S.clips.filter(c=>c.placeId===id);
- openSheet(p.name,`${big(pcat(p),p.dish||p.kind||GROUPS[catGroup(p)],p.id)}
+ openSheet(p.name,`<div class="fbw">${big(pcat(p),p.dish||p.kind||GROUPS[catGroup(p)],p.id)}${fbBox(p)}</div>${fbId(p)?`<button class="lnk mute" data-act="fboff" data-id="${esc(p.id)}" style="font-size:12.5px;margin-top:6px">Trang Facebook này không phải của quán?</button>`:''}
  <div style="margin:12px 0 4px" class="mute">${esc(p.addr)}</div>${p.award?`<span class="badge acc">${esc(p.award)}</span>`:''}
  ${p.cat==='od'?`<div class="row" style="margin-top:8px;flex-wrap:wrap">${p.phone?`<a class="btn sm" href="tel:${esc(p.phone)}">Gọi ${esc(p.phone)}</a>`:''}${p.fbid?`<a class="btn sm" href="https://www.facebook.com/${esc(p.fbid)}" target="_blank" rel="noopener">Trang Facebook</a>`:''}</div>`:''}
  ${p.landmark?`<div class="kv"><span>Mốc tìm đường</span><span>${esc(p.landmark)}</span></div>`:''}
  ${p.tags&&p.tags.length?`<div class="kv"><span>Tiện ích bạn ghi nhận</span><span>${esc(p.tags.map(t=>(NEEDS.find(n=>n[0]===t)||[0,t])[1]).join(', '))}</span></div>`:''}
+ ${descBlock(p,1)}
  ${dishBlock(p)}
+ ${nextBlock(p)}
  <div class="refs"><h3>Tham khảo trước khi đi</h3>
  <div class="ref"><div class="rt">Google Maps</div><div class="rv">${PH[p.id]&&PH[p.id].rating?`<b>${stars(PH[p.id].rating,PH[p.id].count)}</b>`:''}</div><a class="btn sm" href="${gPlace(p)}" target="_blank" rel="noopener">Xem đánh giá</a></div>
  <div class="ref"><div class="rt">Mạng xã hội</div><div class="rv soc">${(L=>`<a href="${L.tt}" target="_blank" rel="noopener">TikTok</a><a href="${L.ig}" target="_blank" rel="noopener">Instagram</a><a href="${L.fb}" target="_blank" rel="noopener">Facebook</a><a href="${L.all}" target="_blank" rel="noopener">Tất cả video</a>`)(socLinks(p))}</div></div>
@@ -2792,7 +2796,7 @@ ${posts.length?`<h3 style="margin-top:16px">Cộng đồng nhắc đến quán n
  ${notes.map((n,i)=>`<div class="card" style="padding:12px"><div class="row between"><span class="badge ${n.type==='self'?'pos':'acc'}">${TL[n.type]}</span><span class="mute">${n.name?esc(n.name)+' · ':''}${fmtDate(n.date)}${n.bill?' · '+vnd(n.bill)+'/người':''}</span></div><p style="margin:8px 0 0;font-size:15px">${esc(n.text)}</p>${n.good?`<p style="margin:6px 0 0;font-size:14.5px"><b class="pos">Điểm cộng:</b> ${esc(n.good)}</p>`:''}${n.bad?`<p style="margin:4px 0 0;font-size:14.5px"><b class="neg">Cần lưu ý:</b> ${esc(n.bad)}</p>`:''}${!CLOUD()||(SESS&&n.author===SESS.user.id)?`<button class="btn ghost sm danger" data-act="delnote" data-id="${esc(id)}" data-i="${i}" style="padding:0;margin-top:4px">Xóa nhận xét</button>`:''}</div>`).join('')}
  <input type="hidden" id="rPlace" value="${esc(id)}">${noteForm()}
  <button class="btn dark block" data-act="addnote">Đăng nhận xét</button>
- ${p.cat==='custom'?`<button class="btn ghost danger block" data-act="delplace" data-id="${esc(id)}" style="margin-top:8px">Xóa địa điểm này</button>`:''}`)}
+ ${p.cat==='custom'?`<button class="btn ghost danger block" data-act="delplace" data-id="${esc(id)}" style="margin-top:8px">Xóa địa điểm này</button>`:''}`);fbSheet()}
 function addPlaceSheet(){openSheet('Thêm địa điểm',`
  <p class="mute" style="margin-top:0">Dành cho quán trong ngõ, quán vỉa hè, workshop chưa có trên Google Maps. ${CLOUD()?'Quán sẽ được chia sẻ cho mọi người sau khi kiểm duyệt.':'Quán được lưu trên thiết bị này.'}</p>
  <label class="field"><span>Tên địa điểm *</span><input type="text" id="apName" maxlength="80"></label>
@@ -2921,8 +2925,8 @@ function renderMe(){const done=S.meets.filter(m=>m.status==='done');const me=S.m
  <section class="card"><h3>Mức độ tin cậy</h3><p class="mute" style="margin:0 0 10px">Tính tự động từ các lịch hẹn đã hoàn tất, không dựa trên nhận xét của người khác.</p><div class="stats"><div><b>${done.length}</b><span>Lịch hẹn hoàn tất</span></div><div><b>${done.length?Math.round(att/done.length*100)+'%':'—'}</b><span>Tỉ lệ có mặt</span></div><div><b>${S.saved.length}</b><span>Địa điểm đã lưu</span></div></div></section>
  <section class="card"><h3>Tài khoản nhận tiền</h3>${bankOf(S.me)?`<div class="kv"><span>Ngân hàng</span><b>${esc((BANKS.find(b=>b[0]===S.me.bin)||[0,''])[1])}</b></div><div class="kv"><span>Số tài khoản</span><b>${esc(S.me.acc)}</b></div>`:`<p class="mute" style="margin:0 0 10px">Khai báo để bạn bè quét mã VietQR khi trả tiền cho bạn.</p>`}<button class="btn block" data-act="profile" style="margin-top:8px">${bankOf(S.me)?'Cập nhật':'Khai báo tài khoản'}</button></section>
  <details class="fold"><summary>Sao lưu & khôi phục dữ liệu</summary><div class="in stack"><button class="btn block" data-act="export">Tải bản sao lưu</button><button class="btn block" data-act="copyjson">Sao chép dữ liệu</button><label class="btn block" style="cursor:pointer">Khôi phục từ tệp<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost danger block" data-act="wipe">Xóa toàn bộ dữ liệu</button></div></details>
- <details class="fold"><summary>Quyền riêng tư & nguyên tắc pháp lý</summary><div class="in"><p style="margin-top:0"><b>Không thu thập ảnh CCCD.</b> Tài khoản xác thực bằng số điện thoại chính chủ; việc định danh cho giao dịch tiền do ngân hàng liên kết thực hiện (Luật Bảo vệ dữ liệu cá nhân 2025).</p><p><b>Không giữ tiền của người dùng.</b> VNQuest chỉ ghi nhận khoản chi, tính toán và tạo mã VietQR; tiền chuyển trực tiếp giữa tài khoản ngân hàng của các thành viên.</p><p><b>Minh bạch nhận xét.</b> Mỗi ghi chú phải nêu rõ tự chi trả, được mời hay có tài trợ.</p><p style="margin-bottom:0"><b>Chia hóa đơn công bằng.</b> Chỉ người có mặt mới chia hóa đơn; khoản chi có 15 phút để thành viên kiểm tra.</p></div></details>
- <details class="fold"><summary>Nguồn dữ liệu</summary><div class="in"><p style="margin:0">Danh bạ quán: Overture Maps Foundation, overturemaps.org (gồm dữ liệu của Meta, Microsoft, Foursquare; giấy phép CDLA-Permissive 2.0 và Apache 2.0). Có thể có quán đã đóng cửa hoặc sai địa chỉ, vui lòng kiểm tra trên Google Maps trước khi đi.</p></div></details>
+ <details class="fold"><summary>Quyền riêng tư & nguyên tắc pháp lý</summary><div class="in"><p style="margin-top:0"><b>Ảnh từ Facebook.</b> Bảng tin nhúng khung trang chính thức của quán, nên Facebook có thể biết bạn đang xem trang nào.</p><p><b>Không thu thập ảnh CCCD.</b> Tài khoản xác thực bằng số điện thoại chính chủ; việc định danh cho giao dịch tiền do ngân hàng liên kết thực hiện (Luật Bảo vệ dữ liệu cá nhân 2025).</p><p><b>Không giữ tiền của người dùng.</b> VNQuest chỉ ghi nhận khoản chi, tính toán và tạo mã VietQR; tiền chuyển trực tiếp giữa tài khoản ngân hàng của các thành viên.</p><p><b>Minh bạch nhận xét.</b> Mỗi ghi chú phải nêu rõ tự chi trả, được mời hay có tài trợ.</p><p style="margin-bottom:0"><b>Chia hóa đơn công bằng.</b> Chỉ người có mặt mới chia hóa đơn; khoản chi có 15 phút để thành viên kiểm tra.</p></div></details>
+ <details class="fold"><summary>Nguồn dữ liệu</summary><div class="in"><p style="margin:0">Danh bạ quán: Overture Maps Foundation, overturemaps.org (gồm dữ liệu của Meta, Microsoft, Foursquare; giấy phép CDLA-Permissive 2.0 và Apache 2.0). Giờ mở cửa, tiện ích, địa danh: © những người đóng góp OpenStreetMap, giấy phép ODbL. Ảnh bìa, logo: khung trang Facebook do quán tự đăng. Có thể có quán đã đóng cửa hoặc sai địa chỉ, vui lòng kiểm tra trên Google Maps trước khi đi.</p></div></details>
  <details class="fold"><summary>Tính năng sẽ ra mắt</summary><div class="in"><p style="margin-top:0">Các tính năng sau cần kết nối đối tác và sẽ được mở dần:</p><p>Quỹ nhóm qua API ngân hàng · Túi ưu đãi cuối ngày · Tặng đồ uống cho bạn bè · Đặt trước không xếp hàng · Cập nhật thực tế theo mùa (hoa, lúa, mây) · Đặt thợ ảnh · Đặc sản OCOP · Xuất hóa đơn VAT cho tiệc công ty · Gọi tài xế lái hộ.</p></div></details>`}
 function profileSheet(){openSheet('Thông tin tài khoản',`
  <label class="field"><span>Tên hiển thị</span><input type="text" id="pName" maxlength="40" value="${esc(S.me.name)}"></label>
@@ -2957,18 +2961,175 @@ function odSearch(q,n){const w=odMatch(q),o=[];if(!w)return o;for(const t of ['f
 function odSection(){if(!odOk())return UI.f.saved?'':'';const ar=UI.f.areas.length?UI.f.areas.map(a=>AREAS[a]).join(', '):'Hà Nội';const kd=UI.q.trim()||(UI.f.cats.length?UI.f.cats.map(c=>GROUPS[c].toLowerCase()).join(', '):'quán ăn, cà phê');return `<div class="sect"><b>${UI.q.trim()?'Kết quả tìm':'Tất cả quán'}</b><span class="mute" id="odN"></span></div><a class="btn block" id="odG" style="margin:0 0 10px" href="${gSearch(kd+' '+ar+(ar==='Hà Nội'?'':', Hà Nội'))}" target="_blank" rel="noopener">Xem danh sách này trên Google Maps</a><div id="odL"></div><div id="odM" class="mute" style="text-align:center;padding:14px"></div>`}
 function odReset(){OD.shown=30;const q=!!UI.q.trim();const b=$('#posts');if(b)b.hidden=q;const n=$('#odN');if(n){const h=document.createElement('div');h.innerHTML=odSection();const s=n.closest('.sect'),g=$('#odG');s.querySelector('b').textContent=h.querySelector('b').textContent;if(g)g.href=h.querySelector('#odG').getAttribute('href')}odDraw()}
 let odSeq=0;async function odDraw(){const box=$('#odL');if(!box)return;const seq=++odSeq,m=$('#odM');const live=()=>seq===odSeq&&$('#odL')===box;
- try{if(!OD.idx){m.textContent='Đang tải danh sách quán…';const r=await fetch('data/index.json');if(!r.ok)throw 0;OD.idx=await r.json();const c=$('#fCount');if(c)c.textContent=odCount(+c.dataset.n)}
+ try{if(!OD.idx){m.textContent='Đang tải danh sách quán…';const r=await fetch('data/index.json');if(!r.ok)throw 0;OD.idx=await r.json();await xLoad();const c=$('#fCount');if(c)c.textContent=odCount(+c.dataset.n)}
  if(!live())return;const w=odMatch(UI.q),areas=odAreas(),out=[];let mode='full';
  let full=true,hits=0;
  if(w){m.textContent='Đang tìm…';await Promise.all(areas.map(odLoad));if(!live())return;const own=filteredPlaces().map(p=>{const d=dNorm(p.name+' '+p.addr+' '+(p.dish||''));return {p,d,k:plain(d)}});if(!own.some(w.full)&&!areas.some(a=>OD.rows[a].some(r=>odCatOk(r[3])&&w.full(r))))mode='part';own.filter(w[mode]).forEach(x=>out.push(x.p));hits=out.length}
  for(const a of areas){if(!w&&out.length>=OD.shown){full=false;break}if(!OD.rows[a]){m.textContent='Đang tải quán ở '+AREAS[a]+'…';await odLoad(a);if(!live())return}
   for(const r of OD.rows[a]){if(!odCatOk(r[3])||(w&&!w[mode](r)))continue;hits++;if(out.length<OD.shown)out.push(odObj(r,a));else{full=false;if(!w)break}}}
  const n=w?hits:odTotal();$('#odN').textContent=n.toLocaleString('vi-VN')+' quán';
- const have=box.children.length;if(OD.drawn===box&&OD.key===odKey()&&have&&have<=out.length)box.insertAdjacentHTML('beforeend',out.slice(have).map(placeCard).join(''));else box.innerHTML=out.map(placeCard).join('');OD.drawn=box;OD.key=odKey();box.hidden=!out.length;reveal();
+ const have=box.children.length;if(OD.drawn===box&&OD.key===odKey()&&have&&have<=out.length)box.insertAdjacentHTML('beforeend',out.slice(have).map(placeCard).join(''));else box.innerHTML=out.map(placeCard).join('');OD.drawn=box;OD.key=odKey();box.hidden=!out.length;reveal();fbWatch();
  m.innerHTML=out.length?(full?'Đã hiện hết danh sách':'Kéo xuống để xem thêm'):'Chưa tìm thấy quán phù hợp. Thử từ khóa khác hoặc xem trên Google Maps.';
  if(OD.io)OD.io.disconnect();if(!full){OD.io=OD.io||new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){OD.io.disconnect();OD.shown+=30;odDraw()}},{rootMargin:'500px'});OD.io.observe(m)}
  }catch(e){if(live())m.innerHTML='Không tải được danh sách quán. <button class="lnk" data-act="odretry">Thử lại</button>'}}
 const odKey=()=>JSON.stringify([UI.f,nrm(UI.q)]);
+
+/* ================= MÔ TẢ QUÁN ================= */
+/* Quán tuyển chọn: viết lại từ Michelin Guide, Việt Nam News và báo chí đã dẫn ở từng quán */
+const ABOUT={"p1":["Quán chỉ bán món gà: phở nước hoặc phở trộn. Bạn được chọn phần thịt, phối đùi với cánh hay lườn tùy thích, trong đó đùi gà mềm được gọi nhiều nhất.",["Mở đến nửa đêm","Phở nước, phở trộn"]],
+"p2":["Tên quán là lời đùa về mái đầu của ông chủ. Điểm riêng là có những phần thịt bò ít nơi bán, như bắp gân, và bạn được chọn cách chế biến.",["Chọn phần thịt bò","Bắp gân"]],
+"p3":["Quán dành cho người dậy sớm: mở từ 5:30, bán đến giữa buổi sáng hoặc khi hết hàng. Nên thử bắp gân bò, thịt mềm, gân dai giòn, gọi thêm trứng và quẩy như khách quen.",["Mở từ 5:30 sáng","Hết sớm"]],
+"p4":["Quán phở gia truyền trên phố Bát Đàn. Bạn chọn tái, tái nạm hoặc chín, rồi gọi thêm quẩy hay trứng gà cho đủ vị.",["Tái, tái nạm, chín","Thêm quẩy, trứng"]],
+"p5":["Quán nhỏ và giản dị đến mức tên quán chỉ có trên áo nhân viên. Bát phở nước xương với bò băm, nạm và gân đông khách nhất vào buổi sáng, có hôm phải xếp hàng.",["Đông buổi sáng","Có thể phải xếp hàng"]],
+"p6":["Thịt được nướng than khi khách gọi, ăn cùng bún, rau thơm và nước chấm. Gọi thêm một chiếc nem rán giòn là đủ bộ.",["Nướng than khi gọi","Kèm nem rán"]],
+"p7":["Bún chả với thịt nướng thơm khói và chả viên, chấm nước mắm chua ngọt có vị cay, ăn kèm xoài xanh ngâm.",["Thịt nướng và chả viên"]],
+"p8":["Quán nổi tiếng nhờ cựu Tổng thống Mỹ Obama từng ghé ăn. “Combo Obama” gồm nem hải sản, bún chả và một chai bia Hà Nội; trên tường treo ảnh các vị khách nổi tiếng.",["Combo Obama","Có thịt xiên nướng"]],
+"p9":["Bánh cuốn tráng nóng nhân thịt băm và mộc nhĩ, có loại thêm trứng lòng đào, ăn kèm chả và giò.",["Có bánh cuốn trứng","Kèm chả, giò"]],
+"p10":["Quán lúc nào cũng đông. Bánh được tráng khi khách gọi, nhân thịt băm và nấm hương; muốn no hơn thì quán có cả bún chả.",["Tráng khi gọi","Có bún chả"]],
+"p11":["Không gian gợi lại cửa hàng ăn uống thời bao cấp. Món tiêu biểu là nem rán Hà Nội, cá lăng chiên và cơm cháy bò cay: miếng cơm cháy giòn ăn cùng nạm, gân bò hầm.",["Phong cách bao cấp","Cơm cháy bò cay"]],
+"p12":["Nhà hàng nằm trong căn biệt thự hơn trăm năm tuổi, trải trên ba tầng. Nên thử chả cá, nem cua, bún thang và ba chỉ nướng riềng mẻ.",["Biệt thự cổ 3 tầng","Hợp đi gia đình"]],
+"p13":["Gần 40 năm chỉ làm món lươn. Miến lươn xào có miến mềm, lươn chiên giòn, ăn cùng dưa góp và bát nước dùng lươn trong; ngoài ra có miến nước, cháo và nem lươn.",["Gần 40 năm","Miến xào, miến nước, cháo lươn"]],
+"p14":["Món chay Việt làm theo lối mới. Gợi ý có nấm xúc bánh tráng vừng đen, lẩu nấm và nem cuốn rau, hợp cho bữa nhẹ bụng hoặc tiếp khách ăn chay.",["Hoàn toàn chay","Có lẩu nấm"]],
+"p15":["Ông Nguyễn Văn Giảng, từng pha chế ở khách sạn Metropole, mở quán năm 1946 và được cho là người nghĩ ra cà phê trứng. Ngoài bản gốc còn có vị đậu xanh, ca cao, quế, rượu rum và cả bia trứng.",["Từ năm 1946","Trong ngõ nhỏ"]],
+"p16":["Tiệm bánh mì trên phố Hàng Cá trong phố cổ, tiện mua mang đi khi dạo quanh khu Đồng Xuân, Hàng Mã.",["Tiện mang đi"]],
+"t1":["Con phố có hàng sấu già hai bên và nhiều biệt thự cũ, đi bộ thích nhất vào sáng sớm. Trên phố có nhà thờ Cửa Bắc và cổng thành Cửa Bắc.",["Đẹp nhất mùa thu","Đi bộ, chụp ảnh"]],
+"t2":["Hồ lớn nhất Hà Nội, hợp đạp xe, ngắm hoàng hôn và ngồi cà phê ven hồ. Quanh hồ có chùa Trấn Quốc, phủ Tây Hồ và các quán bánh tôm.",["Ngắm hoàng hôn","Đạp xe quanh hồ"]],
+"t3":["Rừng và núi cách nội thành khoảng 60 km, không khí mát hơn hẳn phố. Trên núi có nhà thờ cổ, đền thờ Bác Hồ và mùa dã quỳ vàng vào khoảng tháng 11.",["Đi trong ngày","Hoa dã quỳ tháng 11"]],
+"t4":["Vùng suối khoáng nóng ở Phú Thọ, có nhiều khu tắm khoáng và nghỉ dưỡng. Hợp cho nhóm bạn hoặc gia đình muốn đổi gió mùa lạnh.",["Tắm khoáng nóng","Hợp gia đình"]],
+"t5":["Đi đò trên suối Yến rồi leo bộ hoặc đi cáp treo lên động Hương Tích. Lễ hội mở từ mùng 6 tháng Giêng, đông nhất sau Tết.",["Đi đò suối Yến","Lễ hội đầu năm"]],
+"t6":["Cao nguyên của đồi chè, hoa mận trắng và hoa cải. Khoảng cuối tháng 1 đến tháng 2 là lúc mận nở rộ, nên đi hai ngày một đêm.",["Hoa mận đầu năm","Nên đi 2 ngày"]],
+"t7":["Ngồi thuyền chèo tay qua hang động và núi đá vôi. Quần thể Tràng An là Di sản Thế giới của UNESCO; một vòng thuyền mất khoảng 2 đến 3 giờ.",["Di sản UNESCO","Đi thuyền 2–3 giờ"]],
+"t8":["Thị trấn trên núi, mát quanh năm và hay có mây. Có nhà thờ đá, đường dạo và các quán su su, gà đồi.",["Mát quanh năm","Săn mây"]],
+"t9":["Ruộng bậc thang xếp tầng, xanh vào mùa nước đổ khoảng tháng 5–6 và vàng rực khoảng giữa tháng 9 đến đầu tháng 10.",["Lúa chín tháng 9–10","Mùa nước đổ tháng 5–6"]]};
+const FBPAGE={"p2":"105081245184358","p8":"170430153089138","p12":"109207692236962","p14":"1302430896501405","p15":"417811318298006","p16":"796235933751575"};
+PLACES.forEach(p=>{if(FBPAGE[p.id])p.fbid=FBPAGE[p.id]});
+const DBLURB={"phoga":"Phở gà: nước dùng trong, thịt gà xé hoặc chặt, thơm lá chanh và hành.",
+"phobo":"Phở bò: bánh phở mềm, nước dùng ninh xương, chọn tái, nạm, gầu hoặc chín.",
+"phoxao":"Phở xào: bánh phở áp chảo với thịt bò và rau cải.",
+"buncha":"Bún chả: thịt và chả nướng than, chấm nước mắm chua ngọt, ăn cùng bún và rau sống.",
+"bundau":"Bún đậu: bún lá, đậu rán giòn, chả cốm, thịt luộc, chấm mắm tôm hoặc nước mắm.",
+"bunrieu":"Bún riêu: nước dùng chua thanh từ cua đồng và cà chua.",
+"bunoc":"Bún ốc: ốc giòn, nước dùng chua dịu vị giấm bỗng.",
+"bunthang":"Bún thang: gà xé, trứng, giò lụa thái sợi trong nước dùng thanh.",
+"bunbo":"Bún bò Huế: sợi bún to, nước dùng sả và mắm ruốc, đậm và cay.",
+"bunthit":"Bún thịt nướng: bún trộn thịt nướng, rau sống, lạc và nước mắm.",
+"mien":"Miến lươn: lươn chiên giòn hoặc mềm, ăn khô hay ăn nước đều được.",
+"luon":"Món lươn: xào sả ớt, om chuối đậu hoặc nấu cháo.",
+"miquang":"Mì Quảng: sợi mì to, ít nước dùng đậm, ăn cùng bánh tráng nướng và lạc.",
+"hutieu":"Hủ tiếu: sợi dai, nước dùng ngọt xương, thêm tôm và thịt.",
+"banhcanh":"Bánh canh: sợi bánh to, mềm dẻo, nước dùng sánh.",
+"banhcuon":"Bánh cuốn: bánh tráng mỏng, nhân thịt mộc nhĩ, rắc hành phi, chấm nước mắm.",
+"banhmi":"Bánh mì: vỏ giòn, kẹp pate, thịt, dưa góp và rau thơm.",
+"banhxeo":"Bánh xèo: vỏ giòn vàng, nhân tôm thịt giá, cuốn rau và bánh tráng.",
+"banhtom":"Bánh tôm: tôm nguyên con chiên giòn trên bột khoai, chấm nước mắm chua ngọt.",
+"banhgio":"Bánh giò: bột gạo mềm, nhân thịt mộc nhĩ, ăn nóng.",
+"botloc":"Bánh bột lọc: vỏ trong dai, nhân tôm thịt đậm đà.",
+"nemran":"Nem rán: vỏ giòn, nhân thịt, miến và mộc nhĩ, hợp ăn cùng bún.",
+"nemchua":"Nem chua: vị chua nhẹ, cay tỏi ớt, hay ăn vặt hoặc nhắm bia.",
+"goicuon":"Gỏi cuốn: tôm, thịt, bún và rau cuốn bánh tráng, nhẹ bụng.",
+"chaca":"Chả cá: cá ướp nghệ rán trên bàn với thì là, hành, ăn cùng bún và lạc.",
+"comtam":"Cơm tấm: sườn nướng, bì, chả trứng và nước mắm ngọt.",
+"comga":"Cơm gà: gà luộc, quay hoặc rang cùng cơm và dưa góp.",
+"comrang":"Cơm rang: hạt cơm săn, đảo cùng trứng, dưa bò hoặc hải sản.",
+"xoicom":"Xôi cốm: cốm dẻo, đậu xanh và dừa, thức quà mùa thu Hà Nội.",
+"xoi":"Xôi: xôi xéo, xôi trứng thịt, no lâu và gọn cho bữa sáng.",
+"chao":"Cháo: ấm bụng, dễ ăn vào sáng sớm hoặc đêm muộn.",
+"lau":"Lẩu: hợp nhóm đông, vừa ăn vừa trò chuyện lâu.",
+"nuong":"Đồ nướng: gọi nhiều món chia nhau, hợp nhóm từ bốn người.",
+"thitnuong":"Thịt nướng: thơm khói than, ăn cùng bún hoặc bánh mì.",
+"haisan":"Hải sản: nên hỏi giá theo cân trước khi gọi.",
+"vit":"Vịt quay: da giòn, thịt mềm, chấm nước tương hoặc tương ớt.",
+"changa":"Chân gà nướng: món nhậu và ăn đêm quen thuộc của giới trẻ Hà Nội.",
+"bone":"Bò né: thịt bò, trứng và pate trên chảo gang nóng, ăn cùng bánh mì.",
+"garan":"Gà rán: vỏ giòn, dễ chia nhau, hợp nhóm có trẻ nhỏ.",
+"chay":"Món chay: rau, nấm và đậu, thường đông vào rằm và mùng một.",
+"trangnuong":"Bánh tráng nướng: vỏ giòn, trứng, hành và khô bò, món ăn vặt buổi tối.",
+"sushi":"Sushi: hợp gọi set để thử nhiều loại cùng lúc.",
+"ramen":"Ramen: sợi mì dai, nước dùng đậm, ấm bụng ngày lạnh.",
+"tteok":"Tteokbokki: bánh gạo dai, sốt cay ngọt kiểu Hàn.",
+"gimbap":"Gimbap: gọn, dễ mang đi, hợp bữa trưa nhanh.",
+"dimsum":"Dimsum: nhiều xửng nhỏ, hợp đi nhóm để gọi được nhiều món.",
+"pizza":"Pizza: dễ chia nhau, hợp nhóm bạn và gia đình.",
+"burger":"Burger: nhanh, no, tiện khi ít thời gian.",
+"steak":"Bít tết: ăn nóng cùng khoai tây, trứng và bánh mì.",
+"mamcom":"Cơm nhà: gọi vài món mặn, một món rau và bát canh để chia nhau.",
+"cftrung":"Cà phê trứng: lớp kem trứng béo trên nền cà phê đậm, nên uống khi còn nóng.",
+"bacxiu":"Bạc xỉu: nhiều sữa, ít cà phê, hợp người không uống được đậm.",
+"trasua":"Trà sữa: chọn được mức đường, đá và loại trân châu.",
+"bia":"Bia hơi: ngồi vỉa hè, gọi kèm lạc luộc, nem chua hoặc đậu rán.",
+"cocktail":"Cocktail: hợp buổi tối, có thể nhờ người pha gợi ý theo khẩu vị.",
+"banhngot":"Bánh ngọt: tiện mua mang đi hoặc đặt trước cho sinh nhật.",
+"kemtt":"Kem Tràng Tiền: que kem cốm, đậu xanh quen thuộc của người Hà Nội.",
+"che":"Chè: mát mùa hè, có chè nóng cho mùa đông.",
+"taupho":"Tào phớ: mềm mịn, chan nước đường hoa nhài.",
+"gom":"Làm gốm: tự tay vuốt, vẽ và mang sản phẩm về sau khi nung.",
+"board":"Board game: hợp nhóm từ bốn người, chơi vài tiếng không chán.",
+"escape":"Phòng giải mã: chơi theo đội, nên đặt giờ trước."};
+const KBLURB={"res":["Hợp cho bữa cơm nhóm hoặc gia đình, gọi vài món chia nhau.","Nên xem thực đơn và giá trên trang của quán trước khi đi."],
+"vn":["Món Việt dễ ăn, hợp đi gia đình hoặc đưa bạn ở xa đến thử vị Hà Nội.","Gọi vài món mặn, một món rau và bát canh là vừa một bữa."],
+"cof":["Hợp để trò chuyện, làm việc hoặc nghỉ chân giữa buổi dạo phố.","Thử nâu đá hoặc bạc xỉu nếu bạn muốn vị cà phê kiểu Hà Nội.","Một điểm ngồi lại sau bữa ăn, trước khi đi tiếp.","Muốn yên tĩnh thì nên ghé giữa buổi sáng hoặc đầu giờ chiều."],
+"bbt":["Chọn được mức đường, đá và loại trân châu theo ý thích.","Tiện mua mang đi khi dạo quanh khu này."],
+"tea":["Hợp ngồi chậm, trò chuyện và uống trà.","Trà nóng mùa đông, trà đá mùa hè, dễ ngồi lâu."],
+"jui":["Giải nhiệt nhanh sau khi đi bộ hoặc sau bữa ăn."],
+"bee":["Hợp nhóm đông vào chiều tối, gọi vài món nhắm chia nhau.","Đi nhóm nên đến trước 18 giờ để dễ có bàn."],
+"bar":["Hợp buổi tối cuối tuần cùng bạn bè.","Uống rượu bia thì đừng lái xe, nhớ gọi xe về."],
+"bak":["Tiện mua bữa sáng, quà mang về hoặc bánh sinh nhật.","Bánh thường ngon nhất khi mới ra lò buổi sáng."],
+"des":["Món ngọt để kết thúc bữa ăn hoặc tụ tập buổi chiều."],
+"ice":["Dừng lại ăn kem giữa buổi dạo phố, hợp đi cùng trẻ nhỏ."],
+"sea":["Nên hỏi giá theo cân trước khi gọi và đi nhóm để thử được nhiều món."],
+"bbq":["Hợp nhóm từ bốn người, vừa nướng vừa trò chuyện."],
+"veg":["Nhẹ bụng, hợp ngày rằm, mùng một hoặc khi muốn ăn thanh."],
+"jp":["Gọi set để thử được nhiều món với giá hợp lý hơn."],
+"kr":["Hợp nhóm bạn: gọi nồi lẩu hoặc đồ nướng, kèm nhiều món phụ."],
+"cn":["Nên đi nhóm để gọi được nhiều món chia nhau."],
+"tha":["Vị chua cay rõ, nhớ dặn mức cay khi gọi món."],
+"ita":["Dễ chia nhau, hợp nhóm bạn và gia đình có trẻ nhỏ."],
+"west":["Hợp buổi hẹn hoặc dịp kỷ niệm, nên đặt bàn trước cuối tuần."],
+"ff":["Nhanh gọn, tiện khi ít thời gian hoặc mua mang đi."],
+"kar":["Nên đặt phòng trước vào tối cuối tuần và hỏi giá theo giờ."],
+"bil":["Hợp nhóm hai đến bốn người, tính tiền theo giờ."],
+"cin":["Xem suất chiếu và đặt vé trước để chọn được ghế đẹp."],
+"arc":["Nhiều trò, hợp nhóm bạn và gia đình có trẻ em."],
+"amu":["Hợp gia đình có trẻ em, nên hỏi giờ mở cửa và giá vé trước."],
+"mus":["Nên dành khoảng một đến hai giờ; nhiều bảo tàng nghỉ thứ Hai, hãy kiểm tra trước."],
+"net":["Hợp nhóm bạn chơi game, tính tiền theo giờ."],
+"ws":["Tự tay làm một món mang về, nên đặt chỗ trước."]};
+const FLAG={w:'Wi-Fi',o:'Ngồi ngoài trời',t:'Mang đi',d:'Giao hàng',a:'Điều hòa',v:'Có món chay'};
+const XT={ex:{},lm:[],p:null};
+const xLoad=()=>XT.p||(XT.p=Promise.all(['extra','landmarks'].map(f=>fetch('data/'+f+'.json').then(r=>r.ok?r.json():null).catch(()=>null))).then(([a,b])=>{XT.ex=a||{};XT.lm=b||[]}));
+const mDist=(a,b,c,d)=>Math.hypot((a-c)*1.11,(b-d)*1.04);
+const mTxt=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+function nearLm(r){let b=null,bd=700;for(const l of XT.lm){const d=mDist(r[4],r[5],l[1],l[2]),w=d*(/^(Vườn hoa|Chợ|Rạp|ga )/.test(l[0])?1.8:1);if(d<600&&w<bd){bd=w;b=[l[0],d]}}return b&&b[1]>=30?b:null}
+function nearRows(r,a,R){return (OD.rows[a]||[]).filter(x=>x!==r&&Math.abs(x[4]-r[4])<R&&Math.abs(x[5]-r[5])<R).map(x=>[x,mDist(r[4],r[5],x[4],x[5])]).filter(x=>x[1]<=R).sort((x,y)=>x[1]-y[1])}
+function street(a){let t=a.split(',')[0].trim();const n=t.match(/^(?:số\s*)?\d+[a-z]?\d*(?:[-\/]\d+[a-z]?)*\s+(.+)$/i);if(!n)return'';t=n[1].trim();t=t.replace(/\s+City$/i,'');if(/\d/.test(t)||t.length>34||/^(ngõ|ng\.|ngách|khu|kđt|tòa|lô|tầng|alley)/i.test(t))return'';
+ return /^P\.\s*/i.test(t)?'phố '+t.replace(/^P\.\s*/i,''):/^Đ\.\s*/i.test(t)?'đường '+t.replace(/^Đ\.\s*/i,''):/^phố\s/i.test(t)?'phố '+t.slice(4).trim():/^đường\s/i.test(t)?'đường '+t.slice(6).trim():'phố '+t}
+const hashOf=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const INTRO={res:'Quán ăn',vn:'Quán món Việt',ff:'Quán ăn nhanh',sea:'Quán hải sản',bbq:'Quán đồ nướng',veg:'Quán chay',jp:'Quán món Nhật',kr:'Quán món Hàn',cn:'Quán món Hoa',tha:'Quán món Thái',ita:'Quán pizza, món Ý',west:'Nhà hàng món Âu',cof:'Quán cà phê',bbt:'Tiệm trà sữa',tea:'Quán trà',jui:'Quán sinh tố, nước ép',bee:'Quán bia',bar:'Quán bar',bak:'Tiệm bánh',des:'Quán chè, đồ ngọt',ice:'Tiệm kem',kar:'Quán karaoke',bil:'Câu lạc bộ bi-a',cin:'Rạp chiếu phim',arc:'Khu trò chơi',amu:'Khu vui chơi',mus:'Bảo tàng',net:'Quán game',ws:'Điểm làm workshop'};
+/* Mỗi câu chỉ dùng dữ liệu có thật của quán (địa chỉ, vị trí, món trong tên) hoặc kiến thức chung về món */
+function descOf(p){if(ABOUT[p.id])return{t:ABOUT[p.id][0],c:ABOUT[p.id][1]};
+ if(p.cat==='custom'){const d=dishesOf(p).map(k=>DBLURB[k]).filter(Boolean).slice(0,2);return{t:d.join(' ')+(p.landmark?(d.length?' ':'')+'Dễ tìm: '+p.landmark+'.':''),c:[]}}
+ if(p.cat!=='od')return{t:'',c:[]};
+ const x=OD.by.get(p.id.slice(2)),r=x&&x[0],a=p.area,st=street(p.addr);let t=INTRO[p.oc]||'Quán';if(st)t+=' trên '+st;const lm=r&&nearLm(r);if(lm)t+=', cách '+lm[0]+' khoảng '+mTxt(lm[1]);t+='. ';
+ const d=dishesOf(p).filter(k=>DBLURB[k]).slice(0,2);const h=hashOf(p.id);t+=d.length?d.map(k=>DBLURB[k]).join(' '):(l=>l?l[h%l.length]:'')(KBLURB[p.oc]);
+ if(r&&OD.rows[a]){const g=OC[r[3]][0],n=nearRows(r,a,300);const want=g==='food'?['drink','bakery']:g==='drink'?['food','bakery']:['food','drink'];const l=n.filter(y=>want.includes(OC[y[0][3]][0])&&y[0][1].length<=32&&nrm(y[0][1])!==nrm(r[1]));const lead={food:'Ăn xong',drink:'Uống xong',bakery:'Mua xong',play:'Chơi xong',workshop:'Làm xong'}[g];const nm=y=>y[0][1]+' ('+mTxt(y[1])+')';if(l.length){const v=h%3;t+=v===0||l.length<2?` ${lead} có thể ghé ${nm(l[0])}.`:v===1?` Gần đó có ${nm(l[0])} và ${nm(l[1])}.`:` Quanh đó 300 m có ${l.length} quán để đi tiếp, gần nhất là ${nm(l[0])}.`}}
+ const e=XT.ex[p.id.slice(2)]||['',''];return{t,c:[e[0],...[...e[1]].map(f=>FLAG[f])].filter(Boolean)}}
+const descBlock=(p,big)=>{const d=descOf(p);return d.t||d.c.length?`<div class="desc${big?' big':''}">${d.t?`<p>${esc(d.t)}</p>`:''}${d.c.length?`<div class="dchips">${d.c.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div>`:''};
+function nextBlock(p){const x=p.cat==='od'&&OD.by.get(p.id.slice(2));if(!x||!OD.rows[x[1]])return'';const r=x[0],g=OC[r[3]][0];const want=g==='food'?['drink','bakery']:g==='drink'?['food','bakery']:['food','drink'];const seen=new Set();const l=nearRows(r,x[1],400).filter(y=>want.includes(OC[y[0][3]][0])&&!seen.has(nrm(y[0][1]))&&seen.add(nrm(y[0][1]))).slice(0,4);return l.length?`<h3 style="margin:16px 0 6px">Gần đây có gì</h3><section class="card" style="padding:2px 14px">${l.map(([y,m])=>`<button class="srow" data-act="place" data-id="o_${esc(y[0])}"><b>${esc(y[1])}</b><span class="mute">${esc(OC[y[3]][1])} · cách khoảng ${mTxt(m)}</span></button>`).join('')}</section>`:''}
+
+/* ================= ẢNH THẬT TỪ TRANG FACEBOOK CỦA QUÁN (Page Plugin chính thức) ================= */
+const FBQ={q:[],busy:false,sdk:null,io:null,st:{}};try{FBQ.st=JSON.parse(localStorage.getItem('vnquest_fb')||'{}')}catch(e){}
+const fbId=p=>p&&/^\d+$/.test(p.fbid||'')&&!(S.fbOff||{})[p.id]&&FBQ.st[p.fbid]!=='x'?p.fbid:'';
+const fbBox=p=>fbId(p)?`<div class="fbx" data-fb="${fbId(p)}"></div>`:'';
+const fbSave=(id,v)=>{FBQ.st[id]=v;if(v!=='x')try{localStorage.setItem('vnquest_fb',JSON.stringify(Object.fromEntries(Object.entries(FBQ.st).filter(e=>e[1]!=='x'))))}catch(e){}};
+function fbSdk(){return FBQ.sdk||(FBQ.sdk=new Promise(ok=>{if(!$('#fb-root')){const d=document.createElement('div');d.id='fb-root';document.body.append(d)}const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://connect.facebook.net/vi_VN/sdk.js#xfbml=0&version=v24.0';const ready=()=>!!(window.FB&&FB.XFBML);s.onload=()=>{let n=0;const t=setInterval(()=>{if(ready()||++n>60){clearInterval(t);ok(ready())}},50)};s.onerror=()=>ok(false);document.head.append(s)}))}
+async function fbOne(el){const id=el.dataset.fb,w=Math.min(500,Math.max(180,Math.round(el.clientWidth||340)));el.innerHTML=`<div class="fb-page" data-href="https://www.facebook.com/${id}" data-tabs="" data-width="${w}" data-small-header="false" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="false"></div>`;
+ await Promise.race([new Promise(r=>{try{FB.XFBML.parse(el,r)}catch(e){r()}}),new Promise(r=>setTimeout(r,6000))]);
+ let v='';for(let i=0;i<14&&!v;i++){const sp=el.querySelector('.fb-page span');const a=sp?parseInt(sp.style.width)||0:0,b=sp?parseInt(sp.style.height)||0:0;if(b>200)v='f';else if(b>=90)v='s';else if(b>0)v='x';else if(sp&&!a&&i>4)v='x';else if(a&&!b&&i>3)v='f';else await new Promise(r=>setTimeout(r,180))}
+ if(!el.isConnected)return;if(v==='x'||!v){el.innerHTML='';el.classList.remove('on');const w0=el.closest('.fbw');if(w0)w0.classList.remove('full');if(v)fbSave(id,'x');return}
+ if(FBQ.st[id]!==v)fbSave(id,v);el.classList.add('on');const c=el.closest('.fbw');if(c&&v==='f')c.classList.add('full')}
+async function fbRun(){if(FBQ.busy)return;FBQ.busy=true;try{while(FBQ.q.length){const el=FBQ.q.shift();if(!el.isConnected||el.dataset.on||el.dataset.far)continue;if(!await fbSdk()){FBQ.q=[];FBQ.st={};document.querySelectorAll('.fbw.full').forEach(x=>x.classList.remove('full'));break}el.dataset.on='1';await fbOne(el)}}finally{FBQ.busy=false}}
+function fbWatch(){if(!('IntersectionObserver' in window)||navigator.connection&&navigator.connection.saveData)return;if(!FBQ.io)FBQ.io=new IntersectionObserver(es=>{es.forEach(e=>{const el=e.target;if(e.isIntersecting){delete el.dataset.far;if(!el.dataset.on)FBQ.q.push(el)}else{el.dataset.far='1';if(el.dataset.on&&el.classList.contains('on')){el.style.minHeight=el.offsetHeight+'px';el.innerHTML='';delete el.dataset.on}}});fbRun()},{root:$('#main'),rootMargin:'900px 0px'});document.querySelectorAll('#main .fbx:not([data-w])').forEach(el=>{el.dataset.w='1';FBQ.io.observe(el)})}
+function fbSheet(){const el=document.querySelector('#sheetBody .fbx');if(el&&!el.dataset.on){FBQ.q.unshift(el);fbRun()}}
 
 /* ================= ẢNH TỰ DO TỪ WIKIPEDIA (không cần khóa API) ================= */
 const WKEY='vnquest_wimg_v1';let WIMG={};
@@ -3154,7 +3315,7 @@ let heroTimer;function heroAuto(){clearInterval(heroTimer);heroTimer=setInterval
 /* ================= KHỞI ĐỘNG & HIỂN THỊ ================= */
 const TABS=[['explore','Khám phá'],['social','Cộng đồng'],['meet','Lịch hẹn'],['split','Chia tiền'],['me','Tài khoản']];
 function render(){const tb=k=>{const v=TABS.find(t=>t[0]===k)[1];return `<button data-act="tab" data-v="${k}" aria-current="${UI.tab===k}">${IC[k]}<span>${v}</span></button>`};$('#hav').textContent=ini(myName());$('#hav').setAttribute('aria-current',UI.tab==='me');$('#tabs').innerHTML=tb('explore')+tb('social')+`<button class="plus" data-act="create" aria-label="Tạo lịch hẹn"><span class="p">+</span></button>`+tb('meet')+tb('split');
- $('#main').innerHTML=UI.tab==='social'?renderSocial():UI.tab==='explore'?renderExplore():UI.tab==='meet'?renderMeet():UI.tab==='split'?renderSplit():renderMe();hydrate();reveal();heroAuto();if(UI.tab==='explore'&&UI.feed==='feed'&&!UI.results)odDraw();$('#main').classList.remove('fade');void $('#main').offsetWidth;$('#main').classList.add('fade')}
+ $('#main').innerHTML=UI.tab==='social'?renderSocial():UI.tab==='explore'?renderExplore():UI.tab==='meet'?renderMeet():UI.tab==='split'?renderSplit():renderMe();hydrate();reveal();heroAuto();if(UI.tab==='explore'&&UI.feed==='feed'&&!UI.results)odDraw();fbWatch();$('#main').classList.remove('fade');void $('#main').offsetWidth;$('#main').classList.add('fade')}
 function welcome(){openSheet('Chào mừng đến với VNQuest',`
  <p style="margin-top:0">Ba việc chính bạn có thể làm ngay:</p>
  <div class="item"><div class="ico" style="color:var(--acc)">${IC.explore}</div><div><b>Tìm địa điểm</b><div class="mute">Tìm trên Google Maps, thấy quán ưng ý thì bấm Chia sẻ để đưa vào bảng tin.</div></div></div>
@@ -3190,6 +3351,7 @@ document.addEventListener('click',async e=>{
 Xem trên Google Maps: ${gPlace(p)}
 (Gửi từ VNQuest)`,'Đã sao chép, có thể dán vào Zalo');break}
  case'create':meetSheet();break;
+ case'fboff':S.fbOff={...(S.fbOff||{}),[id]:1};save();closeSheet();render();toast('Đã ẩn trang Facebook ở quán này');break;
  case'odretry':OD.err=0;odReset();break;
  case'import':importSheet('');break;
  case'impaste':try{const t=await navigator.clipboard.readText();if(gmLink(t))imFill(t);else toast('Chưa thấy link Google Maps trong bộ nhớ tạm')}catch(e){toast('Vui lòng nhấn giữ vào ô bên trên và chọn Dán')}break;
