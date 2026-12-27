@@ -11,11 +11,15 @@
 
 ## Danh bạ quán theo khu vực
 
-Thư mục `data/` có 33.449 quán ăn, cà phê, bar, tiệm bánh, điểm vui chơi ở Hà Nội, mỗi tệp một khu vực (`hk.json` là Hoàn Kiếm…). Nguồn: Overture Maps Foundation, bản 16/12/2026, giấy phép CDLA-Permissive 2.0 (phần Foursquare: Apache 2.0). Đây không phải dữ liệu của Google.
+Thư mục `data/` có 52.785 quán ăn, cà phê, bar, tiệm bánh, điểm vui chơi ở toàn Hà Nội, kể cả ngoại thành, mỗi tệp một khu vực (`hk.json` là Hoàn Kiếm…). Nguồn: Overture Maps Foundation, bản 16/12/2026, giấy phép CDLA-Permissive 2.0 (phần Foursquare: Apache 2.0) và OpenStreetMap (ODbL). Quán có độ tin cậy thấp được xếp cuối. Đây không phải dữ liệu của Google.
 
 `extra.json` (giờ mở cửa, tiện ích) và `landmarks.json` (địa danh) lấy từ OpenStreetMap, © những người đóng góp OpenStreetMap, giấy phép ODbL.
 
-Ảnh bìa, logo và lời giới thiệu của quán hiện qua khung trang chính thức của Facebook, không lưu trong repo.
+Ảnh từng quán lấy theo thứ tự: ảnh bạn tự thêm, trang Facebook của quán (khung chính thức của Facebook), ảnh mặt tiền tại địa chỉ quán (khung Google Street View). Các ảnh này không lưu trong repo.
+
+## Gợi ý hôm nay
+
+Dựa vào thời tiết và chất lượng không khí (Open-Meteo, CC BY 4.0, không cần khóa), mùa, giờ và ngày trong tuần. AQI trên 150 hoặc trời mưa thì chuyển sang chỗ trong nhà. Mất mạng thì gợi ý theo mùa.
 
 ## Ảnh món
 
