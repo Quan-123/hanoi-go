@@ -1,5 +1,5 @@
 // VNQuest service worker: lưu giao diện để mở nhanh và dùng khi mất mạng.
-const CACHE = "vnquest-v5";
+const CACHE = "vnquest-v6";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

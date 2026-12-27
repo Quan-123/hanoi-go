@@ -15,7 +15,7 @@ Thư mục `data/` có 52.785 quán ăn, cà phê, bar, tiệm bánh, điểm vu
 
 `extra.json` (giờ mở cửa, tiện ích) và `landmarks.json` (địa danh) lấy từ OpenStreetMap, © những người đóng góp OpenStreetMap, giấy phép ODbL.
 
-Ảnh từng quán lấy theo thứ tự: ảnh bạn tự thêm, trang Facebook của quán (khung chính thức của Facebook), ảnh mặt tiền tại địa chỉ quán (khung Google Street View). Các ảnh này không lưu trong repo.
+Ảnh từng quán: ảnh bạn tự thêm, nếu chưa có thì hiện ảnh Google Street View tại địa chỉ quán. Trong trang chi tiết có thêm khung trang Facebook của quán. Các ảnh này không lưu trong repo.
 
 ## Gợi ý hôm nay
 
