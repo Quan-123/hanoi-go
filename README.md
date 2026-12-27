@@ -11,7 +11,7 @@
 
 ## Danh bạ quán theo khu vực
 
-Thư mục `data/` có 52.785 quán ăn, cà phê, bar, tiệm bánh, điểm vui chơi ở toàn Hà Nội, kể cả ngoại thành, mỗi tệp một khu vực (`hk.json` là Hoàn Kiếm…). Nguồn: Overture Maps Foundation, bản 16/12/2026, giấy phép CDLA-Permissive 2.0 (phần Foursquare: Apache 2.0) và OpenStreetMap (ODbL). Quán có độ tin cậy thấp được xếp cuối. Đây không phải dữ liệu của Google.
+Thư mục `data/` có 52.568 quán ăn, cà phê, bar, tiệm bánh, điểm vui chơi ở toàn Hà Nội, kể cả ngoại thành, mỗi tệp một khu vực (`hk.json` là Hoàn Kiếm…). Nguồn: Overture Maps Foundation, bản 16/12/2026, giấy phép CDLA-Permissive 2.0 (phần Foursquare: Apache 2.0) và OpenStreetMap (ODbL). Quán có độ tin cậy thấp được xếp cuối. Đây không phải dữ liệu của Google.
 
 `extra.json` (giờ mở cửa, tiện ích) và `landmarks.json` (địa danh) lấy từ OpenStreetMap, © những người đóng góp OpenStreetMap, giấy phép ODbL.
 
