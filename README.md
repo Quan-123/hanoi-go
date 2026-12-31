@@ -1,6 +1,6 @@
 # VNQuest
 
-Ăn gì · Đi đâu · Hẹn ai. Mở tại: https://quan-123.github.io/hanoi-go/
+Ăn gì · Đi đâu · Hẹn ai. Mở tại: https://quan-123.github.io/vnquest/
 
 ## Đưa quán từ Google Maps vào bảng tin (miễn phí, không cần khóa API)
 
