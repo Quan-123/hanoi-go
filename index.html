@@ -2731,8 +2731,8 @@ const closeSheet=()=>{$('#sheet').hidden=true};
 const TL={self:'Tự chi trả',invited:'Được mời',sponsored:'Có tài trợ'};
 const usp=u=>`https://images.unsplash.com/photo-${u}?auto=format&fit=crop&w=900&q=75`;
 /* ================= ẢNH QUÁN: ảnh của chính quán trước, chưa có thì ảnh món đại diện ================= */
-const PX={p:null,d:{},use:new Map(),pick:new Map(),fb:new Map(),run:0,q:[],io:null};
-const pxLoad=()=>PX.p||(PX.p=fetch('data/photos.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>PX.d=d));
+const PX={p:null,d:{},use:new Map(),pick:new Map(),fb:new Map(),run:0,q:[],io:null,ok:new Set()};
+const pxLoad=()=>PX.p||(PX.p=fetch('data/photos.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{PX.ok=new Set(d.own||[]);PX.d=d}));
 const pxUrl=(f,w)=>`https://thumb.wikimedia.org/wikipedia/commons/thumb/${f}/${w}px-${f.split('/')[2]}`;
 /* Món -> bộ ảnh; loại quán -> bộ ảnh */
 const DKP={phobo:'pho',phoxao:'mi',bunthang:'bun',luon:'mien',miquang:'mi',hutieu:'mi',banhtom:'nem',banhgio:'viet',botloc:'viet',nemran:'nem',nemchua:'viet',comrang:'com',xoicom:'xoi',nuong:'bbq',thitnuong:'bbq',haisan:'sea',changa:'gaN',chaydau:'chay',chaycuon:'goicuon',trangnuong:'viet',tteok:'kr',gimbap:'kr',dimsum:'cn',mamcom:'viet',cfsua:'cof',bacxiu:'cof',latte:'cof',trasua:'bbt',tra:'tea',sinhto:'jui',bia:'bee',cocktail:'bar',banhngot:'bak',croissant:'bak',kemtt:'ice',kem:'ice',chexoai:'che',taupho:'che',gom:'ws',ve:'ws',bac:'ws',hoa:'ws',len:'ws',bida:'bil',rap:'cin',game:'arc',board:'arc',escape:'arc',pickle:'amu'};
@@ -2755,7 +2755,7 @@ async function fbTest(id){const c=new AbortController(),t=setTimeout(()=>c.abort
 function pxShow(el,src,set,bad){const im=new Image();im.alt='';im.decoding='async';if(set){im.sizes='330px';im.srcset=set}im.onload=()=>{el.classList.remove('ld');requestAnimationFrame(()=>im.classList.add('on'))};im.onerror=()=>{im.remove();bad()};im.src=src;el.prepend(im)}
 async function covPut(el){const p=findPlace(el.dataset.cov);if(!p)return;await pxLoad();const fail=()=>{el.classList.remove('ld');el.classList.add('nof')};let tries=0;const rep=()=>{const f=pxPick(p);if(!f||tries++>2)return fail();pxShow(el,pxUrl(f,960),pxUrl(f,500)+' 500w, '+pxUrl(f,960)+' 960w',()=>{PX.use.set(f,1e6);PX.pick.delete(p.id);rep()})};
  const id=fbId(p);const k=id?await fbKind(id):'n';if(!el.isConnected)return;if(k!=='n'){const av=el.closest('article')&&el.closest('article').querySelector('.covcap .av');if(av){av.style.backgroundImage=`url("${fbSrc(id,120)}")`;av.classList.add('on')}}
- if(k==='p'&&!p.fbs)pxShow(el,fbSrc(id,720),'',rep);else rep()}
+ if(k==='p'&&PX.ok.has(id))pxShow(el,fbSrc(id,720),'',rep);else rep()}
 function covWatch(){pxLoad().then(()=>document.querySelectorAll('img[data-dk]:not([src])').forEach(im=>{const l=PX.d[pxKey(im.dataset.dk)]||[];if(l.length)im.src=pxUrl(l[hashOf(im.dataset.s+im.dataset.dk)%l.length],250);else im.remove()}));
  document.querySelectorAll('#sheet .pic[data-cov]:not([data-w])').forEach(el=>{el.dataset.w='1';covPut(el)});if(!('IntersectionObserver' in window)){document.querySelectorAll('.pic[data-cov]:not([data-w])').forEach(el=>{el.dataset.w='1';covPut(el)});return}
  if(!PX.io)PX.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){PX.io.unobserve(e.target);covPut(e.target)}}),{root:$('#main'),rootMargin:'900px 300px'});
@@ -2979,7 +2979,7 @@ const odObj=(r,a)=>({id:'o_'+r[0],name:r[1],addr:r[2],area:a,cat:'od',oc:r[3],gr
 const odGet=id=>{const x=typeof id==='string'&&id.startsWith('o_')&&OD.by.get(id.slice(2));return x?odObj(x[0],x[1]):null};
 /* Quán được lưu, hẹn, nhận xét thì giữ một bản trên máy để dùng cả khi chưa tải danh bạ */
 function keep(id){const p=odGet(id);if(p&&!(S.kept||{})[id]){S.kept={...(S.kept||{}),[id]:p};save()}}
-async function odLoad(a){if(OD.rows[a])return;if(!OD.busy[a])OD.busy[a]=(async()=>{try{const r=await fetch('data/'+a+'.json');if(!r.ok)throw 0;const d=await r.json();const cur=new Set(PLACES.map(p=>nrm(p.name)));const l=[];for(const x of d){if(!OC[x[3]]||cur.has(nrm(x[1])))continue;OD.by.set(x[0],[x,a]);l.push(x)}OD.rows[a]=l}finally{delete OD.busy[a]}})();return OD.busy[a]}
+async function odLoad(a){if(OD.rows[a])return;if(!OD.busy[a])OD.busy[a]=(async()=>{try{const r=await fetch('data/'+a+'.json');if(!r.ok)throw 0;const d=await r.json();const cur=new Set(PLACES.map(p=>nrm(p.name)));const l=[];for(const x of d){if(!OC[x[3]]||cur.has(nrm(x[1])))continue;OD.by.set(x[0],[x,a]);l.push(x)}await pxLoad();OD.rows[a]=l.sort((x,y)=>PX.ok.has(y[7])-PX.ok.has(x[7]))}finally{delete OD.busy[a]}})();return OD.busy[a]}
 const odOk=()=>!UI.f.saved&&(!UI.f.cats.length||UI.f.cats.some(c=>c!=='trip'));
 const odAreas=()=>{const all=Object.keys(AREAS).filter(a=>OD.idx&&OD.idx.counts[a]);return UI.f.areas.length?all.filter(a=>UI.f.areas.includes(a)):all};
 const odCatOk=c=>!UI.f.cats.length||UI.f.cats.includes(OC[c][0]);
@@ -3342,7 +3342,7 @@ function tdPlan(k,now){const h=now.getHours(),wd=now.getDay(),out=[];const F=['r
 const tdName=(r,re)=>{const n=dNorm(r[1]);return re.test(n+plain(n.replace(/ phố /g,' ')))};
 const tdArea=()=>UI.f.areas[0]&&UI.f.areas[0]!=='mb'?UI.f.areas[0]:S.tdArea||'hk';
 function tdPick(plan,a,now){const rows=OD.rows[a]||[],day=now.toISOString().slice(0,10)+TD.salt,used=new Set(),res=[];const get=(sp,n)=>{if(sp[3]){const p=findPlace(sp[3]);return p&&!used.has(p.id)?[p]:[]}const pool=[];for(const r of rows){if(r[10]===1||!r[2]||!sp[1].includes(r[3]))continue;if(sp[2]&&!tdName(r,sp[2]))continue;pool.push(r);if(pool.length>=70)break}
-  const sc=r=>hashOf(day+r[0])%1000-(r[7]&&r[7][0]!=='*'?450:0);return pool.sort((x,y)=>sc(x)-sc(y)).map(r=>odObj(r,a)).filter(p=>!used.has(p.id)).slice(0,n)};
+  const sc=r=>hashOf(day+r[0])%1000-(PX.ok.has(r[7])?700:0);return pool.sort((x,y)=>sc(x)-sc(y)).map(r=>odObj(r,a)).filter(p=>!used.has(p.id)).slice(0,n)};
  for(let k=0;k<4;k++)for(const sp of plan){if(res.length>=6||k&&sp[3])continue;for(const p of get(sp,1)){used.add(p.id);res.push([p,sp[0]])}}return res}
 function hero(){return '<section class="hero2" id="today" aria-label="Gợi ý hôm nay"></section>'}
 async function todayDraw(){const box=$('#today');if(!box)return;const seq=++TD.seq,now=new Date(),a=tdArea();const live=()=>seq===TD.seq&&$('#today')===box;const paint=()=>{const d=WX.d,[k,why]=tdCtx(d,now),L=tdPick(tdPlan(k,now),a,now);
@@ -3514,7 +3514,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.id==='q'&&API){e.preventDefault();runSearch()}});
 render();if(!takeShare()&&!S.welcomed)welcome();cloudInit();
-if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{let seen=!!navigator.serviceWorker.controller,due=false;const go=()=>{if(due&&document.hidden)location.reload()};navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!seen){seen=true;return}due=true;go()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{go();if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}catch(e){}}
 }
 </script>
 </body>
